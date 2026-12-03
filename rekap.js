@@ -847,7 +847,7 @@ module.exports = function mount(api) {
         siswa_id: s.id, nama: s.nama, nisn: s.nisn || '', nis: s.nis || '',
         H: h.H, S: h.S, I: h.I, A: h.A, B: h.B, total: h.total,
         persen_hadir: h.total ? Math.round((h.H / h.total) * 1000) / 10 : 0,
-        pel: kj.pel, pres: kj.pres, poin_bersih: kj.pel - kj.pres, jumlah_kejadian: kj.jumlah
+        pel: kj.pel, pres: kj.pres, poin_bersih: kj.pres - kj.pel, jumlah_kejadian: kj.jumlah
       };
     }).sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
     const total = siswa.reduce((a, s) => ({

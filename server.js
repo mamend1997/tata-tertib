@@ -1313,7 +1313,7 @@ get('/api/dashboard', (req, res, q) => {
   /* notifikasi real-time: siswa Siaga & Kritis/Waspada */
   const alertRows = rows
     .filter(s => ['Siaga', 'Kritis', 'Waspada'].includes(s.status.label))
-    .sort((a, b) => b.bersih - a.bersih)
+    .sort((a, b) => (b.pel - b.pres) - (a.pel - a.pres))
     .map(s => ({
       id: s.id, nama: s.nama, kelas: s.kelas_nama, pel: s.pel, pres: s.pres, bersih: s.bersih,
       status: s.status, sanksi: s.sanksi,

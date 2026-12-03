@@ -101,7 +101,7 @@ export default function Kategori({ ctx }) {
 
       <Card title="Cara kerja poin" subtitle="Ringkasan perhitungan status disiplin">
         <ul className="space-y-1.5 text-[12.5px] text-slate-600">
-          <li>• <b>Poin bersih</b> = total poin pelanggaran − total poin prestasi (tidak pernah di bawah 0 saat menentukan status).</li>
+          <li>• <b>Total bersih</b> = total poin prestasi − total poin pelanggaran. Status disiplin tetap ditentukan dari poin pelanggaran − poin prestasi, dengan nilai minimum 0.</li>
           <li>• Status disiplin mengikuti ambang batas yang dapat diubah di <b>Pengaturan → Status &amp; Ambang Poin</b>.</li>
           <li>• Setiap kejadian yang dicatat langsung memengaruhi rekap, dashboard, dan portal cek poin siswa.</li>
           <li>• <b>Alpha &amp; Bolos dari absensi</b> otomatis menjadi catatan pelanggaran (bawaan <b>5</b> dan <b>10</b> poin). Ubah poin pada dua kategori bertanda <span className="badge badge-pantau !py-0.5">Otomatis Absensi</span> di atas — perubahan langsung dipakai saat presensi disimpan.</li>

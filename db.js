@@ -2112,8 +2112,8 @@ function decorate(r) {
   const rules = statusRules();
   const pel = Number(r.pel) || 0;
   const pres = Number(r.pres) || 0;
-  const bersih = pel - pres;
-  const st = statusOf(bersih, rules);
+  const bersih = pres - pel;
+  const st = statusOf(pel - pres, rules);
   return { ...r, pel, pres, bersih, status: st, sanksi: sanksiOf(pel), kelas_label: kelasLabelOf(r) };
 }
 function kelasLabelOf(r) {

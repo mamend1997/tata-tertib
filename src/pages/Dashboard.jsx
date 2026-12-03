@@ -202,7 +202,7 @@ export default function Dashboard({ ctx }) {
 
       <div className="grid gap-4 xl:grid-cols-3">
         {/* distribusi status */}
-        <Card title="Distribusi Status Disiplin" subtitle="Berdasarkan poin bersih (pelanggaran − prestasi)" className="xl:col-span-1">
+        <Card title="Distribusi Status Disiplin" subtitle="Berdasarkan poin pelanggaran setelah dikurangi poin prestasi" className="xl:col-span-1">
           <div className="space-y-2.5">
             {distribusi.map(d => (
               <div key={d.label}>
