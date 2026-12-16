@@ -1,7 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Download, FileSpreadsheet, Info, Loader2, Plus, RefreshCw, Save, Trash2, Upload, Wand2
+  Download, Info, Loader2, Plus, Save, Trash2, Upload, Wand2, X
 } from 'lucide-react';
 import { api, compressImage, docUrl } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
@@ -17,6 +17,7 @@ export default function AsesmenSoal({ ctx }) {
   const [pilih, setPilih] = useState([]);          // id butir terpilih (hanya butir tersimpan)
   const [busyHapus, setBusyHapus] = useState(false);
   const [impor, setImpor] = useState(null);
+  const [bukaImpor, setBukaImpor] = useState(false);
   const [preview, setPreview] = useState(null);
   const [modeImpor, setModeImpor] = useState('tambah');
   const fileRef = useRef(null);
@@ -123,18 +124,14 @@ export default function AsesmenSoal({ ctx }) {
     <div className="space-y-4" data-page="asesmen-soal">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Pengaturan Soal &amp; Kategori Asesmen</h2>
+          <h2 className="text-[19px] font-extrabold text-slate-800">Soal Asesmen</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a className="btn-ghost" href={docUrl('/api/asesmen/template.xlsx?kode=' + kode)}><Download size={15} /> Template Excel</a>
           {!readOnly ? (
             <>
               <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={pilihBerkas} />
-              <button className="btn-soft" onClick={() => fileRef.current?.click()} disabled={busy} data-import-soal>
+              <button className="btn-soft" onClick={() => setBukaImpor(true)} disabled={busy} data-import-soal>
                 <Upload size={15} /> Import Soal
-              </button>
-              <button className="btn-primary" onClick={simpan} disabled={busy} data-simpan-bank-soal>
-                {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Simpan &amp; Perbarui Bank Soal
               </button>
             </>
           ) : null}
@@ -183,24 +180,7 @@ export default function AsesmenSoal({ ctx }) {
 
           <Card title="Bank Soal / Pernyataan"
             right={!readOnly ? <button className="btn-soft btn-sm" onClick={tambah} data-tambah-butir><Plus size={13} /> Tambah Butir</button> : null}>
-            {!rows.length ? <Empty icon={Wand2} title="Belum ada butir" desc="Tambahkan butir atau gunakan import template Excel." /> : (
-              <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2">
-                <label className="flex items-center gap-2 text-[12px] font-bold text-slate-600">
-                  <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-                    checked={semuaTerpilih} disabled={readOnly}
-                    onChange={e => setPilih(e.target.checked ? idTersimpan : [])} data-butir-all="1" />
-                  Pilih Semua
-                </label>
-                <span className="text-[12px] font-semibold text-slate-500">
-                  Terpilih: <b className="text-orange-700" data-butir-count>{pilih.length}</b>
-                </span>
-                {pilih.length ? <button className="chip !py-0.5 hover:!border-orange-300" onClick={() => setPilih([])}>Bersihkan</button> : null}
-                <button className="btn-danger btn-sm ml-auto" disabled={!pilih.length || busyHapus || readOnly}
-                  onClick={hapusTerpilih} data-butir-hapus="1">
-                  {busyHapus ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
-                </button>
-              </div>
-            )}
+            {!rows.length ? <Empty icon={Wand2} title="Belum ada butir" desc="Tambahkan butir atau gunakan import template Excel." /> : null}
             {!rows.length ? null : (
               <div className="tbl-wrap" style={{ maxHeight: '62vh' }}>
                 <table className="tbl" data-tbl="bank-soal">
@@ -252,18 +232,51 @@ export default function AsesmenSoal({ ctx }) {
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {!readOnly ? (
-                <button className="btn-primary btn-sm" onClick={simpan} disabled={busy}>
+                <button className="btn-primary btn-sm" onClick={simpan} disabled={busy} data-simpan-bank-soal>
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Simpan &amp; Perbarui Bank Soal
                 </button>
               ) : null}
-              <span className="text-[11.5px] text-slate-500">
-                Menyimpan akan menaikkan versi bank soal. Hasil asesmen yang sudah masuk tetap memakai versi lamanya.
-              </span>
             </div>
           </Card>
 
+          {pilih.length > 0 ? (
+            <div className="fixed bottom-5 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+              data-butir-bulk-bar>
+              <span className="px-1 text-[13px] font-semibold text-slate-700">
+                Terpilih: <b className="text-orange-700" data-butir-count>{pilih.length}</b>
+              </span>
+              <button className="btn-ghost btn-sm" disabled={readOnly}
+                onClick={() => setPilih(semuaTerpilih ? [] : idTersimpan)} data-butir-all="1">
+                {semuaTerpilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+              </button>
+              <button className="btn-danger btn-sm" disabled={busyHapus || readOnly}
+                onClick={hapusTerpilih} data-butir-hapus="1">
+                {busyHapus ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+              </button>
+              <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setPilih([])} data-butir-close>
+                <X size={15} />
+              </button>
+            </div>
+          ) : null}
+
         </>
       )}
+
+      <Modal open={bukaImpor} onClose={() => setBukaImpor(false)} size="sm"
+        title="Import Bank Soal" subtitle="Unduh template atau pilih berkas Excel/CSV."
+        footer={<button className="btn-ghost" onClick={() => setBukaImpor(false)}>Tutup</button>}>
+        <div className="flex flex-wrap gap-2">
+          <a className="btn-ghost" href={docUrl('/api/asesmen/template.xlsx?kode=' + kode)} data-template-soal>
+            <Download size={14} /> Template Excel
+          </a>
+          <button className="btn-primary" disabled={busy} onClick={() => {
+            setBukaImpor(false);
+            fileRef.current?.click();
+          }} data-pilih-berkas-soal>
+            <Upload size={14} /> Pilih Berkas
+          </button>
+        </div>
+      </Modal>
 
       <Modal open={!!preview} onClose={() => setPreview(null)} size="lg"
         title="Pratinjau Import Bank Soal" subtitle={impor?.filename || ''}

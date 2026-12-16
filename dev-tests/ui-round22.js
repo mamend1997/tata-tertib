@@ -97,18 +97,25 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.waitForTimeout(900);
     const jumlahButir = await page.locator('[data-butir-item]').count();
     ok('setiap butir punya ceklis', jumlahButir >= 10, String(jumlahButir));
-    ok('tombol Pilih Semua tersedia', await page.locator('[data-butir-all]').count() === 1);
+    ok('bar pilihan massal tersembunyi sebelum butir dipilih', await page.locator('[data-butir-bulk-bar]').count() === 0);
     await page.locator('[data-butir-item]').nth(0).check();
+    await page.waitForSelector('[data-butir-bulk-bar]');
     await page.locator('[data-butir-item]').nth(1).check();
     await page.waitForTimeout(200);
     ok('penghitung terpilih mengikuti ceklis', (await page.textContent('[data-butir-count]'))?.trim() === '2',
       await page.textContent('[data-butir-count]'));
+    await page.click('[data-butir-close]');
+    ok('close menyembunyikan bar dan membatalkan pilihan soal', await page.locator('[data-butir-bulk-bar]').count() === 0
+      && await page.locator('[data-butir-item]:checked').count() === 0);
+    await page.locator('[data-butir-item]').nth(0).check();
+    await page.locator('[data-butir-item]').nth(1).check();
     await page.click('[data-butir-hapus]');
     await page.waitForSelector('[data-modal-title="Konfirmasi"]');
     await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1400);
     ok('butir terpilih terhapus', (await page.locator('[data-butir-item]').count()) === jumlahButir - 2,
       `${jumlahButir} → ${await page.locator('[data-butir-item]').count()}`);
+    await page.locator('[data-butir-item]').first().check();
     await page.click('[data-butir-all]');
     await page.waitForTimeout(200);
     ok('Pilih Semua mencentang seluruh butir',
@@ -121,8 +128,15 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.waitForTimeout(800);
     const jumlahLayanan = await page.locator('[data-layanan-item]').count();
     ok('riwayat layanan punya ceklis per kartu', jumlahLayanan >= 3, String(jumlahLayanan));
-    ok('tombol Pilih Semua & Hapus Terpilih tersedia',
-      await page.locator('[data-layanan-all]').count() === 1 && await page.locator('[data-layanan-hapus]').count() === 1);
+    ok('bar pilihan massal tersembunyi sebelum layanan dipilih', await page.locator('[data-layanan-bulk-bar]').count() === 0);
+    await page.locator('[data-layanan-item]').first().check();
+    await page.waitForSelector('[data-layanan-bulk-bar]');
+    ok('bar menampilkan pilih semua, hapus, dan close',
+      await page.locator('[data-layanan-all]').count() === 1 && await page.locator('[data-layanan-hapus]').count() === 1
+        && await page.locator('[data-layanan-close]').count() === 1);
+    await page.click('[data-layanan-close]');
+    ok('close menyembunyikan bar layanan', await page.locator('[data-layanan-bulk-bar]').count() === 0);
+    await page.locator('[data-layanan-item]').first().check();
     await page.click('[data-layanan-all]');
     await page.waitForTimeout(300);
     ok('penghitung terpilih = jumlah riwayat', (await page.textContent('[data-layanan-count]'))?.trim() === String(jumlahLayanan),

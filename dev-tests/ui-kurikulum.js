@@ -215,7 +215,13 @@ const BULAN = TODAY.slice(0, 7);
     await page.goto(BASE + '/#/bk_layanan');
     await page.waitForSelector('[data-page="program-bk"]', { timeout: 20000 });
     await page.waitForTimeout(700);
-    ok('Program Layanan BK: tombol Cetak PDF tersedia', (await page.locator('[data-cetak-bk]').count()) === 1);
+    ok('Program Layanan BK: satu dropdown ekspor tersedia',
+      await page.locator('[data-export-trigger="program-bk"]').count() === 1
+        && await page.locator('[data-cetak-bk]').count() === 0);
+    await page.locator('[data-export-trigger="program-bk"]').click();
+    ok('Program Layanan BK: menu ekspor menyediakan Excel, PDF, dan Word',
+      await page.locator('[data-export-bk]').count() === 1 && await page.locator('[data-cetak-bk]').count() === 1
+        && await page.locator('[data-word-bk]').count() === 1);
     const wordHref = await page.getAttribute('[data-word-bk]', 'href');
     ok('Program Layanan BK: tautan Word tersedia', /\/api\/bk\/layanan\/word/.test(wordHref || ''), wordHref);
 

@@ -266,6 +266,16 @@ const ok = (name, cond, extra) => {
     await page.goto(BASE + '/#/asesmen');
     await page.waitForSelector('[data-page="asesmen-bk"]', { timeout: 12000 });
     await page.waitForTimeout(1200);
+    ok('judul Asesmen Siswa dan dropdown export tampil tanpa tombol lama',
+      (await page.locator('h2').first().textContent()) === 'Asesmen Siswa'
+        && await page.locator('[data-export-trigger="asesmen"]').count() === 1
+        && await page.locator('button:has-text("Pengaturan Soal")').count() === 0
+        && await page.locator('button:has-text("Muat Ulang")').count() === 0
+        && !(await page.textContent('body')).includes('Histori aman saat bank soal diubah'));
+    await page.locator('[data-export-trigger="asesmen"]').click();
+    ok('export asesmen menyediakan Excel dan PDF',
+      await page.locator('[data-export-asesmen]').count() === 1 && await page.locator('[data-cetak-asesmen]').count() === 1);
+    await page.keyboard.press('Escape');
     ok('4 kartu instrumen asesmen', await page.locator('[data-instrumen]').count() === 4);
     ok('tautan asesmen & QR tampil', (await page.inputValue('[data-link-asesmen]')).includes('/asesmen/'));
     ok('QR asesmen tampil', await page.locator('[data-link-asesmen]').count() > 0 && await page.locator('svg').count() > 0);
@@ -294,8 +304,16 @@ const ok = (name, cond, extra) => {
     ok('simpan & perbarui bank soal berhasil versi naik',
       (await page.textContent('body'))?.includes(`Versi bank soal saat ini: 2`),
       (await page.textContent('body'))?.match(/Versi bank soal saat ini: \d+/)?.[0] || '');
-    ok('tombol template & import soal tersedia',
-      (await page.textContent('body'))?.includes('Template Excel') && await page.locator('[data-import-soal]').count() > 0);
+    ok('judul Soal Asesmen dan import soal tersedia',
+      (await page.locator('h2').first().textContent()) === 'Soal Asesmen'
+        && await page.locator('[data-import-soal]').count() === 1
+        && await page.locator('[data-simpan-bank-soal]').count() === 1);
+    await page.click('[data-import-soal]');
+    ok('popup import menyediakan Template Excel dan pemilih berkas',
+      await page.locator('[data-template-soal]').count() === 1
+        && await page.locator('[data-pilih-berkas-soal]').count() === 1
+        && /\/api\/asesmen\/template\.xlsx/.test(await page.getAttribute('[data-template-soal]', 'href') || ''));
+    await page.keyboard.press('Escape');
 
     /* ---------- halaman publik (aduan & asesmen) ---------- */
     console.log('\n== HALAMAN PUBLIK ==');

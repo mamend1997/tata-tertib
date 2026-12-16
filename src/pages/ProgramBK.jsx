@@ -1,9 +1,10 @@
 import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import TimePicker from '../components/TimePicker';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CalendarDays, CheckCircle2, ChevronDown, Clock, Download, FileSignature, FileText, Filter,
+  CalendarDays, Clock, Download, FileSignature, FileText, FileSpreadsheet,
   HeartHandshake, Loader2, MoreVertical, Paperclip, Pencil, Plus, Printer, Save, Settings2,
   Trash2, Users, X
 } from 'lucide-react';
@@ -157,6 +158,7 @@ export default function ProgramBK({ ctx }) {
   const rows = data?.rows || [];
   const counts = data?.counts || { semua: 0, dasar: 0, individual: 0, responsif: 0 };
   const totalSiswa = rows.reduce((a, r) => a + (r.siswa_ids?.length || 0), 0);
+  const semuaTerpilih = rows.length > 0 && pilih.length === rows.length;
 
   return (
     <div className="space-y-4" data-page="program-bk">
@@ -168,15 +170,23 @@ export default function ProgramBK({ ctx }) {
           <button className="btn-ghost btn-sm" onClick={() => setSettingOpen(true)}>
             <FileSignature size={14} /> Pengaturan Tanda Tangan
           </button>
-          <a className="btn-ghost btn-sm" href={docUrl('/api/bk/layanan/export?kategori=' + (kategori === 'semua' ? '' : kategori))} data-export-bk>
-            <Download size={14} /> Excel
-          </a>
-          <button className="btn-ghost btn-sm" onClick={() => openDoc('/api/bk/layanan/cetak?kategori=' + (kategori === 'semua' ? '' : kategori))} data-cetak-bk>
-            <Printer size={14} /> Cetak / Simpan PDF
-          </button>
-          <a className="btn-ghost btn-sm" href={docUrl('/api/bk/layanan/word?kategori=' + (kategori === 'semua' ? '' : kategori))} data-word-bk>
-            <Download size={14} /> Word (.docx)
-          </a>
+          <ExportMenu data-export-menu="program-bk" items={[
+            {
+              key: 'excel', label: 'Excel (.xlsx)', icon: FileSpreadsheet, download: true,
+              href: docUrl('/api/bk/layanan/export?kategori=' + (kategori === 'semua' ? '' : kategori)),
+              attributes: { 'data-export-bk': '' }
+            },
+            {
+              key: 'pdf', label: 'PDF / Cetak', icon: Printer,
+              onSelect: () => openDoc('/api/bk/layanan/cetak?kategori=' + (kategori === 'semua' ? '' : kategori)),
+              attributes: { 'data-cetak-bk': '' }
+            },
+            {
+              key: 'word', label: 'Word (.docx)', icon: FileText, download: true,
+              href: docUrl('/api/bk/layanan/word?kategori=' + (kategori === 'semua' ? '' : kategori)),
+              attributes: { 'data-word-bk': '' }
+            }
+          ]} />
           {!readOnly ? (
             <button className="btn-primary !bg-blue-600 !border-blue-600 hover:!brightness-95" onClick={baru} data-catat-layanan>
               <Plus size={15} /> Catat Layanan
@@ -205,23 +215,6 @@ export default function ProgramBK({ ctx }) {
           value={q} onChange={e => setQ(e.target.value)} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2">
-        <label className="flex items-center gap-2 text-[12px] font-bold text-slate-600">
-          <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-            checked={rows.length > 0 && pilih.length === rows.length} disabled={readOnly}
-            onChange={e => setPilih(e.target.checked ? rows.map(r => r.id) : [])} data-layanan-all="1" />
-          Pilih Semua
-        </label>
-        <span className="text-[12px] font-semibold text-slate-500">
-          Terpilih: <b className="text-orange-700" data-layanan-count>{pilih.length}</b>
-        </span>
-        {pilih.length ? <button className="chip !py-0.5 hover:!border-orange-300" onClick={() => setPilih([])}>Bersihkan</button> : null}
-        <button className="btn-danger btn-sm ml-auto" disabled={!pilih.length || busyHapus || readOnly || !can('bk_layanan', 'delete')}
-          onClick={hapusTerpilih} data-layanan-hapus="1">
-          {busyHapus ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
-        </button>
-      </div>
-
       {loading ? <Spinner /> : !rows.length ? (
         <Card>
           <Empty icon={HeartHandshake} title="Belum ada catatan layanan"
@@ -231,6 +224,7 @@ export default function ProgramBK({ ctx }) {
         <div className="grid gap-4 lg:grid-cols-2" data-list-bk>
           {rows.map(r => (
             <div key={r.id} className={cx('card p-4', pilih.includes(r.id) && 'ring-2 ring-orange-300')}>
+
               <div className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-orange-600" data-layanan-item={r.id}
                   checked={pilih.includes(r.id)} disabled={readOnly}
@@ -294,6 +288,26 @@ export default function ProgramBK({ ctx }) {
           ))}
         </div>
       )}
+
+      {pilih.length > 0 ? (
+        <div className="fixed bottom-5 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+          data-layanan-bulk-bar>
+          <span className="px-1 text-[13px] font-semibold text-slate-700">
+            Terpilih: <b className="text-orange-700" data-layanan-count>{pilih.length}</b>
+          </span>
+          <button className="btn-ghost btn-sm" disabled={readOnly}
+            onClick={() => setPilih(semuaTerpilih ? [] : rows.map(r => r.id))} data-layanan-all="1">
+            {semuaTerpilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          <button className="btn-danger btn-sm" disabled={busyHapus || readOnly || !can('bk_layanan', 'delete')}
+            onClick={hapusTerpilih} data-layanan-hapus="1">
+            {busyHapus ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+          </button>
+          <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setPilih([])} data-layanan-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       {/* ---------- Modal form ---------- */}
       <Modal open={formOpen} onClose={() => setFormOpen(false)} size="lg"

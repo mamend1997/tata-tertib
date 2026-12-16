@@ -1,16 +1,17 @@
 import Dropdown from '../components/Dropdown';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3, BookOpenCheck, CheckCircle2, ClipboardCheck, Download, ExternalLink, FileSpreadsheet,
-  Loader2, Link2, Printer, QrCode, RefreshCw, RotateCcw, Settings2, Sparkles, Trash2, Users
+  Loader2, Link2, Printer, QrCode, RotateCcw, Sparkles, Trash2, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 const IKON = { akpd: ClipboardCheck, riasec: Sparkles, gaya: BookOpenCheck, kesulitan: BarChart3 };
 
 export default function AsesmenBK({ ctx }) {
-  const { can, toast, setPage } = ctx;
+  const { can, toast } = ctx;
   const [inst, setInst] = useState(null);
   const [kode, setKode] = useState('akpd');
   const [kelas, setKelas] = useState('');
@@ -96,20 +97,21 @@ export default function AsesmenBK({ ctx }) {
     <div className="space-y-4" data-page="asesmen-bk">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Asesmen Siswa BK</h2>
+          <h2 className="text-[19px] font-extrabold text-slate-800">Asesmen Siswa</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a className="btn-ghost" href={docUrl('/api/asesmen/export?kode=' + kode + (kelas ? '&kelas=' + kelas : ''))} data-export-asesmen>
-            <FileSpreadsheet size={15} /> Excel
-          </a>
-          <button className="btn-soft" onClick={() => openDoc('/api/asesmen/cetak?kode=' + kode + (kelas ? '&kelas=' + kelas : ''))} data-cetak-asesmen>
-            <Printer size={15} /> Cetak PDF
-          </button>
-          {can('asesmen_soal', 'view') ? (
-            <button className="btn-primary" onClick={() => setPage('asesmen_soal')}>
-              <Settings2 size={15} /> Pengaturan Soal
-            </button>
-          ) : null}
+          <ExportMenu data-export-menu="asesmen" items={[
+            {
+              key: 'excel', label: 'Excel (.xlsx)', icon: FileSpreadsheet, download: true,
+              href: docUrl('/api/asesmen/export?kode=' + kode + (kelas ? '&kelas=' + kelas : '')),
+              attributes: { 'data-export-asesmen': '' }
+            },
+            {
+              key: 'pdf', label: 'PDF / Cetak', icon: Printer,
+              onSelect: () => openDoc('/api/asesmen/cetak?kode=' + kode + (kelas ? '&kelas=' + kelas : '')),
+              attributes: { 'data-cetak-asesmen': '' }
+            }
+          ]} />
         </div>
       </div>
 
@@ -200,7 +202,6 @@ export default function AsesmenBK({ ctx }) {
                 {(analisis?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
               </Dropdown>
             </Field>
-            <button className="btn-ghost btn-sm" onClick={loadAnalisis}><RefreshCw size={13} /> Muat Ulang</button>
           </div>
         </div>
       </Card>
@@ -428,11 +429,6 @@ export default function AsesmenBK({ ctx }) {
           </Card>
         </>
       )}
-
-      <Alert tone="info" title="Histori aman saat bank soal diubah">
-        Bank soal dapat diperbarui kapan saja. Hasil yang sudah masuk menyimpan jawaban &amp; skor pada versi soal saat pengisian,
-        sehingga laporan lama tidak berubah ketika pernyataan diedit.
-      </Alert>
 
       <Modal open={qrOpen} onClose={() => setQrOpen(false)} size="sm" title={`QR ${row?.nama || ''}`}
         footer={<>
