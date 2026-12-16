@@ -288,9 +288,13 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.click('[data-save="feedback"]');
     await page.waitForTimeout(1200);
     ok('masukan terkirim & tampil pada daftar', (await page.locator('text=Uji otomatis: mohon tambahkan filter').count()) > 0);
-    await page.click('aside nav button:has-text("Masukan & Kendala User")');
-    await page.waitForSelector('text=Masukan & Kendala User');
-    ok('admin melihat rekap semua masukan', (await page.locator('[data-tbl="feedback-admin"]').count()) === 1);
+    ok('aksi rekap, label rahasia, catatan identitas, dan muat ulang disembunyikan',
+      await page.locator('button:has-text("Rekap Semua Masukan")').count() === 0
+        && await page.locator('text=Bersifat rahasia').count() === 0
+        && await page.locator('text=/Nama, jabatan, dan role Anda otomatis dicatat/').count() === 0
+        && await page.locator('main button:has-text("Muat ulang")').count() === 0);
+    ok('menu Masukan & Kendala User tidak tampil di navigasi',
+      await page.locator('aside nav button:has-text("Masukan & Kendala User")').count() === 0);
 
     console.log('\n== MOBILE 390px ==');
     await page.setViewportSize({ width: 390, height: 820 });

@@ -72,12 +72,12 @@ const ok = (name, cond, extra) => {
   const HARI = wib.getDay();
   const cur = wib.getHours() * 60 + wib.getMinutes();
   const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((((m % 1440) + 1440) % 1440) % 60)}`;
-  const base = Math.min(cur, 1440 - 200);
+  const base = Math.min(cur, 1400);
 
   try {
     /* ---------------- setup data ---------------- */
     await login('admin', 'admin123');
-    const setup = await page.evaluate(async ({ hari, mulai, selesai, mulai2, selesai2 }) => {
+    const setup = await page.evaluate(async ({ hari, tanggal, mulai, selesai, mulai2, selesai2 }) => {
       const post = async (p, b) => (await fetch(p, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json();
       const get = async (p) => (await fetch(p, { credentials: 'same-origin' })).json();
       const gA = (await post('/api/users/save', { nama: 'Guru UI A', username: 'gurua', password: 'guru123', role: 'guru_umum', roles: ['guru'] })).id;
@@ -92,14 +92,14 @@ const ok = (name, cond, extra) => {
       const kelas = siswa[0].kelas_id;
       const m = (await post('/api/mapel/save', { nama: 'Informatika', kode: 'INF', guru_ids: [gA] })).id;
       const slot = (await post('/api/jadwal/slot', { hari, sesi: 1, mapel_id: m, guru_id: gA, kelas_ids: [kelas], abaikan: 1 })).id;
-      const sesi = await post('/api/absensi-siswa/sesi', { jadwal_id: slot, tanggal: '' + document.__tgl });
+      const sesi = await post('/api/absensi-siswa/sesi', { jadwal_id: slot, tanggal });
       /* nama siswa kelas tersebut (2 teratas) */
       const daftar = (await get('/api/siswa?kelas=' + kelas + '&limit=10')).rows || siswa;
       return {
         gA, slot, token: sesi.sesi ? sesi.sesi.token : '', sesiId: sesi.sesi ? sesi.sesi.id : null,
         kelasId: kelas, siswa: daftar.slice(0, 3).map(s => ({ id: s.id, nama: s.nama }))
       };
-    }, { hari: HARI, mulai: hhmm(base - 10), selesai: hhmm(base + 40), mulai2: hhmm(base + 41), selesai2: hhmm(base + 90) });
+    }, { hari: HARI, tanggal: TODAY, mulai: hhmm(base - 10), selesai: hhmm(base + 40), mulai2: hhmm(base + 41), selesai2: hhmm(base + 90) });
     ok('data uji siap (slot, sesi presensi, siswa)', !!setup.token && setup.siswa.length >= 2, JSON.stringify(setup).slice(0, 200));
 
     /* ---------------- A. HALAMAN PUBLIK PRESENSI ---------------- */
@@ -187,6 +187,11 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(1600);
     ok('tombol Muat Ulang dihilangkan dari Absensi Siswa',
       await page.locator('[data-page="absensi-siswa"] button:has-text("Muat Ulang")').count() === 0);
+    ok('sesi hari ini tampil langsung tanpa tab sesi atau rekap',
+      await page.locator('main .tabs button:has-text("Sesi Hari Ini")').count() === 0
+        && await page.locator('main .tabs button:has-text("Rekap Presensi")').count() === 0
+        && await page.locator('text=/Sesi Mata Pelajaran/').count() === 1
+        && await page.locator('text=Filter Rekap Presensi').count() === 0);
     ok('pemilih tanggal berada di sisi kanan header',
       await page.evaluate(() => {
         const title = document.querySelector('h2[data-tour-id="btn-absensi-siswa"]')?.getBoundingClientRect();
@@ -194,7 +199,21 @@ const ok = (name, cond, extra) => {
         return !!title && !!date && date.left > title.left;
       }));
     const buka = ke('[data-buka-presensi]').first();
-    if (await buka.count()) { await buka.click(); }
+    if (await buka.count()) {
+      const jadwalId = await buka.getAttribute('data-buka-presensi');
+      await page.evaluate(async ({ id, tanggal }) => {
+        await fetch('/api/absensi-guru/checkin', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jadwal_id: Number(id), tanggal, status: 'hadir' })
+        });
+      }, { id: jadwalId, tanggal: TODAY });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1000);
+    }
+    const bukaSiap = ke('[data-buka-presensi]').first();
+    if (await bukaSiap.count()) { await bukaSiap.click(); }
     else { await ke('[data-buat-sesi]').first().click(); }
     await page.waitForSelector('[data-absensi-kelas]', { timeout: 20000 });
     await page.waitForTimeout(600);
@@ -293,10 +312,24 @@ const ok = (name, cond, extra) => {
     /* ---------------- F. PENGATURAN NAVIGASI OLEH ADMIN ---------------- */
     console.log('\n== F. PENGATURAN NAVIGASI OLEH ADMIN ==');
     await login('admin', 'admin123', { width: 1400, height: 950 });
-    await page.goto(BASE + '/#/nav_mobile', { waitUntil: 'domcontentloaded' });
+    const navAdmin = await page.locator('aside nav button').evaluateAll(els => els.map(e => e.innerText.trim()));
+    const indexAbsensiGuru = navAdmin.findIndex(label => label.includes('Absensi Guru Mapel'));
+    ok('sidebar memakai nama baru dan menu pengganti tepat di bawah Absensi Guru',
+      navAdmin.some(label => label === 'Absensi Siswa')
+        && !navAdmin.some(label => /Absensi Siswa per Mapel/.test(label))
+        && !navAdmin.some(label => /Monitoring KBM.*Real-Time/.test(label))
+        && indexAbsensiGuru >= 0
+        && navAdmin[indexAbsensiGuru + 1]?.includes('Guru Piket & Pengganti'));
+    ok('menu Navigasi Mobile dan Masukan & Kendala User disembunyikan dari sidebar',
+      !navAdmin.some(label => /Navigasi Mobile|Masukan & Kendala User/.test(label)));
+    await page.locator('aside nav button:has-text("Pengaturan")').click();
+    await page.locator('.tab:has-text("Navigasi Mobile")').click();
     await page.waitForSelector('[data-page="nav-mobile"]', { timeout: 20000 });
     await page.waitForTimeout(800);
     ok('halaman pengaturan navigasi mobile terbuka untuk admin', await ke('[data-nav-role]').count() > 3);
+    ok('panel pintasan Menu Utama dan Hak Akses dihapus',
+      await page.locator('[data-nav-ke-pengaturan], [data-nav-ke-pengguna]').count() === 0
+        && await page.locator('text=Menu Utama (Sidebar) & Hak Akses').count() === 0);
     await ke('[data-nav-role="guru_umum"]').click();
     await page.waitForTimeout(500);
     const terpilih = await page.locator('[data-nav-item]').evaluateAll(els => els.map(e => e.getAttribute('data-nav-item')));

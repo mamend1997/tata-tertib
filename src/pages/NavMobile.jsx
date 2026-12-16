@@ -86,22 +86,6 @@ export default function NavMobile({ ctx }) {
         <h2 className="text-[19px] font-extrabold text-slate-800">Navigasi Mobile &amp; Menu Role</h2>
       </div>
 
-      <Card title="Menu Utama (Sidebar) & Hak Akses"
-        subtitle="Selain navigasi bawah, lengkapi pengaturan tampilan menu utama di dua tempat berikut">
-        <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" onClick={() => ctx.setPage('pengaturan')}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-left transition hover:border-orange-300 hover:bg-orange-50/60"
-            data-nav-ke-pengaturan>
-            <span className="block text-[12.5px] font-bold text-slate-800">Pengaturan → Tampilan &amp; Urutan Menu</span>
-          </button>
-          <button type="button" onClick={() => ctx.setPage('pengguna')}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-left transition hover:border-orange-300 hover:bg-orange-50/60"
-            data-nav-ke-pengguna>
-            <span className="block text-[12.5px] font-bold text-slate-800">Permission Matrix per Role</span>
-          </button>
-        </div>
-      </Card>
-
       <Card title="Pilih Role" subtitle="Susunan tombol dapat berbeda untuk tiap role">
         <div className="flex flex-wrap gap-1.5">
           {d.roles.map(r => (

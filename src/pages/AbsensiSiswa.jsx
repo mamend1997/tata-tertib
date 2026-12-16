@@ -1,41 +1,26 @@
-import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  CalendarClock, CheckCircle2, Copy, Download, ExternalLink, Loader2, Lock, QrCode, Search, Users, X
+  CalendarClock, CheckCircle2, Copy, Download, ExternalLink, Loader2, Lock, QrCode, Users, X
 } from 'lucide-react';
 import { api, hariIni } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Modal, Spinner, Stat, cx, useToast } from '../ui';
 import AbsensiKelas from '../components/AbsensiKelas';
-
-const TABS = [{ key: 'sesi', label: 'Sesi Hari Ini' }, { key: 'rekap', label: 'Rekap Presensi' }];
 
 export default function AbsensiSiswa({ ctx }) {
   const { can, toast } = ctx;
-  const [tab, setTab] = useState('sesi');
   const [tanggal, setTanggal] = useState(() => hariIni());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
   const [qrOpen, setQrOpen] = useState(false);
   const [busyId, setBusyId] = useState(0);
-  const [rekap, setRekap] = useState(null);
-  const [filter, setFilter] = useState({ dari: '', sampai: '', kelas: '', mapel: '' });
-
   const load = useCallback(() => {
     setLoading(true);
     api(`/api/absensi-siswa?tanggal=${tanggal}`)
       .then(r => setData(r)).catch(e => toast.err(e.message)).finally(() => setLoading(false));
   }, [tanggal]);
   useEffect(load, [load]);
-
-  const loadRekap = useCallback(() => {
-    const q = new URLSearchParams({ dari: filter.dari || tanggal, sampai: filter.sampai || tanggal });
-    if (filter.kelas) q.set('kelas', filter.kelas);
-    if (filter.mapel) q.set('mapel', filter.mapel);
-    api('/api/absensi-siswa/rekap?' + q.toString()).then(setRekap).catch(e => toast.err(e.message));
-  }, [filter, tanggal]);
-  useEffect(() => { if (tab === 'rekap') loadRekap(); }, [tab, loadRekap]);
 
   async function bukaSesi(j) {
     setBusyId(j.id);
@@ -76,7 +61,7 @@ export default function AbsensiSiswa({ ctx }) {
   const sesiTerbuka = jadwal.filter(j => j.sesi_id).length;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-page="absensi-siswa">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-absensi-siswa">Absensi Siswa per Mata Pelajaran</h2>
@@ -89,17 +74,7 @@ export default function AbsensiSiswa({ ctx }) {
         </div>
       </div>
 
-      <div className="tabs">
-        {TABS.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={cx('tab flex items-center gap-1.5', tab === t.key && 'active')}>
-            {t.key === 'sesi' ? <CalendarClock size={14} /> : <Users size={14} />} {t.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'sesi' ? (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
             <Stat label="Sesi Mengajar" value={jadwal.length} sub={data?.tanggal_label} icon={CalendarClock} tone="sky" />
             <Stat label="Sesi Presensi Dibuka" value={sesiTerbuka} sub="tautan/QR aktif" icon={QrCode} tone="violet" />
             <Stat label="Siswa Sudah Dicatat" value={totalTerisi} sub="seluruh sesi hari ini" icon={Users} tone="emerald" />
@@ -231,11 +206,6 @@ export default function AbsensiSiswa({ ctx }) {
               </Card>
             </div>
           )}
-        </>
-      ) : (
-        <RekapPresensi ctx={ctx} rekap={rekap} filter={filter} setFilter={setFilter} tanggal={tanggal} onLoad={loadRekap} />
-      )}
-
       <Modal open={qrOpen} onClose={() => setQrOpen(false)} title="QR & Tautan Presensi" size="md"
         subtitle={detail ? `${detail.mapel?.nama} · ${(detail.kelas || []).map(k => k.nama).join(' + ')}` : ''}
         footer={<button className="btn-ghost" onClick={() => setQrOpen(false)}>Tutup</button>}>
@@ -252,68 +222,6 @@ export default function AbsensiSiswa({ ctx }) {
           </div>
         ) : <Spinner />}
       </Modal>
-    </div>
-  );
-}
-
-function RekapPresensi({ ctx, rekap, filter, setFilter, tanggal, onLoad }) {
-  const set = (p) => setFilter(v => ({ ...v, ...p }));
-  return (
-    <div className="space-y-3">
-      <Card title="Filter Rekap Presensi" bodyClass="p-3">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          <Field label="Dari"><DatePicker type="date" className="input" value={filter.dari || tanggal} onChange={e => set({ dari: e.target.value })} /></Field>
-          <Field label="Sampai"><DatePicker type="date" className="input" value={filter.sampai || tanggal} onChange={e => set({ sampai: e.target.value })} /></Field>
-          <Field label="Kelas">
-            <Dropdown className="input" value={filter.kelas} onChange={e => set({ kelas: e.target.value })}>
-              <option value="">Semua kelas</option>
-              {(rekap?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </Dropdown>
-          </Field>
-          <Field label="Mata Pelajaran">
-            <Dropdown className="input" value={filter.mapel} onChange={e => set({ mapel: e.target.value })}>
-              <option value="">Semua mapel</option>
-              {(rekap?.mapel || []).map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
-            </Dropdown>
-          </Field>
-          <div className="flex items-end"><button className="btn-primary w-full" onClick={onLoad}><Search size={14} /> Tampilkan</button></div>
-        </div>
-      </Card>
-
-      {!rekap ? <Spinner label="Memuat rekap…" /> : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            {[['Hadir', rekap.total.H, 'emerald'], ['Sakit', rekap.total.S, 'orange'], ['Izin', rekap.total.I, 'sky'], ['Alpha', rekap.total.A, 'rose'], ['Bolos', rekap.total.B, 'slate']].map(([l, v, t]) => (
-              <div key={l} className="card flex items-center justify-between p-4">
-                <div><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{l}</p>
-                  <p className="text-[20px] font-extrabold text-slate-800">{v || 0}</p></div>
-                <span className={cx('h-9 w-2 rounded-full', t === 'emerald' ? 'bg-emerald-400' : t === 'orange' ? 'bg-amber-400' : t === 'sky' ? 'bg-sky-400' : t === 'rose' ? 'bg-rose-400' : 'bg-slate-400')} />
-              </div>
-            ))}
-          </div>
-          <Card title="Rekap per Siswa" subtitle={`${rekap.jumlah} catatan presensi per mapel/hari pada rentang tanggal terpilih`}
-            right={<span className="chip">{rekap.dari} → {rekap.sampai}</span>}>
-            <div className="tbl-wrap max-h-[460px]">
-              <table className="tbl">
-                <thead><tr><th>Nama Siswa</th><th>Kelas</th><th className="text-center">Mapel / Hari</th><th className="text-center">H</th><th className="text-center">S</th><th className="text-center">I</th><th className="text-center">A</th><th className="text-center">B</th><th className="text-center">% Hadir</th></tr></thead>
-                <tbody>
-                  {(rekap.per_siswa || []).map(s => (
-                    <tr key={s.siswa_id}>
-                      <td className="font-semibold">{s.nama}</td><td>{s.kelas_nama || '-'}</td>
-                      <td className="text-center">{s.sesi}</td>
-                      <td className="text-center text-emerald-700">{s.H}</td><td className="text-center text-amber-700">{s.S}</td>
-                      <td className="text-center text-sky-700">{s.I}</td><td className="text-center text-rose-700">{s.A}</td>
-                      <td className="text-center text-red-700">{s.B}</td>
-                      <td className="text-center font-bold">{s.sesi ? Math.round((s.H / s.sesi) * 100) : 0}%</td>
-                    </tr>
-                  ))}
-                  {!(rekap.per_siswa || []).length ? <tr><td colSpan={9} className="py-8 text-center text-slate-400">Belum ada presensi pada rentang tanggal ini.</td></tr> : null}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </>
-      )}
     </div>
   );
 }

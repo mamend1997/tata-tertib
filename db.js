@@ -948,13 +948,13 @@ const FEATURES = [
   /* ---- Akademik: jadwal pelajaran & absensi ---- */
   { key: 'jadwal', label: 'Jadwal Pelajaran', grup: 'Akademik' },
   { key: 'kalender_akademik', label: 'Kalender Akademik & Hari Efektif', grup: 'Akademik' },
-  { key: 'monitor_kbm', label: 'Monitoring KBM Real-Time (Kurikulum)', grup: 'Akademik' },
+  { key: 'monitor_kbm', label: 'Monitoring KBM', grup: 'Akademik' },
   { key: 'desain_jadwal', label: 'Desain Jadwal Pelajaran', grup: 'Akademik' },
   { key: 'absensi_guru', label: 'Absensi Guru Mapel', grup: 'Akademik' },
-  { key: 'absensi_siswa', label: 'Absensi Siswa per Mapel', grup: 'Akademik' },
+  { key: 'guru_pengganti', label: 'Guru Piket & Pengganti', grup: 'Akademik' },
+  { key: 'absensi_siswa', label: 'Absensi Siswa', grup: 'Akademik' },
   { key: 'rekap_absensi_guru', label: 'Rekap Absensi Guru', grup: 'Akademik' },
   { key: 'rekap_absensi_siswa', label: 'Rekap Absensi Siswa & Peringkat', grup: 'Akademik' },
-  { key: 'guru_pengganti', label: 'Guru Piket & Pengganti', grup: 'Akademik' },
   { key: 'rekap_bulanan', label: 'Rekap Bulanan Kelas (Portofolio)', grup: 'Laporan' },
   /* ---- Bimbingan Konseling ---- */
   { key: 'bk_layanan', label: 'Program Layanan BK', grup: 'Bimbingan Konseling' },
@@ -1270,13 +1270,13 @@ const DEFAULT_NAV = [
   { key: 'deteksi', label: 'Deteksi Dini', icon: 'ShieldAlert' },
   { key: 'jadwal', label: 'Jadwal Pelajaran', icon: 'CalendarRange' },
   { key: 'kalender_akademik', label: 'Kalender Akademik', icon: 'CalendarClock' },
-  { key: 'monitor_kbm', label: 'Monitoring KBM Real-Time', icon: 'Activity' },
+  { key: 'monitor_kbm', label: 'Monitoring KBM', icon: 'Activity' },
   { key: 'desain_jadwal', label: 'Desain Jadwal Pelajaran', icon: 'FileSignature' },
   { key: 'absensi_guru', label: 'Absensi Guru Mapel', icon: 'UserCheck' },
-  { key: 'absensi_siswa', label: 'Absensi Siswa per Mapel', icon: 'ClipboardCheck' },
+  { key: 'guru_pengganti', label: 'Guru Piket & Pengganti', icon: 'UserRoundCheck' },
+  { key: 'absensi_siswa', label: 'Absensi Siswa', icon: 'ClipboardCheck' },
   { key: 'rekap_absensi_guru', label: 'Rekap Absensi Guru', icon: 'UserCheck' },
   { key: 'rekap_absensi_siswa', label: 'Rekap Absensi Siswa', icon: 'ClipboardList' },
-  { key: 'guru_pengganti', label: 'Guru Piket & Pengganti', icon: 'UserRoundCheck' },
   { key: 'rekap_bulanan', label: 'Rekap Bulanan Kelas', icon: 'FileSpreadsheet' },
   { key: 'bk_layanan', label: 'Program Layanan BK', icon: 'HeartHandshake' },
   { key: 'asesmen', label: 'Asesmen Siswa BK', icon: 'ClipboardCheck' },
@@ -1640,7 +1640,7 @@ function navConfig() {
     return {
       key: n.key,
       icon: n.icon,
-      label: s.label || n.label,
+      label: ['monitor_kbm', 'absensi_siswa'].includes(n.key) ? n.label : s.label || n.label,
       hidden: !!s.hidden,
       order: Number.isFinite(s.order) ? s.order : i
     };

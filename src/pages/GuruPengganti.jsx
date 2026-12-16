@@ -320,14 +320,14 @@ export default function GuruPengganti({ ctx }) {
 
       <Card title={`Slot Jam Pelajaran — ${data?.tanggal_label || ''}`}
         subtitle="Klik Tunjuk Pengganti pada slot yang gurunya tidak hadir.">
-        <div className="mb-3 flex flex-wrap items-center gap-2" data-filter-slot-controls>
-          <div className="relative w-[260px] max-w-full">
+        <div className="mb-3 flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto" data-filter-slot-controls>
+          <div className="relative w-[260px] shrink-0">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input !w-full !py-1.5 !pl-8 text-[12px]" value={cari}
               onChange={e => setCari(e.target.value)} placeholder="Cari mapel / kelas / guru…" data-cari-pengganti />
           </div>
           {(data?.kelas || []).length ? (
-            <div className="w-[190px] max-w-full">
+            <div className="w-[190px] shrink-0">
               <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filterSlot.kelas}
                 onChange={e => setFilterSlot(v => ({ ...v, kelas: e.target.value }))} data-filter-slot-kelas>
                 <option value="">Semua kelas</option>
@@ -336,7 +336,7 @@ export default function GuruPengganti({ ctx }) {
             </div>
           ) : null}
           {(data?.guru || []).length ? (
-            <div className="w-[210px] max-w-full">
+            <div className="w-[210px] shrink-0">
               <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filterSlot.guru}
                 onChange={e => setFilterSlot(v => ({ ...v, guru: e.target.value }))} data-filter-slot-guru>
                 <option value="">Semua guru</option>

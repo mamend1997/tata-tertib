@@ -13,7 +13,7 @@ const JENIS_ICON = { masukan: MessageSquareWarning, kendala: AlertTriangle, fitu
    MASUKAN & KENDALA (dapat diisi semua pengguna sekolah)
    ===================================================================== */
 export default function Feedback({ ctx }) {
-  const { can, refreshKey, toast, setPage } = ctx;
+  const { can, refreshKey, toast } = ctx;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -49,14 +49,6 @@ export default function Feedback({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Masukan &amp; Kendala</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <span className="chip !border-slate-200 !bg-white !text-slate-600"><Lock size={12} /> Bersifat rahasia</span>
-          {can('feedback_admin', 'view') ? (
-            <button className="btn-ghost" onClick={() => setPage && setPage('feedback_admin')}>
-              <Inbox size={15} /> Rekap Semua Masukan
-            </button>
-          ) : null}
-        </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[440px_1fr]">
@@ -87,17 +79,13 @@ export default function Feedback({ ctx }) {
               <button className="btn-primary w-full py-2.5" type="submit" disabled={busy} data-save="feedback">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Kirim Masukan
               </button>
-              <p className="text-[11.5px] text-slate-400">
-                Nama, jabatan, dan role Anda otomatis dicatat agar pengelola dapat menindaklanjuti.
-              </p>
             </form>
           ) : (
             <Alert tone="info" title="Mode baca saja">Role Anda tidak diberi izin mengirim masukan.</Alert>
           )}
         </Card>
 
-        <Card title={data?.semua ? 'Semua Masukan Pengguna' : 'Masukan Saya'} subtitle={`${rows.length} laporan`}
-          right={<button className="btn-ghost btn-sm" onClick={load}>Muat ulang</button>}>
+        <Card title={data?.semua ? 'Semua Masukan Pengguna' : 'Masukan Saya'} subtitle={`${rows.length} laporan`}>
           {rows.length ? (
             <div className="max-h-[70vh] space-y-2 overflow-y-auto pr-1">
               {rows.map(r => {

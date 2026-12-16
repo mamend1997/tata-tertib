@@ -6,12 +6,13 @@ import {
   ArrowDown, ArrowUp, CalendarDays, Eye, EyeOff, Image as ImageIcon, Loader2, Palette, Plus, Save,
   Settings2, ShieldCheck, Type, Upload, Building2, ListChecks, Pencil, MapPin, Gavel, Trash2,
   DatabaseBackup, RotateCcw, FileSignature, HardDrive, Link2, Copy, ExternalLink, MessageCircle, Send, Lock,
-  GraduationCap
+  GraduationCap, Smartphone
 } from 'lucide-react';
 import { api, compressImage } from '../api';
 import { BackupRestore, ResetTahun, TautanAuditData } from './PengaturanExtra';
 import { TingkatJenjang, KenaikanKelas } from './PengaturanTingkat';
 import RekapAbsensiWA from './PengaturanRekap';
+import NavMobile from './NavMobile';
 import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
 
 const shadeColor = (hex, amt) => {
@@ -24,6 +25,7 @@ const TABS = [
   { key: 'identitas', label: 'Identitas Sekolah', icon: Building2 },
   { key: 'branding', label: 'Branding Aplikasi', icon: Palette },
   { key: 'menu', label: 'Tampilan Menu & UI', icon: ListChecks },
+  { key: 'nav_mobile', label: 'Navigasi Mobile', icon: Smartphone },
   { key: 'form', label: 'Form Input Kejadian', icon: Type },
   { key: 'poin', label: 'Status & Deteksi Dini', icon: ShieldCheck },
   { key: 'lokasi', label: 'Lokasi & Sanksi', icon: MapPin },
@@ -115,6 +117,7 @@ export default function Pengaturan({ ctx }) {
   const { can, boot, refreshKey, reloadBoot, toast, filters, setFilters } = ctx;
   const [tab, setTab] = useState('identitas');
   const readOnly = !can('pengaturan', 'write');
+  const tabs = TABS.filter(t => t.key !== 'nav_mobile' || can('nav_mobile', 'view'));
 
   useEffect(() => {
     if (ctx.guide?.page === 'pengaturan' && ctx.guide.tab) setTab(ctx.guide.tab);
@@ -127,7 +130,7 @@ export default function Pengaturan({ ctx }) {
       </div>
 
       <div className="tabs">
-        {TABS.map(t => (
+        {tabs.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} className={cx('tab flex items-center gap-1.5', tab === t.key && 'active')}
             data-tour-id={t.key === 'wa' ? 'btn-fonnte-wa' : undefined}>
             <t.icon size={14} /> {t.label}
@@ -140,6 +143,7 @@ export default function Pengaturan({ ctx }) {
       {tab === 'identitas' ? <Identitas ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'branding' ? <Branding ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'menu' ? <MenuUI ctx={ctx} readOnly={readOnly} /> : null}
+      {tab === 'nav_mobile' ? <NavMobile ctx={ctx} /> : null}
       {tab === 'form' ? <FormConfig ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'poin' ? <PoinConfig ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'lokasi' ? <LokasiSanksi ctx={ctx} readOnly={readOnly} /> : null}
