@@ -3,10 +3,10 @@ import DatePicker from '../components/DatePicker';
 import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CalendarRange, FileSpreadsheet, Loader2, Printer, RefreshCw, Search, Trash2, UserCheck, Users
+  CalendarRange, CheckCircle2, FileSpreadsheet, Printer, RefreshCw, Search, Trash2, UserCheck, Users, X
 } from 'lucide-react';
 import { api, docUrl } from '../api';
-import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Spinner, Stat, cx } from '../ui';
 import HapusKonfirmasi from '../components/HapusKonfirmasi';
 
 const PERIODE = [
@@ -18,7 +18,8 @@ const PERIODE = [
 ];
 
 export default function RekapAbsensiGuru({ ctx }) {
-  const { toast, filters } = ctx;
+  const { toast, filters, can } = ctx;
+  const bolehHapus = can('rekap_absensi_guru', 'write');
   const [f, setF] = useState({
     periode: 'bulanan', tanggal: new Date().toISOString().slice(0, 10),
     dari: '', sampai: '', guru: '', mapel: ''
@@ -26,11 +27,9 @@ export default function RekapAbsensiGuru({ ctx }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('guru');
-  /* ---- hapus riwayat absensi guru ---- */
-  const [pilih, setPilih] = useState([]);         // key "jadwal_id|tanggal"
+  const [pilih, setPilih] = useState([]);
   const [konfirm, setKonfirm] = useState(null);
   const [hapusBusy, setHapusBusy] = useState(false);
-  const [fHapus, setFHapus] = useState({ dari: '', sampai: '', guru: '' });
 
   const qs = useCallback((extra = {}) => {
     const q = new URLSearchParams();
@@ -57,9 +56,50 @@ export default function RekapAbsensiGuru({ ctx }) {
   const rows = data?.rows || [];
   const guru = data?.guru || [];
   const detail = useMemo(() => rows, [rows]);
+  const guruDapatDipilih = useMemo(() => guru
+    .filter(g => detail.some(r => Number(r.guru_id) === Number(g.guru_id) && (r.absensi_id || r.status === 'alpha')))
+    .map(g => Number(g.guru_id)), [guru, detail]);
+  const semuaGuruDipilih = guruDapatDipilih.length > 0
+    && guruDapatDipilih.every(id => pilih.includes(id));
+  const itemsTerpilih = useMemo(() => {
+    const ids = new Set(pilih.map(Number));
+    const items = new Map();
+    for (const row of detail) {
+      if (!ids.has(Number(row.guru_id)) || (!row.absensi_id && row.status !== 'alpha')) continue;
+      for (const jadwal_id of row.jadwal_ids || [row.jadwal_id]) {
+        const key = `${Number(jadwal_id)}|${row.tanggal}`;
+        items.set(key, { jadwal_id: Number(jadwal_id), tanggal: row.tanggal, abaikan_rekap: true });
+      }
+    }
+    return [...items.values()];
+  }, [detail, pilih]);
+
+  function pilihGuru(id) {
+    setPilih(current => current.includes(Number(id))
+      ? current.filter(x => x !== Number(id))
+      : [...current, Number(id)]);
+  }
+  function pilihSemuaGuru() {
+    setPilih(semuaGuruDipilih ? [] : guruDapatDipilih);
+  }
+  async function hapusTerpilih(pin) {
+    setHapusBusy(true);
+    try {
+      const r = await api('/api/rekap/absensi-guru/hapus', {
+        method: 'POST', body: { pin, items: konfirm?.items || [] }
+      });
+      toast.ok(r.pesan || 'Data absensi guru dihapus.');
+      setKonfirm(null);
+      setPilih([]);
+      load();
+    } catch (e) {
+      toast.err(e.message);
+      throw e;
+    } finally { setHapusBusy(false); }
+  }
 
   return (
-    <div className="space-y-4" data-page="rekap-absensi-guru">
+    <div className="flex flex-col gap-4" data-page="rekap-absensi-guru">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Guru</h2>
@@ -84,7 +124,7 @@ export default function RekapAbsensiGuru({ ctx }) {
         ]} />
       </div>
 
-      <Card>
+      <Card className="order-2">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Field label="Periode Rekap">
             <Dropdown className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode>
@@ -128,7 +168,7 @@ export default function RekapAbsensiGuru({ ctx }) {
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="order-1 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         <Stat label="Total Mapel / Hari" value={hitung.total || 0} sub={data?.label} icon={CalendarRange} tone="sky" />
         <Stat label="Hadir" value={hitung.H || 0} sub="absensi tercatat" icon={UserCheck} tone="emerald" />
         <Stat label="Izin" value={hitung.I || 0} sub="dengan keterangan" icon={Users} tone="violet" />
@@ -137,27 +177,19 @@ export default function RekapAbsensiGuru({ ctx }) {
         <Stat label="Belum Dicatat" value={hitung.belum || 0} sub="jadwal belum selesai" icon={Users} tone="sky" />
       </div>
 
-      <div className="tabs">
+      <div className="tabs order-3">
         <button className={cx('tab', tab === 'guru' && 'active')} onClick={() => setTab('guru')}>Ringkasan per Guru</button>
         <button className={cx('tab', tab === 'detail' && 'active')} onClick={() => setTab('detail')}>Rincian & Jurnal Mengajar</button>
-        {ctx.can && ctx.can('rekap_absensi_guru', 'write') ? (
-          <button className={cx('tab flex items-center gap-1.5', tab === 'hapus' && 'active')} onClick={() => setTab('hapus')} data-tab-hapus-guru>
-            <Trash2 size={14} /> Hapus Riwayat
-          </button>
-        ) : null}
       </div>
 
-      {tab === 'hapus' ? (
-        <HapusRiwayatGuru data={data} rows={detail} guruList={data?.guru_list || []}
-          pilih={pilih} setPilih={setPilih} fHapus={fHapus} setFHapus={setFHapus}
-          onReload={load} />
-      ) : loading ? <Spinner /> : tab === 'guru' ? (
-        <Card title="Rekap Kehadiran per Guru" subtitle={`${guru.length} guru · periode ${data?.label || '-'}`}>
+      {loading ? <div className="order-4"><Spinner /></div> : tab === 'guru' ? (
+        <Card className="order-4" title="Rekap Kehadiran per Guru" subtitle={`${guru.length} guru · periode ${data?.label || '-'}`}>
           {!guru.length ? <Empty icon={UserCheck} title="Belum ada data" desc="Tidak ada jadwal atau absensi pada periode ini." /> : (
             <div className="tbl-wrap" style={{ maxHeight: '62vh' }}>
               <table className="tbl" data-tbl="rekap-guru">
                 <thead>
                   <tr>
+                    {bolehHapus ? <th className="w-10 c"></th> : null}
                     <th>No</th><th>Nama Guru</th><th>Mata Pelajaran</th>
                     <th className="c">Hadir</th><th className="c">Izin</th><th className="c">Sakit</th>
                     <th className="c">Alpha</th><th className="c">Belum Dicatat</th><th className="c">Total Mapel/Hari</th><th className="c">% Hadir</th><th className="c">Jurnal</th>
@@ -166,6 +198,14 @@ export default function RekapAbsensiGuru({ ctx }) {
                 <tbody>
                   {guru.map((g, i) => (
                     <tr key={g.guru_id}>
+                      {bolehHapus ? (
+                        <td className="c">
+                          <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                            checked={pilih.includes(Number(g.guru_id))}
+                            disabled={!!data?.truncated || !guruDapatDipilih.includes(Number(g.guru_id)) || hapusBusy}
+                            onChange={() => pilihGuru(g.guru_id)} data-pilih-guru={g.guru_id} />
+                        </td>
+                      ) : null}
                       <td className="c">{i + 1}</td>
                       <td className="font-semibold text-slate-700">{g.guru_nama}</td>
                       <td className="text-[13px] text-slate-500" data-rekap-mapel>{g.mapel_kosong ? '' : (g.mapel.join(', ') || '-')}</td>
@@ -181,7 +221,7 @@ export default function RekapAbsensiGuru({ ctx }) {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={3}>JUMLAH</td>
+                    <td colSpan={bolehHapus ? 4 : 3}>JUMLAH</td>
                     <td className="c">{hitung.H}</td><td className="c">{hitung.I}</td><td className="c">{hitung.S}</td>
                     <td className="c">{hitung.A}</td><td className="c">{hitung.belum}</td><td className="c">{hitung.total}</td>
                     <td className="c"></td><td className="c"></td>
@@ -192,7 +232,7 @@ export default function RekapAbsensiGuru({ ctx }) {
           )}
         </Card>
       ) : (
-        <Card title="Rincian Absensi & Jurnal Mengajar" subtitle={`${detail.length} baris · periode ${data?.label || '-'}`}>
+        <Card className="order-4" title="Rincian Absensi & Jurnal Mengajar" subtitle={`${detail.length} baris · periode ${data?.label || '-'}`}>
           {!detail.length ? <Empty icon={CalendarRange} title="Belum ada data" desc="Tidak ada mapel mengajar pada periode ini." /> : (
             <div className="tbl-wrap" style={{ maxHeight: '68vh' }}>
               <table className="tbl" data-tbl="detail-guru">
@@ -231,155 +271,44 @@ export default function RekapAbsensiGuru({ ctx }) {
         </Card>
       )}
 
-    </div>
-  );
-}
-
-
-/* =====================================================================
-   HAPUS RIWAYAT ABSENSI GURU
-   · ceklis per baris + Pilih Semua → hapus terpilih
-   · form rentang tanggal (+ guru) → hapus massal
-   · setiap aksi memakai dialog konfirmasi (kata sandi/PIN)
-   ===================================================================== */
-function HapusRiwayatGuru({ data, rows, guruList, pilih, setPilih, fHapus, setFHapus, onReload }) {
-  const toast = useToast();
-  const [konfirm, setKonfirm] = useState(null);
-  const [busy, setBusy] = useState(false);
-  /* Alpha historis bisa berupa hasil hitung dari jadwal tanpa baris absensi. */
-  const bisa = rows.filter(r => r.absensi_id || r.status === 'alpha');
-  const keyOf = (r) => `${(r.jadwal_ids || [r.jadwal_id]).join(',')}|${r.tanggal}`;
-  const semuaKey = bisa.map(keyOf);
-  const semuaTerpilih = semuaKey.length > 0 && semuaKey.every(k => pilih.includes(k));
-  const toggle = (k) => setPilih(list => list.includes(k) ? list.filter(x => x !== k) : [...list, k]);
-  const toggleSemua = () => setPilih(semuaTerpilih ? [] : semuaKey);
-
-  async function jalankan(pin) {
-    setBusy(true);
-    try {
-      const r = konfirm.mode === 'pilih'
-        ? await api('/api/rekap/absensi-guru/hapus', {
-          method: 'POST',
-          body: {
-            pin,
-            items: pilih.flatMap(k => {
-              const [ids, tanggal] = k.split('|');
-              return ids.split(',').map(jadwal_id => ({
-                jadwal_id: Number(jadwal_id), tanggal, abaikan_rekap: true
-              }));
-            })
-          }
-        })
-        : await api('/api/rekap/absensi-guru/hapus-filter', { method: 'POST', body: { ...fHapus, pin } });
-      toast.ok(r.pesan || 'Data dihapus.');
-      setKonfirm(null);
-      setPilih([]);
-      onReload?.();
-    } catch (e) { toast.err(e.message); throw e; }
-    finally { setBusy(false); }
-  }
-
-  return (
-    <div className="space-y-3" data-hapus-riwayat-guru>
-      <Card title="Hapus Berdasarkan Tanggal" subtitle="Menghapus absensi & jurnal mengajar guru pada rentang tanggal tertentu">
-        <div className="grid gap-3 md:grid-cols-4">
-          <Field label="Dari Tanggal">
-            <DatePicker type="date" className="input" value={fHapus.dari}
-              onChange={e => setFHapus(v => ({ ...v, dari: e.target.value }))} data-hapus-guru-dari />
-          </Field>
-          <Field label="Sampai Tanggal">
-            <DatePicker type="date" className="input" value={fHapus.sampai}
-              onChange={e => setFHapus(v => ({ ...v, sampai: e.target.value }))} data-hapus-guru-sampai />
-          </Field>
-          <Field label="Guru (opsional)">
-            <Dropdown className="input" value={fHapus.guru} onChange={e => setFHapus(v => ({ ...v, guru: e.target.value }))} data-hapus-guru-guru>
-              <option value="">Semua guru</option>
-              {guruList.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </Dropdown>
-          </Field>
-          <div className="flex items-end">
-            <button className="btn bg-rose-600 text-white hover:brightness-95 w-full" disabled={!fHapus.dari || busy}
-              data-hapus-guru-filter
-              onClick={() => setKonfirm({
-                mode: 'filter',
-                ringkas: [
-                  `Rentang tanggal: ${fHapus.dari || '-'} s.d. ${fHapus.sampai || fHapus.dari || '-'}`,
-                  `Guru: ${guruList.find(g => String(g.id) === String(fHapus.guru))?.nama || 'Semua guru'}`,
-                  'Absensi, jurnal mengajar, dan rekam izin guru pada kriteria tersebut akan dihapus permanen.'
-                ]
-              })}>
-              <Trash2 size={14} /> Hapus Data Sesuai Filter
-            </button>
-          </div>
-        </div>
-        {!fHapus.dari ? <p className="mt-2 text-[11.5px] text-slate-400">Tanggal "Dari" wajib diisi; "Sampai" kosong = tanggal yang sama.</p> : null}
-      </Card>
-
-      <Card title="Riwayat Absensi Guru" subtitle={`${rows.length} baris · ${bisa.length} sudah memiliki absensi`}
-        right={<div className="flex items-center gap-2">
-          <span className="chip">{pilih.length} dipilih</span>
-          <button className="btn bg-rose-600 text-white hover:brightness-95 btn-sm" disabled={!pilih.length || busy}
-            data-hapus-guru-terpilih
-            onClick={() => setKonfirm({ mode: 'pilih', ringkas: [`${pilih.length} baris absensi guru akan dihapus permanen.`] })}>
+      {bolehHapus && tab === 'guru' && data?.truncated ? (
+        <Alert tone="warn" title="Persempit periode sebelum menghapus">
+          Rincian periode ini melebihi batas tampilan. Gunakan filter tanggal/guru agar penghapusan mencakup seluruh data terpilih.
+        </Alert>
+      ) : null}
+      {bolehHapus && tab === 'guru' && pilih.length ? (
+        <div className="fixed bottom-24 left-1/2 z-[90] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2.5 shadow-xl backdrop-blur lg:bottom-5"
+          data-bulk-hapus-guru>
+          <span className="chip">{pilih.length} guru dipilih</span>
+          <button type="button" className="btn-ghost btn-sm"
+            onClick={pilihSemuaGuru} data-pilih-semua-guru-bulk>
+            <CheckCircle2 size={14} /> {semuaGuruDipilih ? 'Batalkan pilih semua' : 'Pilih Semua'}
+          </button>
+          <button type="button" className="btn bg-rose-600 text-white hover:brightness-95 btn-sm"
+            disabled={hapusBusy || !itemsTerpilih.length || itemsTerpilih.length > 2000}
+            onClick={() => setKonfirm({
+              items: itemsTerpilih,
+              ringkas: [
+                `${pilih.length} guru dipilih pada periode ${data?.label || '-'}.`,
+                `${itemsTerpilih.length} slot absensi, jurnal, dan Alpha historis terkait akan dihapus dari rekap.`
+              ]
+            })} data-hapus-guru-terpilih>
             <Trash2 size={13} /> Hapus Terpilih
           </button>
-          <button className="btn-ghost btn-sm" onClick={onReload}><RefreshCw size={13} /> Muat Ulang</button>
-        </div>}>
-        {!rows.length ? (
-          <Empty icon={CalendarRange} title="Belum ada data" desc="Ubah periode/filter di atas agar riwayat tampil." />
-        ) : (
-          <div className="tbl-wrap max-h-[62vh]">
-            <table className="tbl" data-tbl="hapus-guru">
-              <thead>
-                <tr>
-                  <th className="w-10 c">
-                    <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-                      checked={semuaTerpilih} onChange={toggleSemua} data-pilih-semua-guru />
-                  </th>
-                  <th className="w-10 c">No</th><th>Tanggal</th><th>Guru</th><th>Mata Pelajaran</th><th>Jam</th>
-                  <th>Kelas</th><th className="c">Status</th><th>Jurnal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r, i) => {
-                  const k = keyOf(r);
-                  const bisaHapus = !!r.absensi_id || r.status === 'alpha';
-                  return (
-                    <tr key={k + '-' + i} className={cx(pilih.includes(k) && 'bg-orange-50/50', !bisaHapus && 'text-slate-400')}>
-                      <td className="c">
-                        <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600" disabled={!bisaHapus}
-                          checked={pilih.includes(k)} onChange={() => toggle(k)} data-pilih-guru={k} />
-                      </td>
-                      <td className="c">{i + 1}</td>
-                      <td className="whitespace-nowrap">{r.tanggal}</td>
-                      <td className="font-semibold">{r.guru_nama}</td>
-                      <td>{r.mapel_nama}</td>
-                      <td className="whitespace-nowrap text-[11.5px]">{r.jam}</td>
-                      <td className="text-[11.5px]">{r.kelas_nama}</td>
-                      <td className="c">
-                        <span className={cx('badge',
-                          r.status === 'hadir' ? 'badge-aman' : r.status === 'izin' ? 'badge-pantau'
-                            : r.status === 'sakit' ? 'badge-perhatian' : 'badge-netral')}>{r.status_label}</span>
-                        {r.catatan_pengganti ? <span className="ml-1 text-[10px] italic text-violet-600">{r.catatan_pengganti}</span> : null}
-                      </td>
-                      <td className="max-w-[240px] text-[11.5px]">{r.materi || '-'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <Alert tone="warn" title="Alpha historis dapat dihapus dari rekap">
-          Alpha yang dihitung dari jadwal tanpa baris absensi dapat dipilih dan dikeluarkan dari rekap tanpa menghapus jadwal.
-          Baris <b>Belum Dicatat</b> tetap tidak dapat dipilih karena sesi belum berakhir.
-        </Alert>
-      </Card>
-
-      <HapusKonfirmasi open={!!konfirm} busy={busy}
-        judul={konfirm?.mode === 'filter' ? 'Hapus Absensi Guru Sesuai Filter' : 'Hapus Absensi Guru Terpilih'}
+          <button type="button" className="btn-ghost btn-sm !px-2.5" aria-label="Batalkan pilihan"
+            title="Batalkan pilihan" onClick={() => setPilih([])} data-batal-pilih-guru>
+            <X size={15} />
+          </button>
+          {itemsTerpilih.length > 2000 ? (
+            <span className="basis-full text-center text-[11px] text-slate-500">Filter periode agar maksimal 2.000 slot per penghapusan.</span>
+          ) : null}
+        </div>
+      ) : null}
+      <HapusKonfirmasi open={!!konfirm} busy={hapusBusy}
+        judul="Hapus Absensi Guru Terpilih"
         ringkas={konfirm?.ringkas || []}
-        onClose={() => setKonfirm(null)} onConfirm={jalankan} />
+        onClose={() => setKonfirm(null)} onConfirm={hapusTerpilih} />
+
     </div>
   );
 }

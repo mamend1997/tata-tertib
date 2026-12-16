@@ -97,7 +97,7 @@ body.app-bg {
   h3, h4, h5, h6 { font-size: 15px; }
 
   .label, .input, .tab, .btn-sm { font-size: 13px !important; }
-  .tbl thead th, .badge, .chip { font-size: 11px !important; }
+  table, table * { font-size: 13px !important; }
 
   [class*="text-[8.5px]"],
   [class*="text-[9px]"],
@@ -138,6 +138,8 @@ body.app-bg {
   .text-xl {
     font-size: 20px !important;
   }
+
+  table [class*="text-"] { font-size: 13px !important; }
 
   .btn, .btn-sm, .btn-primary, .btn-soft, .btn-ghost, .btn-danger,
   button:not([data-time-option]):not([data-date-option]):not([data-date-prev]):not([data-date-next]):not([data-dropdown-option]) {
@@ -276,7 +278,8 @@ button:not(:disabled):active, .btn:not(:disabled):active, [role="button"]:active
   .print-area { box-shadow: none !important; }
   .tbl thead th { position: static !important; background: #f3f4f6 !important; }
   .tbl-wrap { overflow: visible !important; border: 0 !important; }
-  .tbl { font-size: 10pt; }
+  table, table * { font-size: 13px !important; }
+  table [class*="text-"] { font-size: 13px !important; }
   .tbl thead { display: table-header-group; }
   .tbl tr { page-break-inside: avoid; }
   a[href]::after { content: ''; }

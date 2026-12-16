@@ -93,6 +93,42 @@ const ok = (name, cond, extra) => {
     const mapelCell = page.locator('[data-rekap-mapel]').first();
     ok('font kolom Mata Pelajaran berukuran 13px',
       await mapelCell.count() === 0 || await mapelCell.evaluate(el => getComputedStyle(el).fontSize === '13px'));
+    ok('semua teks tabel ringkasan guru seragam 13px',
+      await page.locator('[data-tbl="rekap-guru"]').evaluate(table =>
+        [...table.querySelectorAll('*')].every(el => getComputedStyle(el).fontSize === '13px')));
+    ok('urutan KPI, filter, tab, dan tabel rekap guru',
+      await page.evaluate(() => {
+        const pageEl = document.querySelector('[data-page="rekap-absensi-guru"]');
+        const y = cls => pageEl.querySelector(cls)?.getBoundingClientRect().top ?? Infinity;
+        return y('.order-1') < y('.order-2') && y('.order-2') < y('.tabs.order-3')
+          && y('.tabs.order-3') < y('[data-tbl="rekap-guru"]');
+      }));
+    ok('tab Hapus Riwayat guru diganti seleksi pada tabel',
+      await page.locator('[data-tab-hapus-guru]').count() === 0);
+    const guruCek = page.locator('[data-pilih-guru]:not(:disabled)').first();
+    if (await guruCek.count()) {
+      await guruCek.check();
+      await page.waitForSelector('[data-bulk-hapus-guru]', { timeout: 5000 });
+      ok('bar melayang guru menampilkan pilih semua, hapus, dan close',
+        await page.locator('[data-pilih-semua-guru-bulk]').count() === 1
+          && await page.locator('[data-hapus-guru-terpilih]').count() === 1
+          && await page.locator('[data-batal-pilih-guru]').count() === 1);
+      ok('bar guru tetap menempel saat halaman digulir',
+        await page.locator('[data-bulk-hapus-guru]').evaluate(el => getComputedStyle(el).position === 'fixed'));
+      const jumlahCekGuru = await page.locator('[data-pilih-guru]:not(:disabled)').count();
+      const awalCekGuru = await page.locator('[data-pilih-guru]:checked').count();
+      if (awalCekGuru !== jumlahCekGuru) await page.locator('[data-pilih-semua-guru-bulk]').click();
+      ok('Pilih Semua memilih semua guru yang dapat dihapus',
+        await page.locator('[data-pilih-guru]:checked').count() === jumlahCekGuru);
+      await page.locator('[data-batal-pilih-guru]').click();
+      ok('close membatalkan pilihan guru', await page.locator('[data-bulk-hapus-guru]').count() === 0);
+    }
+    await page.locator('.tab').filter({ hasText: 'Rincian & Jurnal Mengajar' }).click();
+    await page.waitForSelector('[data-tbl="detail-guru"]', { timeout: 5000 });
+    ok('isi tabel Rincian & Jurnal Mengajar seragam 13px',
+      await page.locator('[data-tbl="detail-guru"]').evaluate(table =>
+        [...table.querySelectorAll('*')].every(el => getComputedStyle(el).fontSize === '13px')));
+    await page.locator('.tab').filter({ hasText: 'Ringkasan per Guru' }).click();
     const rekapHariIni = await page.evaluate(async () =>
       (await fetch('/api/rekap/absensi-guru?periode=harian').then(r => r.json())));
     const barisBelum = (rekapHariIni.rows || []).find(r => Number(r.jadwal_id) === Number(setup.jadwalId));
@@ -114,11 +150,42 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector('[data-page="rekap-absensi-siswa"]', { timeout: 12000 });
     await page.waitForTimeout(800);
     ok('tab per kelas / per siswa / peringkat / WA', await page.locator('.tab').count() >= 4);
+    await page.locator('[data-export-trigger="rekap-absensi-siswa"]').click();
+    ok('satu menu Export menyediakan Excel & PDF/Cetak untuk rekap siswa',
+      await page.locator('[data-export-siswa]').count() === 1 && await page.locator('[data-cetak-siswa]').count() === 1);
+    await page.locator('[data-export-trigger="rekap-absensi-siswa"]').click();
     await page.selectOption('[data-filter-kelas]', String(setup.kelasId));
     await page.click('text=Terapkan Filter');
     await page.waitForTimeout(900);
     ok('tabel rekap siswa tampil', await page.locator('[data-tbl="rekap-siswa"]').count() > 0,
       (await page.textContent('body'))?.slice(0, 120));
+    ok('isi tabel rekap siswa seragam 13px',
+      await page.locator('[data-tbl="rekap-siswa"]').evaluate(table =>
+        [...table.querySelectorAll('*')].every(el => getComputedStyle(el).fontSize === '13px')));
+    await page.click('[data-tab="hapus"]');
+    await page.waitForSelector('[data-hapus-riwayat-siswa]', { timeout: 5000 });
+    ok('kontrol hapus dan Muat Ulang tersembunyi sebelum memilih',
+      await page.locator('[data-hapus-terpilih]').count() === 0
+        && await page.locator('[data-hapus-riwayat-siswa] button:has-text("Muat Ulang")').count() === 0);
+    const cekSiswa = page.locator('[data-pilih]').first();
+    if (await cekSiswa.count()) {
+      await cekSiswa.check();
+      await page.waitForSelector('[data-bulk-hapus-siswa]', { timeout: 5000 });
+      ok('bar melayang siswa menyediakan Pilih Semua, Hapus Terpilih, dan close',
+        await page.locator('[data-pilih-semua-bulk]').count() === 1
+          && await page.locator('[data-hapus-terpilih]').count() === 1
+          && await page.locator('[data-batal-pilih]').count() === 1);
+      ok('bar hapus siswa tetap menempel saat halaman digulir',
+        await page.locator('[data-bulk-hapus-siswa]').evaluate(el => getComputedStyle(el).position === 'fixed'));
+      const jumlahCekSiswa = await page.locator('[data-pilih]').count();
+      const awalCekSiswa = await page.locator('[data-pilih]:checked').count();
+      if (awalCekSiswa !== jumlahCekSiswa) await page.locator('[data-pilih-semua-bulk]').click();
+      ok('Pilih Semua mencentang seluruh riwayat siswa',
+        await page.locator('[data-pilih]:checked').count() === jumlahCekSiswa);
+      await page.locator('[data-batal-pilih]').click();
+    }
+    await page.click('[data-tab="kelas"]');
+    await page.waitForTimeout(500);
     await page.click('[data-tab="peringkat"]');
     await page.waitForTimeout(1000);
     ok('peringkat memuat 4 tabel kategori',

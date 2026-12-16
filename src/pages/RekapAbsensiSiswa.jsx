@@ -1,11 +1,12 @@
 import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Award, CalendarRange, Download, FileSpreadsheet, Loader2, MessageCircle, Printer, RefreshCw,
-  Search, Trash2, Trophy, Users
+  Award, CalendarRange, CheckCircle2, FileSpreadsheet, MessageCircle, Printer, RefreshCw,
+  Search, Trash2, Trophy, Users, X
 } from 'lucide-react';
-import { api, docUrl, openDoc } from '../api';
+import { api, docUrl } from '../api';
 import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
 import RekapAbsensiWA from './PengaturanRekap';
 import HapusKonfirmasi from '../components/HapusKonfirmasi';
@@ -89,14 +90,24 @@ export default function RekapAbsensiSiswa({ ctx }) {
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Siswa</h2>
         </div>
         {tab !== 'whatsapp' ? (
-          <div className="flex flex-wrap gap-2">
-            <a className="btn-ghost" href={docUrl('/api/rekap/absensi-siswa/export?' + qs({ mode }))} data-export-siswa>
-              <FileSpreadsheet size={15} /> Excel (.xlsx)
-            </a>
-            <button className="btn-soft" onClick={() => openDoc('/api/rekap/absensi-siswa/cetak?' + qs({ mode }))} data-cetak-siswa>
-              <Printer size={15} /> PDF / Cetak
-            </button>
-          </div>
+          <ExportMenu data-export-menu="rekap-absensi-siswa" items={[
+            {
+              key: 'excel',
+              label: 'Excel (.xlsx)',
+              icon: FileSpreadsheet,
+              href: docUrl('/api/rekap/absensi-siswa/export?' + qs({ mode })),
+              attributes: { 'data-export-siswa': '' }
+            },
+            {
+              key: 'pdf',
+              label: 'PDF / Cetak',
+              icon: Printer,
+              href: docUrl('/api/rekap/absensi-siswa/cetak?' + qs({ mode })),
+              target: '_blank',
+              rel: 'noreferrer',
+              attributes: { 'data-cetak-siswa': '' }
+            }
+          ]} />
         ) : null}
       </div>
 
@@ -186,7 +197,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
       ) : tab === 'hapus' ? (
         <HapusRiwayatSiswa key={hapusKey} data={data} loading={loading} kelasList={data?.kelas_list || []}
           pilih={pilih} setPilih={setPilih} fHapus={fHapus} setFHapus={setFHapus}
-          onFilter={load} onSelesai={() => { setPilih([]); setHapusKey(k => k + 1); load(); }} />
+          onSelesai={() => { setPilih([]); setHapusKey(k => k + 1); load(); }} />
       ) : tab === 'peringkat' ? (
         <>
           {ranking ? (
@@ -325,7 +336,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
    · form filter "Dari tanggal s.d. Sampai tanggal" + kelas → hapus massal
    · setiap aksi memakai dialog konfirmasi (kata sandi/PIN)
    ===================================================================== */
-function HapusRiwayatSiswa({ data, loading, kelasList, pilih, setPilih, fHapus, setFHapus, onFilter, onSelesai }) {
+function HapusRiwayatSiswa({ data, loading, kelasList, pilih, setPilih, fHapus, setFHapus, onSelesai }) {
   const toast = useToast();
   const [konfirm, setKonfirm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -393,19 +404,7 @@ function HapusRiwayatSiswa({ data, loading, kelasList, pilih, setPilih, fHapus, 
         {!fHapus.dari ? <p className="mt-2 text-[11.5px] text-slate-400">Tanggal "Dari" wajib diisi; "Sampai" kosong = tanggal yang sama.</p> : null}
       </Card>
 
-      <Card title="Riwayat Absensi Siswa" subtitle={`${rows.length} baris pada periode ${data?.label || '-'}`}
-        right={<div className="flex items-center gap-2">
-          <span className="chip">{pilih.length} dipilih</span>
-          <button className="btn bg-rose-600 text-white hover:brightness-95 btn-sm" disabled={!pilih.length || busy}
-            data-hapus-terpilih
-            onClick={() => setKonfirm({
-              mode: 'pilih',
-              ringkas: [`${pilih.length} baris presensi terpilih akan dihapus permanen dari rekap kehadiran.`]
-            })}>
-            <Trash2 size={13} /> Hapus Terpilih
-          </button>
-          <button className="btn-ghost btn-sm" onClick={onFilter}><RefreshCw size={13} /> Muat Ulang</button>
-        </div>}>
+      <Card title="Riwayat Absensi Siswa" subtitle={`${rows.length} baris pada periode ${data?.label || '-'}`}>
         {loading ? <Spinner /> : !rows.length ? (
           <Empty icon={CalendarRange} title="Belum ada riwayat" desc="Ubah periode/filter di atas agar riwayat absensi tampil." />
         ) : (
@@ -413,10 +412,7 @@ function HapusRiwayatSiswa({ data, loading, kelasList, pilih, setPilih, fHapus, 
             <table className="tbl" data-tbl="hapus-siswa">
               <thead>
                 <tr>
-                  <th className="w-10 c">
-                    <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-                      checked={semuaTerpilih} onChange={toggleSemua} data-pilih-semua />
-                  </th>
+                  <th className="w-10 c"></th>
                   <th className="w-10 c">No</th><th>Tanggal</th><th>Siswa</th><th>Kelas</th><th>Mata Pelajaran</th>
                   <th className="c">Status</th><th>Keterangan</th><th>Pencatat</th>
                 </tr>
@@ -453,6 +449,29 @@ function HapusRiwayatSiswa({ data, loading, kelasList, pilih, setPilih, fHapus, 
           dihapus disimpan otomatis di server (3 berkas terakhir) untuk keperluan audit.
         </Alert>
       </Card>
+
+      {pilih.length ? (
+        <div className="fixed bottom-24 left-1/2 z-[90] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2.5 shadow-xl backdrop-blur lg:bottom-5"
+          data-bulk-hapus-siswa>
+          <span className="chip">{pilih.length} dipilih</span>
+          <button type="button" className="btn-ghost btn-sm"
+            onClick={toggleSemua} data-pilih-semua-bulk>
+            <CheckCircle2 size={14} /> {semuaTerpilih ? 'Batalkan pilih semua' : 'Pilih Semua'}
+          </button>
+          <button type="button" className="btn bg-rose-600 text-white hover:brightness-95 btn-sm"
+            disabled={busy} data-hapus-terpilih
+            onClick={() => setKonfirm({
+              mode: 'pilih',
+              ringkas: [`${pilih.length} baris presensi terpilih akan dihapus permanen dari rekap kehadiran.`]
+            })}>
+            <Trash2 size={13} /> Hapus Terpilih
+          </button>
+          <button type="button" className="btn-ghost btn-sm !px-2.5" aria-label="Batalkan pilihan"
+            title="Batalkan pilihan" onClick={() => setPilih([])} data-batal-pilih>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       <HapusKonfirmasi open={!!konfirm} busy={busy}
         judul={konfirm?.mode === 'filter' ? 'Hapus Riwayat Sesuai Filter' : 'Hapus Riwayat Terpilih'}
