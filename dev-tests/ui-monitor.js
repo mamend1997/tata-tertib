@@ -411,6 +411,10 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     ok('panel berisi nama & NIP pengawas',
       (await page.locator('[data-kal-pengawas-nama]').count()) === 1
       && (await page.locator('[data-kal-pengawas-nip]').count()) === 1);
+    const modalTeks = await page.locator('[data-modal-title="Semester, Warna & Pengawas"]').innerText();
+    ok('modal tidak menampilkan teks bantuan yang dihilangkan',
+      !modalTeks.includes('Rentang tanggal semester tercetak')
+      && !modalTeks.includes('Kepala Sekolah & Wakasek Kurikulum diambil'));
     /* ubah warna libur jadi hijau + simpan */
     await page.fill('[data-kal-pengawas-nama]', 'Drs. Pengawas UI, M.Pd.');
     await page.locator('[data-kal-warna-kat="libur"][data-kal-warna-sisi="bg"]').evaluate(el => {
@@ -423,6 +427,14 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     const warnaTersimpan = await page.evaluate(async () => (await (await fetch('/api/kalender-akademik', { credentials: 'same-origin' })).json()).warna.libur.bg);
     ok('warna kategori tersimpan lewat color picker',
       String(warnaTersimpan || '').toLowerCase() === '#16a34a', warnaTersimpan);
+    await page.click('[data-kal-pengaturan]');
+    await page.waitForSelector('[data-kal-warna-kat="libur"][data-kal-warna-sisi="bg"]');
+    ok('warna tetap tersimpan saat modal dibuka kembali',
+      (await page.locator('[data-kal-warna-kat="libur"][data-kal-warna-sisi="bg"]').inputValue()).toLowerCase() === '#16a34a');
+    await page.click('[data-kal-pengaturan-simpan]');
+    await page.waitForTimeout(300);
+    ok('dropdown tampilan berlabel awal Tampilan',
+      (await page.locator('[data-kal-tampilan] [data-dropdown-trigger]').innerText()).trim() === 'Tampilan');
     /* tandai satu tanggal libur → sel memakai warna kategori baru */
     await page.click(`[data-day="${TODAY}"]`);
     await page.waitForSelector('[data-kal-kategori]', { timeout: 10000 });
@@ -448,7 +460,7 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     await page.waitForTimeout(1500);
     const styleKhusus = await page.locator(`[data-day="${TODAY}"]`).evaluate(el => getComputedStyle(el).backgroundColor);
     ok('warna khusus tanggal menimpa warna kategori', /139,\s*92,\s*246/.test(styleKhusus), styleKhusus);
-    /* dokumen cetak bisa diambil (kop hanya halaman 1 + TTD hanya halaman akhir) */
+    /* dokumen cetak bisa diambil (kop hanya halaman 1 + TTD footer tiap halaman) */
     const cetak = await page.evaluate(async () => {
       const r = await fetch('/api/kalender-akademik/cetak', { credentials: 'same-origin' });
       const t = await r.text();

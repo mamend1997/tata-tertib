@@ -5533,7 +5533,7 @@ ${isi}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-@page { size: A4 ${lanskap ? 'landscape' : 'portrait'}; margin: 10mm ${kertas.m}mm; }
+@page { size: A4 ${lanskap ? 'landscape' : 'portrait'}; margin: 10mm ${kertas.m}mm 70mm; }
 * { box-sizing: border-box; }
 body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a;
   margin: 0; background: #eef2f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -5592,6 +5592,8 @@ ul.kal-list li .ket2 { color: #64748b; }
   .kal-sem { box-shadow: none; margin: 0; padding: 0; max-width: none; }
   .bar { display: none !important; }
   .kal-box { box-shadow: none; }
+  .ttd-grid { position: fixed; left: 0; right: 0; bottom: -60mm; margin: 0;
+    background: #fff; z-index: 20; }
 }
 </style></head><body>
 <div class="bar no-print">
@@ -5694,9 +5696,17 @@ ${isi}
     };
     const diminta = String(q.semester || 'all');
     const daftar = diminta === '1' ? [d.bagian[0]] : diminta === '2' ? [d.bagian[1]] : d.bagian;
-    /* Kop sudah dicetak wordPage() di halaman pertama; tiap semester mulai dengan
-       judul. Baris "rentang tanggal efektif" tidak lagi dicetak dan blok tanda
-       tangan hanya ditulis pada halaman/semester TERAKHIR. */
+    const ttdWord = () => `<table style="width:100%;margin-top:18px;border:0"><tr>
+      <td style="text-align:center;border:0;font-size:9pt">Kepala ${esc(d.st.sekolah_nama || 'Sekolah')}<br><br><br><br>
+        <b><u>${esc(d.kepala.nama || '..............................')}</u></b><br>NIP. ${esc(d.kepala.nip || '..............................')}</td>
+      <td style="text-align:center;border:0;font-size:9pt">${d.tempat ? esc(d.tempat) + ', ' : ''}${esc(tglPanjangID(dbm.today()))}<br>${esc(d.wakasek.jabatan)}<br><br><br>
+        <b><u>${esc(d.wakasek.nama || '..............................')}</u></b><br>NIP. ${esc(d.wakasek.nip || '..............................')}</td>
+    </tr></table>
+    <table style="width:42%;margin:14px auto 0;border:0"><tr>
+      <td style="text-align:center;border:0;font-size:9pt">Pengawas Pembina<br><br><br><br>
+        <b><u>${esc(d.pengawas.nama || '..............................')}</u></b><br>NIP. ${esc(d.pengawas.nip || '..............................')}</td>
+    </tr></table>`;
+    /* Kop dicetak wordPage() di halaman pertama; setiap semester memiliki blok tanda tangan. */
     const isi = daftar.map((bag, idx) => `${idx > 0 ? '<p style="page-break-before:always"></p>' : ''}
       <h3 style="text-align:center;text-decoration:underline;margin:6px 0 2px">${esc(d.judul)}${idx > 0 ? ' - ' + esc(bag.label) : ''}</h3>
       <p style="text-align:center;margin:0 0 8px">Tahun Pelajaran ${esc(d.ta.nama || '-')} · ${esc(bag.label)}</p>
@@ -5712,16 +5722,7 @@ ${isi}
         }
         return out.join('');
       })()}</table>
-      ${idx === daftar.length - 1 ? `<table style="width:100%;margin-top:18px;border:0"><tr>
-        <td style="text-align:center;border:0;font-size:9pt">Kepala ${esc(d.st.sekolah_nama || 'Sekolah')}<br><br><br><br>
-          <b><u>${esc(d.kepala.nama || '..............................')}</u></b><br>NIP. ${esc(d.kepala.nip || '..............................')}</td>
-        <td style="text-align:center;border:0;font-size:9pt">${d.tempat ? esc(d.tempat) + ', ' : ''}${esc(tglPanjangID(dbm.today()))}<br>${esc(d.wakasek.jabatan)}<br><br><br>
-          <b><u>${esc(d.wakasek.nama || '..............................')}</u></b><br>NIP. ${esc(d.wakasek.nip || '..............................')}</td>
-      </tr></table>
-      <table style="width:42%;margin:14px auto 0;border:0"><tr>
-        <td style="text-align:center;border:0;font-size:9pt">Pengawas Pembina<br><br><br><br>
-          <b><u>${esc(d.pengawas.nama || '..............................')}</u></b><br>NIP. ${esc(d.pengawas.nip || '..............................')}</td>
-      </tr></table>` : ''}`).join('');
+      ${ttdWord()}`).join('');
     const html = require('./doc').wordPage({
       settings: d.st, title: d.judul,
       subtitle: `Tahun Pelajaran ${d.ta.nama || '-'}`,

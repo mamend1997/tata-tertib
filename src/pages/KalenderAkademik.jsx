@@ -166,7 +166,8 @@ export default function KalenderAkademik({ ctx }) {
       });
       toast.ok(r.pesan || 'Pengaturan kalender disimpan.');
       setWarna(r.warna); setSemester(r.semester);
-      setWarnaOpen(false); load();
+      setD(current => current ? { ...current, warna: r.warna, semester: r.semester } : current);
+      setWarnaOpen(false);
     } catch (e) { toast.err(e.message); }
     finally { setSimpanSet(false); }
   }
@@ -203,12 +204,14 @@ export default function KalenderAkademik({ ctx }) {
           </h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className={cx('btn-ghost btn-sm', !daftar && 'btn-active')} onClick={() => setDaftar(false)} data-mode-grid>
-            <CalendarRange size={14} /> Grid
-          </button>
-          <button className={cx('btn-ghost btn-sm', daftar && 'btn-active')} onClick={() => setDaftar(true)} data-mode-daftar>
-            <ClipboardList size={14} /> Daftar
-          </button>
+          <div className="w-full sm:w-auto" data-kal-tampilan>
+            <Dropdown className="!w-full sm:!w-[150px]" value={daftar ? 'daftar' : ''}
+              onChange={e => setDaftar(e.target.value === 'daftar')} aria-label="Tampilan kalender">
+              <option value="">Tampilan</option>
+              <option value="grid">Grid</option>
+              <option value="daftar">Daftar</option>
+            </Dropdown>
+          </div>
           {bolehUbah ? (
             <button className="btn-primary btn-sm" onClick={() => setBulk({
               dari: hariIni(), sampai: hariIni(), kategori: 'libur', judul: '', keterangan: '',
@@ -376,7 +379,6 @@ export default function KalenderAkademik({ ctx }) {
 
       {/* modal pengaturan: rentang semester, warna kategori, pengawas */}
       <Modal open={warnaOpen} onClose={() => setWarnaOpen(false)} size="lg" title="Semester, Warna & Pengawas"
-        subtitle="Rentang tanggal semester tercetak di header kalender; warna dipakai pada grid & dokumen cetak"
         footer={<>
           <button className="btn-ghost" type="button" onClick={() => setWarnaOpen(false)}>Batal</button>
           <button className="btn-primary" type="button" onClick={simpanPengaturan} disabled={simpanSet}
@@ -436,10 +438,6 @@ export default function KalenderAkademik({ ctx }) {
                 </div>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500">
-              Warna ini dipakai pada grid kalender dan dokumen cetak/Excel/Word. Warna per tanggal
-              (di modal tanggal) menimpa warna kategori.
-            </p>
           </div>
 
           <div>
@@ -457,10 +455,6 @@ export default function KalenderAkademik({ ctx }) {
                   onChange={e => setPengawas(v => ({ ...v, nip: e.target.value }))} />
               </Field>
             </div>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Kepala Sekolah &amp; {d?.pengaturan?.wakasek_nama ? 'Wakasek Kurikulum' : 'Wakasek Kurikulum'} diambil dari
-              menu Identitas Sekolah. Blok tanda tangan selalu berada di bagian bawah setiap halaman cetak.
-            </p>
           </div>
         </form>
       </Modal>

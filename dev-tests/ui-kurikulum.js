@@ -196,7 +196,8 @@ const BULAN = TODAY.slice(0, 7);
     ok('penandaan massal dari UI tersimpan', (kalApi2.rows || []).filter(r => r.judul === 'Libur Massal UI').length >= 1,
       JSON.stringify((kalApi2.rows || []).length));
     /* tampilan daftar */
-    await page.click('[data-mode-daftar]');
+    await page.locator('[data-kal-tampilan] [data-dropdown-trigger]').click();
+    await page.click('[data-dropdown-option="daftar"]');
     await page.waitForSelector('[data-tbl="kalender-akademik"]', { timeout: 15000 });
     await page.waitForTimeout(400);
     ok('tampilan daftar tanggal khusus tampil', (await page.locator('[data-tbl="kalender-akademik"] tbody tr').count()) >= 1);

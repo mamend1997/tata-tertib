@@ -439,7 +439,7 @@ const BULAN = TODAY.slice(0, 7);
     const warnaRow = (r.body.rows || []).find(x => x.tanggal === `${BULAN}-15`);
     ok('warna khusus tersimpan pada baris', warnaRow && warnaRow.warna === '#8B5CF6', JSON.stringify(warnaRow && warnaRow.warna));
 
-    /* CETAK: kop hanya halaman 1 + TTD hanya halaman terakhir + kotak bulan kartu */
+    /* CETAK: kop hanya halaman 1 + TTD footer tiap halaman + kotak bulan kartu */
     r = await req('/api/kalender-akademik/cetak');
     const html = String(r.body || '');
     ok('cetak kalender: tersedia', r.status === 200 && html.includes('kal-page'), r.status);
@@ -503,9 +503,9 @@ const BULAN = TODAY.slice(0, 7);
     ok('Word memakai kop resmi (tabel kop)', word.includes('class="kopw"'), 'tanpa kop Word');
     ok('Word memuat 3 tanda tangan', /Kepala/.test(word) && /Wakasek[^<]*Kurikulum/.test(word) && /Pengawas/.test(word));
     ok('Word tanpa baris "Rentang tanggal efektif"', !/Rentang tanggal efektif/.test(word));
-    ok('Word: tanda tangan hanya pada semester terakhir',
-      (word.match(/Pengawas Pembina/g) || []).length === 1
-      && (word.match(/Kepala Sekolah|Kepala SMK|Kepala </g) || []).length <= 1,
+    ok('Word: tanda tangan tersedia pada setiap semester',
+      (word.match(/Pengawas Pembina/g) || []).length === 2
+      && (word.match(/Kepala Sekolah|Kepala SMK|Kepala </g) || []).length === 2,
       'pengawas=' + (word.match(/Pengawas Pembina/g) || []).length
       + ' kepala=' + (word.match(/Kepala Sekolah|Kepala SMK|Kepala </g) || []).length);
     ok('Word: sel tanggal beragenda hanya diwarnai angkanya (tanpa label)',

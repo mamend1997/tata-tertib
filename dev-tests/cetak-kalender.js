@@ -6,9 +6,8 @@
    3. Kotak bulan = kartu rounded, seluruh teks (nama bulan/hari/angka) rata tengah,
       tanggal beragenda HANYA diwarnai angkanya (tanpa label di dalam kotak) dan
       bulan tanpa agenda tidak menampilkan pesan kosong.
-   4. Blok tanda tangan hanya di halaman terakhir (Kepala Sekolah kiri tanpa
-      "Mengetahui,", tempat+tanggal & Wakasek Kurikulum kanan, Pengawas Pembina
-      di tengah bawah).
+   4. Blok tanda tangan berulang di bagian bawah setiap halaman cetak (Kepala
+      Sekolah kiri tanpa "Mengetahui,", Wakasek Kurikulum kanan, Pengawas Pembina).
    5. Cetak jadwal per kelas/per guru berbentuk kartu slot (rounded, rata tengah)
       berisi label jam, rentang waktu, mapel, kelas & guru.
    Jalankan: node dev-tests/cetak-kalender.js */
@@ -169,9 +168,12 @@ const pdfPages = (file) => {
       /font-family:\s*Inter,\s*system-ui/.test(html), (html.match(/body \{[^}]*font-family:[^;]*/) || [''])[0]);
     ok('kotak bulan tanpa agenda tidak menampilkan pesan apa pun', !/Belum ada kegiatan/i.test(html));
     ok('cakupan "satu tahun" (cakupan=tahun) merender 12 bulan tanpa pemisah halaman', true);
-    ok('tanda tangan hanya 1 blok (2 kolom + pengawas)',
+    ok('markup tanda tangan terdiri dari 2 kolom + pengawas',
       (html.match(/class="ttdc"/g) || []).length === 2 && (html.match(/class="ttdp"/g) || []).length === 1,
       (html.match(/class="ttdc"/g) || []).length + '/' + (html.match(/class="ttdp"/g) || []).length);
+    ok('TTD dicetak tetap di bawah tiap halaman dengan ruang konten khusus',
+      /@page\s*\{[^}]*margin:\s*10mm\s+9mm\s+70mm/.test(html)
+      && /@media print\s*\{[\s\S]*?\.ttd-grid\s*\{[^}]*position:\s*fixed[^}]*bottom:\s*-60mm/.test(html));
     ok('kolom kiri = "Kepala Sekolah," TANPA kata "Mengetahui,"',
       /Kepala Sekolah,/.test(html) && !/Mengetahui/.test(html));
     ok('kolom kanan = tempat, tanggal + jabatan Wakasek Kurikulum',
@@ -180,7 +182,7 @@ const pdfPages = (file) => {
     ok('nama & NIP pejabat tercetak (kepala & wakasek kurikulum dari Desain Jadwal)',
       /Agung Hermawan/.test(html) && /M\. Faizal Adha/.test(html) && /IKA JULIANTININGSIH/.test(html)
       && /NIP\./.test(html), (html.match(/class="nm">[^<]*/g) || []).join(' | '));
-    ok('blok TTD hanya di bagian akhir dokumen (setelah bulan terakhir)',
+    ok('markup TTD berada di akhir dokumen untuk dipakai sebagai footer tetap',
       html.indexOf('class="ttd-grid"') > html.lastIndexOf('class="kal-box"'));
 
     /* ================= B. UKUR DI BROWSER ================= */
@@ -217,7 +219,7 @@ const pdfPages = (file) => {
         labelSel: [...document.querySelectorAll('.kdd.ada .kdket')].slice(0, 4).map(x => x.textContent.trim()),
         bgSel: [...document.querySelectorAll('.kdd.ada')].slice(0, 4).map(x => getComputedStyle(x).backgroundColor),
         headDisplay: document.querySelector('.kal-head') ? getComputedStyle(document.querySelector('.kal-head')).display : null,
-        ttdHalamanTerakhir: ttd ? ttd.closest('.kal-sem') === sem[sem.length - 1] : false
+        ttdSetelahKonten: ttd ? ttd.closest('.kal-sem') === sem[sem.length - 1] : false
       };
     });
     ok('2 halaman semester', kal.sem === 2, String(kal.sem));
@@ -237,7 +239,7 @@ const pdfPages = (file) => {
       kal.labelSel.length > 0 && kal.labelSel.every(t => /^(LIBUR|UJIAN|KEGIATAN|KBM)$/.test(t)), JSON.stringify(kal.labelSel));
     ok('DOM: latar sel berwarna (bukan putih)',
       kal.bgSel.length > 0 && kal.bgSel.every(c => c && !/rgba?\(0, 0, 0, 0\)|rgb\(255, 255, 255\)/.test(c)), JSON.stringify(kal.bgSel));
-    ok('DOM: blok TTD berada di halaman terakhir', kal.ttdHalamanTerakhir);
+    ok('DOM: markup TTD tersedia setelah konten kalender', kal.ttdSetelahKonten);
 
     /* ---- KOP SURAT: simetris, logo seimbang, nama sekolah SATU baris ---- */
     const kop = await page.evaluate(() => {
@@ -284,8 +286,9 @@ const pdfPages = (file) => {
       ok('PDF halaman 2 tanpa kop (tidak ada baris yayasan)', !/YAYASAN PENDIDIKAN CIKONENG/i.test(pages[1]));
       ok('PDF halaman 2 memuat judul semester 2', /Semester 2 \(Genap\)|SEMESTER 2/i.test(pages[1]),
         pages[1].slice(0, 80).replace(/\s+/g, ' '));
-      ok('PDF tanda tangan hanya di halaman terakhir',
-        /Pengawas Pembina/i.test(pages[1]) && !/Pengawas Pembina/i.test(pages[0]));
+      ok('PDF tanda tangan muncul di bagian bawah setiap halaman',
+        pages.every(p => /Pengawas Pembina/i.test(p) && /Agung Hermawan/i.test(p) && /M\. Faizal Adha/i.test(p)),
+        pages.map(p => /Pengawas Pembina/i.test(p)).join('/'));
     }
     const semuaTeks = pages.join('\n');
     ok('PDF tanpa "Rentang tanggal efektif"', !/Rentang tanggal efektif/i.test(semuaTeks));
@@ -417,6 +420,7 @@ const pdfPages = (file) => {
 
     await page.goto(BASE + '/#/kalender_akademik', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1800);
+    await page.click('[data-export-trigger="kalender"]');
     await page.click('[data-kal-cetak]');
     await page.waitForSelector('[data-kal-cetak-proses]', { timeout: 15000 });
     ok('modal opsi cetak terbuka dengan pilihan cakupan & orientasi',
