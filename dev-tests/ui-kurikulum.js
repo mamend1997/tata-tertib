@@ -151,6 +151,13 @@ const BULAN = TODAY.slice(0, 7);
     await page.goto(BASE + '/#/kelas');
     await page.waitForSelector('table', { timeout: 20000 });
     await page.waitForTimeout(700);
+    ok('Template terpisah dan panel Atur Format Tingkat dihilangkan',
+      await page.locator('a:has-text("Template")').count() === 0
+        && await page.locator('[data-info-tingkat], [data-atur-tingkat]').count() === 0);
+    await page.click('button:has-text("Import Excel")');
+    ok('template kelas tersedia di popup impor',
+      await page.locator('[data-modal-title="Import Data Kelas dari Excel"] a:has-text("Template Excel")').count() === 1);
+    await page.keyboard.press('Escape');
     ok('kolom target jam/pekan tampil', (await page.locator('th:has-text("Target Jam/Pekan")').count()) === 1);
     ok('sel target kelas tampil', (await page.locator('[data-kelas-target]').count()) >= 1);
     await page.click('button:has-text("Tambah Kelas")');

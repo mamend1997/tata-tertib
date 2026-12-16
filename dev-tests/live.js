@@ -58,9 +58,14 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await p.click('aside nav button:has-text("Data Siswa")');
     await p.waitForSelector('text=Daftar Siswa');
     await p.waitForTimeout(700);
-    ok('checkbox & aksi masal siswa', (await p.locator('table.tbl tbody input[type="checkbox"]').count()) > 5 &&
-      (await p.locator('button:has-text("Pindah Kelas Masal")').count()) > 0 &&
-      (await p.locator('button:has-text("Hapus Terpilih")').count()) > 0);
+    const siswaChecks = p.locator('[data-siswa-table] tbody input[type="checkbox"]');
+    await siswaChecks.first().check();
+    await p.waitForSelector('[data-siswa-bulk-bar]');
+    ok('bar melayang aksi massal siswa',
+      (await siswaChecks.count()) > 5 && (await p.locator('[data-siswa-all]').count()) === 1 &&
+      (await p.locator('[data-pindah-kelas-open]').count()) === 1 &&
+      (await p.locator('[data-hapus-siswa-terpilih]').count()) === 1);
+    await p.locator('[data-tutup-pilihan-siswa]').click();
     // Pengguna: import akun
     await p.click('aside nav button:has-text("Akun Pengguna")');
     await p.waitForSelector('text=Daftar Akun');

@@ -85,28 +85,34 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
           && Math.max(...rects.map(rect => rect.top + rect.height / 2))
             - Math.min(...rects.map(rect => rect.top + rect.height / 2)) < 3;
       }));
-    const checks = page.locator('table.tbl tbody input[type="checkbox"]');
+    const checks = page.locator('[data-siswa-table] tbody input[type="checkbox"]');
     ok('checkbox per baris tersedia', (await checks.count()) > 10, String(await checks.count()));
-    ok('tombol aksi masal tersedia',
-      (await page.locator('button:has-text("Hapus Terpilih")').count()) > 0 &&
-      (await page.locator('button:has-text("Pindah Kelas Masal")').count()) > 0);
+    ok('bar pilihan tersembunyi sebelum siswa dipilih', await page.locator('[data-siswa-bulk-bar]').count() === 0);
     await checks.nth(0).check();
+    await page.waitForSelector('[data-siswa-bulk-bar]');
     await checks.nth(1).check();
-    ok('menghitung baris terpilih', /2 dipilih/.test(await page.locator('text=/\\d+ dipilih/').first().innerText()));
-    const header = page.locator('table.tbl thead input[type="checkbox"]');
-    await header.check();
+    ok('bar aksi menyediakan pilih semua, pindah kelas, hapus, dan close',
+      await page.locator('[data-siswa-all]').count() === 1
+        && await page.locator('[data-pindah-kelas-open]').count() === 1
+        && await page.locator('[data-hapus-siswa-terpilih]').count() === 1
+        && await page.locator('[data-tutup-pilihan-siswa]').count() === 1);
+    ok('menghitung baris terpilih', (await page.locator('[data-siswa-count]').innerText()).trim() === '2');
     const total = await checks.count();
-    ok('pilih semua mencentang seluruh baris', /(\d+) dipilih/.test(await page.locator('text=/\\d+ dipilih/').first().innerText()) &&
-      Number((await page.locator('text=/\\d+ dipilih/').first().innerText()).match(/(\d+)/)[1]) === total);
-    await header.uncheck();
-    ok('batal pilih semua mengosongkan pilihan', /0 dipilih/.test(await page.locator('text=/\\d+ dipilih/').first().innerText()));
+    await page.locator('[data-siswa-all]').click();
+    ok('pilih semua mencentang seluruh baris', await checks.evaluateAll(els => els.filter(el => el.checked).length === els.length)
+      && total === await checks.count());
+    await page.locator('[data-siswa-all]').click();
+    ok('batal pilih semua mengosongkan pilihan', await page.locator('[data-siswa-bulk-bar]').count() === 0
+      && await checks.evaluateAll(els => els.every(el => !el.checked)));
 
-    // pindah kelas masal 2 baris
+    // pindah kelas terpilih melalui modal tujuan
     await checks.nth(0).check();
     await checks.nth(1).check();
-    const kelasSelect = page.locator('select').filter({ hasText: 'kelas tujuan' });
-    await kelasSelect.selectOption({ index: 2 });
-    await page.click('button:has-text("Pindah Kelas Masal")');
+    await page.locator('[data-pindah-kelas-open]').click();
+    await page.waitForSelector('[data-modal-title^="Pindahkan"]');
+    await page.locator('[data-kelas-tujuan] [data-dropdown-trigger]').click();
+    await page.locator('[data-dropdown-option]').nth(2).click();
+    await page.locator('[data-konfirmasi-pindah-kelas]').click();
     await page.waitForTimeout(1100);
     ok('pindah kelas masal berhasil (notifikasi)', (await page.locator('text=dipindahkan ke').count()) > 0);
 

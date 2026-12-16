@@ -188,17 +188,23 @@ function client() {
       const aside = document.querySelector('aside');
       const asideRect = aside.getBoundingClientRect();
       const toggle = document.querySelector('[data-nav-collapse]')?.getBoundingClientRect();
+      const groupHeaders = [...aside.querySelectorAll('nav > div > button')];
+      const navItems = [...aside.querySelectorAll('nav .nav-item')];
       return toggle ? {
         brandingRemoved: !aside.querySelector('[data-sidebar-logo]')
           && !aside.innerText.includes('NPSN')
           && !aside.innerText.includes('SMP Negeri 5 Bersih'),
-        centered: Math.abs((toggle.left + toggle.width / 2) - (asideRect.left + asideRect.width / 2)) < 2
+        centered: Math.abs((toggle.left + toggle.width / 2) - (asideRect.left + asideRect.width / 2)) < 2,
+        noEmptyGroupRows: groupHeaders.length > 0 && groupHeaders.every(button => getComputedStyle(button).display === 'none')
+          && navItems.length > 0
       } : null;
     });
     ok('logo, nama sekolah, dan NPSN tidak tampil di sidebar',
       !!collapsedLayout && collapsedLayout.brandingRemoved, JSON.stringify(collapsedLayout));
     ok('tombol lipat tetap terlihat dan berada di tengah sidebar terlipat',
       !!collapsedLayout && collapsedLayout.centered, JSON.stringify(collapsedLayout));
+    ok('judul grup tanpa ikon hilang dan menu mengisi sidebar terlipat',
+      !!collapsedLayout && collapsedLayout.noEmptyGroupRows, JSON.stringify(collapsedLayout));
     ok('kontrol buka otomatis saat hover di sidebar dihilangkan',
       (await page.locator('aside input[type=checkbox]').count()) === 0 &&
       !(await page.locator('aside').innerText()).includes('Buka otomatis saat kursor mendekat'));

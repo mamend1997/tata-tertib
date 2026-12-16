@@ -647,7 +647,7 @@ function AdminApp({ daftarAwal = false }) {
                   <button type="button" onClick={toggleGroup} aria-expanded={showItems}
                     title={grup}
                     className={cx('flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-700',
-                      sideCollapsed && 'lg:justify-center lg:px-0')}
+                      sideCollapsed && 'lg:hidden')}
                     data-tour-id={grup === 'Akademik' ? 'menu-akademik' : undefined}>
                     <span className={cx('min-w-0 flex-1 truncate text-left', sideCollapsed && 'lg:hidden')}>{grup}</span>
                     <ChevronDown size={12} className={cx('shrink-0 transition-transform', showItems && 'rotate-180', sideCollapsed && 'lg:hidden')} />

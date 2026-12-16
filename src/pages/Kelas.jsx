@@ -1,12 +1,12 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
-import { Download, FileSpreadsheet, GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users } from 'lucide-react';
+import { GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users } from 'lucide-react';
 import { api } from '../api';
 import { Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Kelas({ ctx }) {
-  const { can, refreshKey, bump, toast, setPage } = ctx;
+  const { can, refreshKey, bump, toast } = ctx;
   const [data, setData] = useState({ rows: [], wali: [] });
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState(null);
@@ -37,25 +37,8 @@ export default function Kelas({ ctx }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Excel</button>
-          <a className="btn-ghost" href={(window.__BASE__ || '') + '/api/kelas-template.xlsx'} download><Download size={15} /> Template</a>
           {can('kelas', 'write') ? <button className="btn-primary" onClick={() => setEdit({ tingkat: tingkatAwal })} data-guide-target="setup-class-add" data-tour-id="btn-tambah-kelas"><Plus size={15} /> Tambah Kelas</button> : null}
         </div>
-      </div>
-
-      {/* Info format tingkat aktif + pintasan ke pengaturan tingkat */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-2.5" data-info-tingkat>
-        <GraduationCap size={15} className="text-violet-600" />
-        <span className="text-[12px] text-violet-900">
-          Jenjang <b>{data.tingkat?.jenjang || '-'}</b> · format tingkat:
-          <b> {(data.tingkat?.list || []).join(' → ') || '-'}</b>
-          {data.tahun ? <span className="text-violet-700"> · tahun pelajaran {data.tahun.nama}</span> : null}
-        </span>
-        {can('pengaturan', 'view') && setPage ? (
-          <button className="ml-auto rounded-lg border border-violet-300 bg-white px-2.5 py-1 text-[11.5px] font-bold text-violet-700 hover:bg-violet-100"
-            onClick={() => setPage('pengaturan')} data-atur-tingkat>
-            Atur Format Tingkat
-          </button>
-        ) : null}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

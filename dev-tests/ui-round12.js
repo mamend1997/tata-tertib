@@ -267,11 +267,11 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.locator('[data-kategori-all]').click();
     ok('batalkan pilih semua mengosongkan pilihan', await page.locator('[data-kategori-item]:checked').count() === 0);
 
-    console.log('\n== DATA SISWA: WHATSAPP MASAL & RIWAYAT ==');
+    console.log('\n== DATA SISWA: AKSI PILIHAN & RIWAYAT WHATSAPP ==');
     await page.click('aside nav button:has-text("Data Siswa")');
     await page.waitForSelector('text=Daftar Siswa');
     await page.waitForTimeout(700);
-    ok('tombol kirim WA masal tersedia', (await page.locator('[data-wa-massal]').count()) === 1);
+    ok('aksi WA masal disembunyikan dari toolbar Data Siswa', await page.locator('[data-wa-massal]').count() === 0);
     ok('kartu riwayat WhatsApp + info jeda ada',
       (await page.locator('text=Riwayat Pengiriman WhatsApp').count()) > 0 &&
       (await page.locator('text=/Penguncian jeda/').count()) > 0);

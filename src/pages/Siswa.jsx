@@ -2,8 +2,8 @@ import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Award, CalendarDays, CheckSquare, Clock, FileText, HeartHandshake, Loader2, MessageCircle, Pencil, Plus, Search,
-  Send, Trash2, Upload, Users, X
+  Award, CalendarDays, Clock, FileText, HeartHandshake, Loader2, MessageCircle, Pencil, Plus, Search,
+  Trash2, Upload, Users, X
 } from 'lucide-react';
 import { api, openDoc, tgl, tglPendek, waktu } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, StatusBadge, confirmDialog, cx, useToast } from '../ui';
@@ -25,12 +25,11 @@ export default function Siswa({ ctx }) {
   const [selRiwayat, setSelRiwayat] = useState([]);
   const [bulkKelas, setBulkKelas] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
-  const [waMassal, setWaMassal] = useState(null);   // hasil kirim masal
+  const [moveClassOpen, setMoveClassOpen] = useState(false);
+  const [waPreview, setWaPreview] = useState(null);
   const [waLog, setWaLog] = useState([]);
   const [waCfg, setWaCfg] = useState({ cooldown_jam: 24, gateway_aktif: false });
   const [locks, setLocks] = useState({});
-  const [waBusy, setWaBusy] = useState(false);
-  const [waTemplate, setWaTemplate] = useState('');
 
   const load = () => {
     setLoading(true);
@@ -74,7 +73,6 @@ export default function Siswa({ ctx }) {
     } catch (e) { toast.err(e.message); }
     finally { setSavingQuick(false); }
   }
-
   const semuaDipilih = rows.length > 0 && selected.length === rows.length;
   const toggleAll = () => setSelected(semuaDipilih ? [] : rows.map(r => r.id));
   const toggle = id => setSelected(list => list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
@@ -88,12 +86,14 @@ export default function Siswa({ ctx }) {
       const r = await api('/api/siswa/bulk', { method: 'POST', body: { aksi, ids: selected, kelas_id: bulkKelas } });
       toast.ok(r.pesan || 'Aksi masal berhasil.');
       setSelected([]);
+      setBulkKelas('');
+      setMoveClassOpen(false);
       load(); bump();
     } catch (e) { toast.err(e.message); }
     finally { setBulkBusy(false); }
   }
 
-  /* ---------- WhatsApp masal & riwayat ---------- */
+  /* ---------- WhatsApp per siswa & riwayat ---------- */
   const loadWa = useCallback(() => {
     api('/api/wa/log?limit=60').then(r => { setWaLog(r.rows || []); setWaCfg({ cooldown_jam: r.cooldown_jam, gateway_aktif: waCfg.gateway_aktif }); }).catch(() => {});
   }, []);
@@ -103,18 +103,6 @@ export default function Siswa({ ctx }) {
     const ids = rows.map(r => r.id).join(',');
     api('/api/wa/status?ids=' + ids).then(r => { setLocks(r.locks || {}); setWaCfg({ cooldown_jam: r.cooldown_jam, gateway_aktif: r.gateway_aktif }); }).catch(() => {});
   }, [rows]);
-
-  async function kirimMassal() {
-    if (!selected.length) return toast.err('Pilih minimal satu siswa terlebih dahulu.');
-    setWaBusy(true);
-    try {
-      const r = await api('/api/wa/massal', { method: 'POST', body: { ids: selected, template: waTemplate } });
-      setWaMassal(r);
-      toast.ok(r.pesan);
-      loadWa();
-    } catch (e) { toast.err(e.message); }
-    finally { setWaBusy(false); }
-  }
 
   const stats = useMemo(() => ({
     total: rows.length,
@@ -169,7 +157,6 @@ export default function Siswa({ ctx }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Excel</button>
-          <a className="btn-ghost" href={(window.__BASE__ || '') + '/api/siswa-template.xlsx'} download><FileText size={15} /> Template</a>
           {can('siswa', 'write') ? <button className="btn-primary" onClick={() => setEdit({ gender: 'L' })} data-guide-target="setup-student-add" data-tour-id="btn-tambah-siswa"><Plus size={15} /> Tambah Siswa</button> : null}
         </div>
       </div>
@@ -215,51 +202,12 @@ export default function Siswa({ ctx }) {
             <button className="btn-soft btn-sm shrink-0" onClick={load}>Terapkan</button>
           </div>
         }>
-        {/* toolbar aksi masal */}
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-          <span className="flex items-center gap-1.5 text-[12px] font-bold text-slate-600">
-            <CheckSquare size={14} className="text-orange-500" /> {selected.length} dipilih
-          </span>
-          {selected.length ? (
-            <button onClick={() => setSelected([])} className="chip !py-0.5 hover:!border-orange-300">
-              <X size={11} /> Bersihkan
-            </button>
-          ) : null}
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            {can('siswa', 'write') ? (
-              <>
-                <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={bulkKelas}
-                  onChange={e => setBulkKelas(e.target.value)} disabled={!selected.length}>
-                  <option value="">— kelas tujuan —</option>
-                  {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-                </Dropdown>
-                <button className="btn-soft btn-sm" disabled={!selected.length || bulkBusy} onClick={() => aksiMasal('kelas')}>
-                  {bulkBusy ? <Loader2 size={13} className="animate-spin" /> : <Users size={13} />} Pindah Kelas Masal
-                </button>
-              </>
-            ) : null}
-            {can('siswa', 'delete') ? (
-              <button className="btn-danger btn-sm" disabled={!selected.length || bulkBusy} onClick={() => aksiMasal('delete')}>
-                <Trash2 size={13} /> Hapus Terpilih
-              </button>
-            ) : null}
-            <button className="btn-primary btn-sm" disabled={!selected.length || waBusy} onClick={kirimMassal}
-              data-wa-massal="1" title={`Jeda kirim ulang ${waCfg.cooldown_jam} jam per siswa`}>
-              {waBusy ? <Loader2 size={13} className="animate-spin" /> : <MessageCircle size={13} />} Kirim WA Peringatan Masal
-            </button>
-          </div>
-        </div>
-
         {loading ? <Spinner /> : rows.length ? (
           <div className="tbl-wrap max-h-[74vh]">
-            <table className="tbl">
+            <table className="tbl" data-siswa-table>
               <thead>
                 <tr>
-                  <th className="w-9 text-center">
-                    <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-                      checked={semuaDipilih} onChange={toggleAll}
-                      title={semuaDipilih ? 'Batalkan pilih semua' : 'Pilih semua'} />
-                  </th>
+                  <th className="w-9 text-center"></th>
                   <th>Nama / NISN</th><th>Kelas</th><th className="text-center">JK</th><th>Tanggal Lahir</th>
                   <th>No HP Orang Tua</th><th className="text-center">Poin</th><th>Status</th><th className="w-[110px]">Aksi</th>
                 </tr>
@@ -326,6 +274,31 @@ export default function Siswa({ ctx }) {
         ) : <Empty icon={Users} title="Tidak ada siswa" desc="Ubah filter atau tambahkan siswa baru / import dari Excel." />}
       </Card>
 
+      {selected.length > 0 ? (
+        <div className="fixed bottom-5 left-1/2 z-[80] flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+          data-siswa-bulk-bar>
+          <span className="px-1 text-[13px] font-semibold text-slate-700">
+            Terpilih: <b className="text-orange-700" data-siswa-count>{selected.length}</b>
+          </span>
+          <button className="btn-ghost btn-sm" onClick={toggleAll} data-siswa-all="1">
+            {semuaDipilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          {can('siswa', 'write') ? (
+            <button className="btn-soft btn-sm" disabled={bulkBusy} onClick={() => setMoveClassOpen(true)} data-pindah-kelas-open>
+              <Users size={13} /> Pindah Kelas Terpilih
+            </button>
+          ) : null}
+          {can('siswa', 'delete') ? (
+            <button className="btn-danger btn-sm" disabled={bulkBusy} onClick={() => aksiMasal('delete')} data-hapus-siswa-terpilih>
+              {bulkBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+            </button>
+          ) : null}
+          <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setSelected([])} data-tutup-pilihan-siswa>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
+
       {/* riwayat pengiriman WhatsApp (tanggal · waktu · akun pengirim) */}
       <Card title="Riwayat Pengiriman WhatsApp" subtitle="Peringatan yang sudah dikirim ke orang tua — lengkap dengan akun pengirim"
         right={<button className="btn-ghost btn-sm" onClick={loadWa}>Muat ulang</button>}>
@@ -355,7 +328,7 @@ export default function Siswa({ ctx }) {
                     <td className="text-[12px]">{l.oleh_nama || '-'}</td>
                     <td>
                       <button className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50" title="Lihat pesan"
-                        onClick={() => setWaMassal({ tautan: [], pratinjau: l })}><MessageCircle size={14} /></button>
+                        onClick={() => setWaPreview(l)}><MessageCircle size={14} /></button>
                     </td>
                   </tr>
                 ))}
@@ -370,55 +343,31 @@ export default function Siswa({ ctx }) {
 
       <ImportModal open={importOpen} jenis="siswa" onClose={() => setImportOpen(false)} onDone={() => { load(); bump(); }} />
 
-      {/* hasil kirim masal / pratinjau pesan */}
-      <Modal open={!!waMassal} onClose={() => setWaMassal(null)} size="md" title="Hasil Pengiriman WhatsApp"
-        subtitle={waMassal?.pratinjau ? `Pesan untuk ${waMassal.pratinjau.nama}` : `${(waMassal?.terkirim || []).length} pesan diproses`}>
-        {waMassal?.pratinjau ? (
-          <div className="space-y-2">
-            <div className="rounded-xl bg-emerald-50/70 p-3 text-[12.5px] leading-relaxed text-slate-700 whitespace-pre-wrap ring-1 ring-emerald-100">{waMassal.pratinjau.pesan}</div>
-            <p className="text-[11.5px] text-slate-500">Dikirim oleh <b>{waMassal.pratinjau.oleh_nama || '-'}</b> pada {waktu(waMassal.pratinjau.created_at)}.</p>
+      <Modal open={moveClassOpen} onClose={() => { setMoveClassOpen(false); setBulkKelas(''); }}
+        title={`Pindahkan ${selected.length} Siswa`}
+        footer={<>
+          <button className="btn-ghost" onClick={() => { setMoveClassOpen(false); setBulkKelas(''); }}>Batal</button>
+          <button className="btn-primary" onClick={() => aksiMasal('kelas')} disabled={!bulkKelas || bulkBusy} data-konfirmasi-pindah-kelas>
+            {bulkBusy ? <Loader2 size={14} className="animate-spin" /> : <Users size={14} />} Pindahkan Siswa
+          </button>
+        </>}>
+        <Field label="Kelas Tujuan" required>
+          <div data-kelas-tujuan>
+            <Dropdown className="input" value={bulkKelas} onChange={e => setBulkKelas(e.target.value)}>
+              <option value="">— pilih kelas tujuan —</option>
+              {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
+            </Dropdown>
           </div>
-        ) : waMassal ? (
-          <div className="space-y-3 text-[12.5px]">
-            <div className="grid grid-cols-3 gap-2">
-              <Box label="Diproses" value={(waMassal.terkirim || []).length} tone="text-emerald-600" />
-              <Box label="Terkunci jeda" value={(waMassal.terkunci || []).length} tone="text-amber-600" />
-              <Box label="Tanpa nomor" value={(waMassal.tanpa_nomor || []).length} tone="text-slate-500" />
-            </div>
-            {(waMassal.terkirim || []).length ? (
-              <div>
-                <p className="label">Terkirim / siap dibuka</p>
-                <p className="rounded-xl bg-slate-50 p-2 text-[12px] text-slate-600">{(waMassal.terkirim || []).join(', ')}</p>
-              </div>
-            ) : null}
-            {(waMassal.terkunci || []).length ? (
-              <div>
-                <p className="label">Masih terkunci jeda {waMassal.cooldown_jam} jam</p>
-                <ul className="space-y-1">
-                  {(waMassal.terkunci || []).map((k, i) => (
-                    <li key={i} className="rounded-lg bg-amber-50 px-2 py-1 text-[11.5px] text-amber-800">
-                      {k.nama} — terakhir {k.terakhir}, dapat dikirim lagi {k.sampai}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {(waMassal.tanpa_nomor || []).length ? (
-              <p className="text-[11.5px] text-slate-500">Tanpa nomor HP orang tua: {(waMassal.tanpa_nomor || []).join(', ')}. Lengkapi pada form siswa.</p>
-            ) : null}
-            {!waMassal.gateway_aktif && (waMassal.tautan || []).length ? (
-              <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5">
-                <p className="text-[11.5px] font-semibold text-sky-900">Gateway belum aktif — buka tautan WhatsApp berikut satu per satu:</p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {(waMassal.tautan || []).map((t, i) => (
-                    <a key={i} href={t.url} target="_blank" rel="noreferrer"
-                      className="rounded-lg bg-white px-2 py-1 text-[11.5px] font-bold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50">
-                      {t.nama}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ) : null}
+        </Field>
+      </Modal>
+
+      {/* pratinjau pesan WhatsApp dari riwayat */}
+      <Modal open={!!waPreview} onClose={() => setWaPreview(null)} size="md" title="Detail Pesan WhatsApp"
+        subtitle={waPreview ? `Pesan untuk ${waPreview.nama}` : ''}>
+        {waPreview ? (
+          <div className="space-y-2">
+            <div className="rounded-xl bg-emerald-50/70 p-3 text-[12.5px] leading-relaxed text-slate-700 whitespace-pre-wrap ring-1 ring-emerald-100">{waPreview.pesan}</div>
+            <p className="text-[11.5px] text-slate-500">Dikirim oleh <b>{waPreview.oleh_nama || '-'}</b> pada {waktu(waPreview.created_at)}.</p>
           </div>
         ) : null}
       </Modal>
@@ -692,14 +641,5 @@ function FormSiswa({ open, row, kelas, onClose, onSaved, toast }) {
         </Field>
       </form>
     </Modal>
-  );
-}
-
-function Box({ label, value, tone = 'text-slate-800' }) {
-  return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2">
-      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-      <p className={cx('text-[17px] font-extrabold leading-tight', tone)}>{value}</p>
-    </div>
   );
 }
