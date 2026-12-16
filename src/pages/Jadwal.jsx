@@ -145,16 +145,13 @@ export default function Jadwal({ ctx }) {
     finally { setDupBusy(false); }
   }
 
-  if (loading && !data) return <Spinner label="Memuat jadwal pelajaran…" />;
+  if (loading && !data) return <JadwalLoading />;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Jadwal Pelajaran</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Susun jadwal per kelas, gabungkan rombel (merge), dan sistem otomatis mendeteksi bentrok guru/kelas/ruang.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={(window.__BASE__ || '') + '/api/jadwal/template.xlsx'} download><Download size={15} /> Template</a>
@@ -209,6 +206,41 @@ export default function Jadwal({ ctx }) {
       <ModalImport open={importOpen} onClose={() => setImportOpen(false)} ta={ta} onDone={() => { setImportOpen(false); load(); }} />
 
       <ModalPublik open={pubOpen} onClose={() => setPubOpen(false)} data={data} onChanged={load} />
+    </div>
+  );
+}
+
+function JadwalLoading() {
+  return (
+    <div className="space-y-4" role="status" aria-label="Memuat jadwal pelajaran" aria-busy="true" data-jadwal-loading>
+      <span className="sr-only">Memuat jadwal pelajaran</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="skeleton-shimmer h-7 w-48 rounded-lg" />
+        <div className="flex flex-wrap gap-2">
+          {[1, 2, 3, 4].map(x => <div key={x} className="skeleton-shimmer h-9 w-28 rounded-xl" />)}
+        </div>
+      </div>
+      <div className="flex gap-2">
+        {[1, 2, 3, 4].map(x => <div key={x} className="skeleton-shimmer h-9 w-32 rounded-xl" />)}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
+        <div className="card space-y-3 p-4">
+          <div className="flex gap-2">
+            {[1, 2, 3, 4, 5].map(x => <div key={x} className="skeleton-shimmer h-8 flex-1 rounded-lg" />)}
+          </div>
+          {[1, 2, 3, 4, 5].map(row => (
+            <div key={row} className="grid grid-cols-5 gap-2">
+              {[1, 2, 3, 4, 5].map(col => (
+                <div key={col} className="skeleton-shimmer h-16 rounded-xl" />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="card space-y-3 p-4">
+          <div className="skeleton-shimmer h-5 w-2/3 rounded-lg" />
+          {[1, 2, 3, 4].map(x => <div key={x} className="skeleton-shimmer h-12 rounded-lg" />)}
+        </div>
+      </div>
     </div>
   );
 }
@@ -650,7 +682,6 @@ function Matriks({
             {' '}{(data.target.rows || []).filter(t => t.status === 'kurang').length} kelas kurang
           </span>
         ) : null}
-        {view === 'kelas' ? <span className="text-[11.5px] text-slate-400">Tarik kartu pelajaran untuk memindahkan slot.</span> : null}
         {ctx.can('jadwal', 'delete') ? (
           <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-2" data-kontrol-hapus-matriks>
             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-600">
@@ -728,7 +759,7 @@ function Matriks({
             ) : gridHorizontal([k || kelas[0]])}
 
       {/* rekap jam mengajar guru */}
-      <Card title="Rekap Jam Mengajar per Guru" subtitle="Dihitung dari seluruh slot jadwal pada tahun pelajaran aktif">
+      <Card title="Rekap Jam Mengajar per Guru">
         <div className="tbl-wrap max-h-[320px]">
           <table className="tbl">
             <thead><tr><th>Guru</th><th className="text-center">Jumlah Jam</th><th>Mata Pelajaran</th></tr></thead>
@@ -971,14 +1002,13 @@ function GuruTargetTab({ ctx, data, ta, onLoad }) {
   return (
     <div className="space-y-4" data-tab-target>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Guru Punya Target" value={`${rk.ada_target || 0}/${rk.guru || 0}`} sub="guru dipetakan" icon={Users} tone="sky" />
-        <Stat label="Kurang Jam" value={rk.kurang || 0} sub="perlu ditambah pembagian jam" icon={AlertTriangle} tone="orange" />
-        <Stat label="Melebihi Target" value={rk.lebih || 0} sub="jam melebihi batas" icon={AlertTriangle} tone="rose" />
-        <Stat label="Total Jam Terpasang" value={rk.total_jam || 0} sub={`pekan efektif ${rk.pekan_efektif || 0} · ${rk.hari_efektif || 0} hari`} icon={CalendarDays} tone="violet" />
+        <Stat label="Guru Punya Target" value={`${rk.ada_target || 0}/${rk.guru || 0}`} icon={Users} tone="sky" />
+        <Stat label="Kurang Jam" value={rk.kurang || 0} icon={AlertTriangle} tone="orange" />
+        <Stat label="Melebihi Target" value={rk.lebih || 0} icon={AlertTriangle} tone="rose" />
+        <Stat label="Total Jam Terpasang" value={rk.total_jam || 0} icon={CalendarDays} tone="violet" />
       </div>
 
       <Card title="Pemetaan Batas Jam Mengajar Guru"
-        subtitle="Isi target jam per pekan (dan/atau per bulan). Jam terpasang dihitung otomatis dari slot jadwal tahun pelajaran ini."
         right={<div className="flex flex-wrap items-center gap-2">
           <select className="input !w-auto !py-1.5 text-[12px]" value={bulan} onChange={e => setBulan(e.target.value)} data-target-bulan>
             {(d?.bulan_list || []).map(b => <option key={b} value={b}>{b}</option>)}
@@ -999,12 +1029,6 @@ function GuruTargetTab({ ctx, data, ta, onLoad }) {
             </>
           ) : null}
         </div>}>
-        <Alert tone="info" title="Cara membaca status">
-          Badge <b className="text-amber-700">kuning</b> = jumlah jam jadwal masih <b>kurang</b> dari target,
-          <b className="text-rose-700"> merah</b> = melebihi target, hijau = sesuai.
-          Target <b>0</b> berarti guru tersebut belum dipetakan (tidak dinilai). Jam per bulan dikira-kira dari
-          pekan efektif pada bulan terpilih (libur/ujian di kalender akademik ikut dihitung).
-        </Alert>
         <div className="tbl-wrap max-h-[60vh] overflow-auto" data-target-wrap>
           <table className="tbl" data-tbl="guru-target">
             <thead><tr>
@@ -1102,11 +1126,7 @@ function MapelTab({ ctx, data, onLoad }) {
   }
   return (
     <Card title="Daftar Mata Pelajaran"
-      subtitle={`${rows.length} mata pelajaran · guru pengampu pada kolom kanan otomatis mengunci pilihan guru di form slot jadwal`}
       right={<div className="flex flex-wrap gap-1.5">
-        <a className="btn-ghost btn-sm" href={(window.__BASE__ || '') + '/api/mapel/template.xlsx'} download data-template-mapel>
-          <Download size={13} /> Template Excel
-        </a>
         {can('jadwal', 'write') ? (
           <>
             <button className="btn-soft btn-sm" onClick={() => setImportOpen(true)} data-import-mapel>
@@ -1156,9 +1176,6 @@ function MapelTab({ ctx, data, onLoad }) {
         onSaved={() => { setEdit(null); load(); onLoad(); }} />
       <ModalImportMapel open={importOpen} onClose={() => setImportOpen(false)}
         onDone={() => { setImportOpen(false); load(); onLoad(); }} />
-      <a className="mt-3 inline-flex text-[12px] font-semibold text-orange-600 hover:underline" href={(window.__BASE__ || '') + '/api/mapel/template.xlsx'} download>
-        <Download size={13} className="mr-1" /> Template Excel daftar mapel
-      </a>
     </Card>
   );
 }
@@ -1366,7 +1383,7 @@ function PengaturanTab({ ctx, data, onLoad }) {
   const jamPelajaran = f.sesi.filter(s => !s.istirahat).length;
   return (
     <form onSubmit={simpan} className="grid gap-4 xl:grid-cols-2" data-form-jadwal>
-      <Card title="Hari & Jam Pembelajaran" subtitle="Wakasek Kurikulum dapat mengubah kapan sekolah mengadakan KBM">
+      <Card title="Hari & Jam Pembelajaran">
         <Field label="Hari Pembelajaran Aktif" className="mb-3">
           <div className="flex flex-wrap gap-1.5">
             {HARI.map((h, i) => (
@@ -1398,24 +1415,14 @@ function PengaturanTab({ ctx, data, onLoad }) {
               onChange={e => set({ target_jam: { ...f.target_jam, aktif: e.target.checked } })} />
             <span>
               <span className="block text-[12.5px] font-bold text-slate-800">Aktifkan validasi target jam pelajaran per kelas</span>
-              <span className="block text-[11px] text-slate-500">
-                Menampilkan badge <b className="text-amber-700">kuning</b> (kurang) /
-                <b className="text-rose-700"> merah</b> (lebih) pada kelas di matriks jadwal &amp; daftar Pemetaan Jam Guru.
-              </span>
             </span>
           </label>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            <Field label="Standar jam pelajaran per pekan (per kelas)"
-              hint="Default 40 jam. Target khusus per kelas diatur di menu Data Kelas.">
+            <Field label="Standar jam pelajaran per pekan (per kelas)">
               <input type="number" min="1" max="80" className="input" data-target-minggu-jam
                 disabled={!can('jadwal', 'write')} value={f.target_jam?.minggu ?? 40}
                 onChange={e => set({ target_jam: { ...f.target_jam, minggu: e.target.value } })} />
             </Field>
-            <div className="flex items-end">
-              <p className="text-[11px] text-slate-500">
-                Jumlah jam terpasang dihitung otomatis dari slot jadwal tiap kelas pada tahun pelajaran ini.
-              </p>
-            </div>
           </div>
         </div>
         <div className="mt-3">
@@ -1444,16 +1451,11 @@ function PengaturanTab({ ctx, data, onLoad }) {
               </div>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-400">Urutan otomatis mengikuti jam mulai. Jam istirahat tidak dapat diisi pelajaran.</p>
         </div>
 
         {/* ---------- sesi khusus per hari ---------- */}
         <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50/40 p-3" data-sesi-per-hari>
           <p className="text-[12px] font-bold text-violet-900">Sesi Jam Khusus per Hari (opsional)</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-violet-800">
-            Setiap hari bisa punya label &amp; jam berbeda — mis. Senin jam pertama <b>Upacara</b>, Jumat <b>Pembiasaan</b>,
-            atau istirahat <b>Sholat</b>. Hari tanpa pengaturan khusus mengikuti sesi umum di atas.
-          </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {f.hari.map(h => (
               <button type="button" key={h} disabled={!can('jadwal', 'write')}
@@ -1464,9 +1466,7 @@ function PengaturanTab({ ctx, data, onLoad }) {
               </button>
             ))}
           </div>
-          {hariEdit === null ? (
-            <p className="mt-2 text-[11px] text-violet-700">Pilih hari untuk mengatur sesi khususnya.</p>
-          ) : !sesiHariIni(hariEdit) ? (
+          {hariEdit === null ? null : !sesiHariIni(hariEdit) ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <p className="text-[11.5px] text-slate-600">{HARI[hariEdit]} masih memakai sesi umum.</p>
               <button type="button" className="btn-soft btn-sm" disabled={!can('jadwal', 'write')}
@@ -1516,14 +1516,13 @@ function PengaturanTab({ ctx, data, onLoad }) {
       </Card>
 
       <div className="space-y-4">
-        <Card title="Validasi Absensi Guru (anti-manipulasi)" subtitle="Jendela waktu & syarat bukti mengajar">
+        <Card title="Validasi Absensi Guru">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Absensi dibuka (menit sebelum mulai)" hint="Default 15 menit.">
+            <Field label="Absensi dibuka (menit sebelum mulai)">
               <input type="number" min="0" max="240" className="input" value={f.absensi.buka_menit}
                 onChange={e => set({ absensi: { ...f.absensi, buka_menit: e.target.value } })} />
             </Field>
-            <Field label="Kunci absensi setelah jam pelajaran selesai (menit)"
-              hint="0 = terkunci TEPAT saat jam pelajaran berakhir (disarankan). Seluruh tombol aksi (check-in, presensi siswa, jurnal, tukar jadwal) nonaktif setelah batas ini.">
+            <Field label="Kunci absensi setelah jam pelajaran selesai (menit)">
               <input type="number" min="0" max="60" className="input" value={f.absensi.toleransi_tutup ?? 0}
                 onChange={e => set({ absensi: { ...f.absensi, toleransi_tutup: e.target.value } })} data-toleransi-tutup />
             </Field>
@@ -1531,12 +1530,11 @@ function PengaturanTab({ ctx, data, onLoad }) {
               <input type="number" min="0" max="500" className="input" value={f.absensi.jurnal_min}
                 onChange={e => set({ absensi: { ...f.absensi, jurnal_min: e.target.value } })} />
             </Field>
-            <Field label="Masa simpan bukti foto (hari)" hint="Foto otomatis dibersihkan setelah melewati masa ini.">
+            <Field label="Masa simpan bukti foto (hari)">
               <input type="number" min="1" max="3650" className="input" value={f.absensi.foto_hari}
                 onChange={e => set({ absensi: { ...f.absensi, foto_hari: e.target.value } })} />
             </Field>
-            <Field label="Jendela presensi siswa"
-              hint="Mengikuti aturan kunci yang sama: tautan/QR ketua kelas menerima isian sampai jam selesai + toleransi di atas.">
+            <Field label="Jendela presensi siswa">
               <input type="text" className="input" value="Otomatis (mengikuti kunci absensi)" disabled readOnly />
             </Field>
           </div>
@@ -1544,25 +1542,22 @@ function PengaturanTab({ ctx, data, onLoad }) {
             <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-100 px-3 py-2">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600" checked={!!f.absensi.foto_wajib}
                 onChange={e => set({ absensi: { ...f.absensi, foto_wajib: e.target.checked ? 1 : 0 } })} />
-              <span className="text-[12px]"><b className="text-slate-700">Wajib bukti foto aktivitas kelas</b>
-                <span className="block text-[11px] text-slate-500">Guru harus mengunggah foto (dikompres otomatis) saat mengisi absensi.</span></span>
+              <span className="text-[12px]"><b className="text-slate-700">Wajib bukti foto aktivitas kelas</b></span>
             </label>
             <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-100 px-3 py-2">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600" checked={!!f.absensi.siswa_aktif}
                 onChange={e => set({ absensi: { ...f.absensi, siswa_aktif: e.target.checked ? 1 : 0 } })} />
-              <span className="text-[12px]"><b className="text-slate-700">Izinkan ketua kelas mengisi presensi</b>
-                <span className="block text-[11px] text-slate-500">Lewat tautan/QR sesi mata pelajaran (tanpa login).</span></span>
+              <span className="text-[12px]"><b className="text-slate-700">Izinkan ketua kelas mengisi presensi</b></span>
             </label>
             <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-100 px-3 py-2">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600" checked={f.absensi.auto_alpha !== 0}
                 onChange={e => set({ absensi: { ...f.absensi, auto_alpha: e.target.checked ? 1 : 0 } })} data-auto-alfa="1" />
-              <span className="text-[12px]"><b className="text-slate-700">Alfa otomatis bila guru tidak check-in</b>
-                <span className="block text-[11px] text-slate-500">Setelah jam pelajaran berakhir tanpa Check-in/Sakit/Izin, status guru menjadi ALFA dan terkunci.</span></span>
+              <span className="text-[12px]"><b className="text-slate-700">Alfa otomatis bila guru tidak check-in</b></span>
             </label>
           </div>
         </Card>
 
-        <Card title="Notifikasi WhatsApp Rekap Absensi" subtitle="Dikirim otomatis ke Kepala Sekolah & Wakasek Kurikulum">
+        <Card title="Notifikasi WhatsApp Rekap Absensi">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nomor WhatsApp Kepala Sekolah">
               <input className="input" value={f.wa.kepsek || ''} placeholder="08xxxxxxxxxx" onChange={e => set({ wa: { ...f.wa, kepsek: e.target.value } })} />
@@ -1581,10 +1576,6 @@ function PengaturanTab({ ctx, data, onLoad }) {
               </label>
             </Field>
           </div>
-          <Alert tone="info" title="Gateway WhatsApp" className="mt-2">
-            Pesan memakai gateway yang sama dengan pengingat orang tua (menu Pengaturan → WhatsApp Gateway).
-            Tanpa gateway aktif, rekap hanya disimpan sebagai riwayat dan dapat dibuka lewat tautan wa.me.
-          </Alert>
         </Card>
       </div>
 

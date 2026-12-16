@@ -96,8 +96,19 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
 
     /* ---------------- 1. FORM SLOT: GURU TERKUNCI ---------------- */
     console.log('\n== 1. FORM SLOT: GURU TERKUNCI ==');
+    const jadwalRequest = /\/api\/jadwal\?ta=/;
+    await page.route(jadwalRequest, async route => {
+      await new Promise(resolve => setTimeout(resolve, 700));
+      await route.continue();
+    });
     await page.goto(BASE + '/#/jadwal');
+    ok('loading jadwal memakai skeleton shimmer aksesibel',
+      await page.locator('[data-jadwal-loading][aria-busy="true"][role="status"]').count() === 1);
     await page.waitForSelector('[data-grid-jadwal]', { timeout: 15000 });
+    await page.unroute(jadwalRequest);
+    const teksJadwal = await page.locator('main').innerText();
+    ok('teks panduan matriks jadwal disembunyikan',
+      !/Susun jadwal per kelas|sistem otomatis mendeteksi bentrok|Tarik kartu pelajaran/i.test(teksJadwal));
     await page.waitForTimeout(900);
     await page.locator('[data-slot-kosong]').first().click();
     await page.waitForSelector('[data-mapel-slot]', { timeout: 8000 });
@@ -124,13 +135,24 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     const teksMapel = await page.locator('main').innerText();
     ok('tabel mapel menampilkan guru pengampu', teksMapel.includes(setup.guruNama.split(',')[0]));
     ok('ada penanda guru terkunci', /terkunci|pengampu/i.test(teksMapel), teksMapel.slice(0, 160));
+    ok('teks panduan & tautan template tidak tampil di daftar mapel',
+      !/mata pelajaran · guru pengampu pada kolom kanan/i.test(teksMapel)
+        && await page.locator('a[href*="/api/mapel/template.xlsx"]').count() === 0);
     ok('tombol Import Mata Pelajaran tersedia', await page.locator('[data-import-mapel]').count() === 1);
-    ok('tautan Template Excel tersedia', await page.locator('[data-template-mapel]').count() === 1);
+    ok('tombol template mapel tidak tampil di daftar', await page.locator('[data-template-mapel]').count() === 0);
     await page.click('[data-import-mapel]');
     await page.waitForSelector('[data-file-mapel]', { timeout: 8000 });
     ok('modal import mapel terbuka (unggah berkas)', await page.locator('[data-file-mapel]').count() === 1);
+    ok('template Excel tersedia di modal import',
+      await page.locator('[data-modal] a[href*="/api/mapel/template.xlsx"]').count() === 1);
     ok('modal menyebut kolom wajib template', /GURU PENGAMPU/.test(await page.locator('[data-modal]').innerText()));
     await page.keyboard.press('Escape');
+
+    await page.locator('.tab', { hasText: 'Pemetaan Jam Guru' }).first().click();
+    await page.waitForSelector('[data-tab-target]', { timeout: 15000 });
+    const teksTarget = await page.locator('[data-tab-target]').innerText();
+    ok('petunjuk pemetaan jam guru disembunyikan',
+      !/Dihitung dari seluruh slot|Cara membaca status|Jam per bulan dikira-kira|Target 0 berarti/i.test(teksTarget));
 
     /* ---------------- 3. MULTI-TAMPILAN MATRIKS ---------------- */
     console.log('\n== 3. MULTI-TAMPILAN MATRIKS ==');
@@ -220,6 +242,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.locator('.tab', { hasText: 'Pengaturan Jadwal' }).first().click();
     await page.waitForSelector('[data-form-jadwal]', { timeout: 15000 });
     await page.waitForTimeout(900);
+    const teksPengaturan = await page.locator('[data-form-jadwal]').innerText();
+    ok('teks panduan pengaturan jadwal disembunyikan',
+      !/Wakasek Kurikulum dapat mengubah|Urutan otomatis mengikuti|Jam istirahat tidak dapat|gateway yang sama dengan pengingat orang tua/i.test(teksPengaturan));
     ok('panel sesi khusus per hari tersedia', await page.locator('[data-sesi-per-hari]').count() === 1,
       (await page.locator('main').innerText()).slice(0, 120));
     await page.click(`[data-hari-sesi="${HARI}"]`);
@@ -229,9 +254,12 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     ok('editor sesi per hari muncul', await page.locator(`[data-editor-sesi-hari="${HARI}"]`).count() === 1);
     await page.fill('[data-label-sesi-hari="0"]', 'Upacara Bendera');
     await page.waitForTimeout(200);
+    const responseSimpanPengaturan = page.waitForResponse(r =>
+      r.url().includes('/api/jadwal/pengaturan') && r.request().method() === 'POST');
     await page.click('button:has-text("Simpan Pengaturan")');
+    const hasilSimpanPengaturan = await responseSimpanPengaturan;
     await page.waitForTimeout(1400);
-    ok('sesi khusus tersimpan', /tersimpan|disimpan/i.test(await page.locator('main').innerText()));
+    ok('sesi khusus tersimpan', hasilSimpanPengaturan.ok(), String(hasilSimpanPengaturan.status()));
     await page.reload();
     await page.waitForTimeout(1200);
     await page.locator('.tab', { hasText: 'Pengaturan Jadwal' }).first().click();

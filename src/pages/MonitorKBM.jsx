@@ -199,10 +199,6 @@ export default function MonitorKBM({ ctx }) {
             </span>
             Monitoring KBM Real-Time
           </h2>
-          <p className="mt-1 max-w-3xl text-[12.5px] text-slate-500">
-            Pantau kelas yang sedang belajar, guru yang berhalangan/digantikan, serta kelengkapan
-            <b> Jurnal Mengajar</b> hari ini — tanpa mengecek satu per satu.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <input type="date" className="input !w-auto !py-1.5 text-[12px]" value={tanggal}
@@ -244,8 +240,7 @@ export default function MonitorKBM({ ctx }) {
       </div>
 
       {/* progress jurnal */}
-      <Card title="Kelengkapan Jurnal Mengajar Hari Ini"
-        subtitle={`Dianggap terisi bila jurnal materi ≥ ${d?.jurnal_min || 15} karakter. Diperbarui ${d?.sekarang || '-'} WIB.`}>
+      <Card title="Kelengkapan Jurnal Mengajar Hari Ini">
         <div className="flex items-center gap-3">
           <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200">
             <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-500 transition-all"
@@ -262,12 +257,10 @@ export default function MonitorKBM({ ctx }) {
           </span>
           <span className="chip"><Repeat size={11} /> {stats.digantikan || 0} sesi digantikan</span>
           <span className="chip"><UserCheck size={11} /> {stats.hadir || 0} guru check-in</span>
-          <span className="chip">Tanggal: {tgl(d?.tanggal, { long: true })}</span>
         </div>
       </Card>
 
       <Card title={`Matriks Jadwal Mengajar — ${d?.hari_matriks_label || ''}`}
-        subtitle={`Status absensi diperbarui otomatis setiap ${REFRESH_MS / 1000} detik. Tanggal: ${tgl(d?.tanggal_matriks, { long: true })}`}
         right={<div className="flex flex-wrap gap-1.5">
           <input type="date" className="input !w-auto !py-1.5 text-[11.5px]" value={tanggalMatriks}
             onChange={e => { setTanggalMatriks(e.target.value); setNonaktifTerpilih([]); }} aria-label="Tanggal matriks jadwal"
@@ -317,8 +310,7 @@ export default function MonitorKBM({ ctx }) {
           </div>
         ) : null}
         {!barisGrid.length || !kolomKelas.length ? (
-          <Empty icon={CalendarClock} title="Tidak ada jadwal untuk filter ini"
-            desc="Pilih kelas atau guru lain, atau ubah tanggal monitoring." />
+          <Empty icon={CalendarClock} title="Tidak ada jadwal untuk filter ini" />
         ) : (
           <div className="tbl-wrap max-h-[58vh]">
             <table className="tbl min-w-[760px] text-center align-middle" data-tbl="monitor-jadwal">
@@ -420,11 +412,10 @@ export default function MonitorKBM({ ctx }) {
 
       {/* kelas yang sedang belajar */}
       <Card title={`Kelas Sedang Belajar (${berlangsung.length})`}
-        subtitle="Slot yang jam pelajarannya sedang berlangsung saat halaman ini dibuka"
         right={<span className="chip"><Clock size={11} /> {d?.jam_sekarang || '-'} WIB</span>}>
         {!berlangsung.length ? (
           <Empty icon={Clock} title="Tidak ada jam pelajaran berjalan"
-            desc={d?.sesi_berikutnya ? `Jam berikutnya ${d.sesi_berikutnya.label} (${d.sesi_berikutnya.jam}).` : 'Di luar jam pelajaran atau hari libur.'} />
+            desc={d?.sesi_berikutnya ? `Jam berikutnya ${d.sesi_berikutnya.label} (${d.sesi_berikutnya.jam}).` : undefined} />
         ) : (
           <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3" data-monitor-aktif>
             {berlangsung.map(x => (
@@ -460,8 +451,7 @@ export default function MonitorKBM({ ctx }) {
       </Card>
 
       {/* berhalangan / digantikan */}
-      <Card title={`Guru Berhalangan & Pengganti (${berhalanganRekap.length})`}
-        subtitle="Izin / sakit / alpha pada hari ini — jam mapel berurutan digabung dalam satu baris">
+      <Card title={`Guru Berhalangan & Pengganti (${berhalanganRekap.length})`}>
         {!berhalanganRekap.length ? (
           <Empty icon={UserCheck} title="Semua guru pengampu hadir" desc="Tidak ada sesi dengan guru berhalangan pada tanggal ini." />
         ) : (
@@ -500,7 +490,7 @@ export default function MonitorKBM({ ctx }) {
       </Card>
 
       {/* per kelas */}
-      <Card title="Ringkasan per Kelas" subtitle="Kehadiran guru & kelengkapan jurnal tiap rombel hari ini">
+      <Card title="Ringkasan per Kelas">
         {!perKelas.length ? <Empty icon={Users} title="Belum ada jadwal" desc="Tidak ada slot jadwal pada tanggal ini." /> : (
           <div className="tbl-wrap max-h-[52vh]">
             <table className="tbl" data-tbl="monitor-kelas">
@@ -540,10 +530,10 @@ export default function MonitorKBM({ ctx }) {
 
       {/* daftar jurnal */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={`Jurnal Sudah Diisi (${(d?.jurnal?.sudah || []).length})`} subtitle="Sesi dengan jurnal materi lengkap">
+        <Card title={`Jurnal Sudah Diisi (${(d?.jurnal?.sudah || []).length})`}>
           <DaftarJurnal rows={d?.jurnal?.sudah || []} status="sudah" />
         </Card>
-        <Card title={`Jurnal Belum Diisi (${(d?.jurnal?.belum || []).length})`} subtitle="Perlu ditindaklanjuti kurikulum">
+        <Card title={`Jurnal Belum Diisi (${(d?.jurnal?.belum || []).length})`}>
           <DaftarJurnal rows={d?.jurnal?.belum || []} status="belum" />
         </Card>
       </div>
@@ -670,7 +660,7 @@ function DaftarJurnal({ rows, status }) {
   if (!rows.length) {
     return <Empty icon={status === 'sudah' ? CheckCircle2 : AlertTriangle}
       title={status === 'sudah' ? 'Belum ada jurnal terisi' : 'Semua jurnal sudah diisi'}
-      desc={status === 'sudah' ? 'Guru belum mengisi jurnal mengajar pada tanggal ini.' : 'Tidak ada sesi yang tertunda.'} />;
+      desc={status === 'sudah' ? undefined : 'Tidak ada sesi yang tertunda.'} />;
   }
   return (
     <div className="tbl-wrap max-h-[42vh]">

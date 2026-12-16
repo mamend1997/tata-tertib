@@ -156,6 +156,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.goto(BASE + '/#/desain_jadwal');
     await page.waitForSelector('[data-page="desain-jadwal"]', { timeout: 15000 });
     await page.waitForTimeout(800);
+    const teksDesain = await page.locator('main').innerText();
+    ok('teks panduan desain cetak disembunyikan',
+      !/Atur judul, semester|Tampil di atas tabel jadwal|Baris kedua di bawah judul utama|Default:|Perubahan berlaku pada cetakan|Tampilan cetak otomatis/i.test(teksDesain));
     ok('judul default JADWAL PELAJARAN', (await page.inputValue('[data-desain-judul]')) === 'JADWAL PELAJARAN');
     ok('semester default terisi', /Genap/i.test(await page.inputValue('[data-desain-semester]')));
     await page.fill('[data-desain-tempat]', 'Ciamis');

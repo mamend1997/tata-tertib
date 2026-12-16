@@ -221,6 +221,9 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     await page.waitForSelector('[data-page="monitor-kbm"]', { timeout: 20000 });
     await page.waitForTimeout(1100);
     ok('halaman monitoring terbuka', (await page.locator('[data-page="monitor-kbm"]').count()) === 1);
+    const teksMonitor = await page.locator('[data-page="monitor-kbm"]').innerText();
+    ok('teks panduan monitoring disembunyikan',
+      !/Pantau kelas yang sedang belajar|tanpa mengecek satu per satu|Slot yang jam pelajarannya sedang berlangsung|Di luar jam pelajaran atau hari libur|Perlu ditindaklanjuti kurikulum/i.test(teksMonitor));
     ok('kartu KPI jurnal mengajar tampil', (await page.locator('[data-jurnal-persen]').count()) === 1);
     ok('bar progres jurnal tampil', (await page.locator('[data-jurnal-bar]').count()) === 1);
     const persenAwal = (await page.textContent('[data-jurnal-persen]')) || '';

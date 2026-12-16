@@ -95,6 +95,14 @@ body.app-bg {
   72% { opacity: 1; transform: translate3d(0, -1px, 0); }
   100% { opacity: 1; transform: none; }
 }
+.skeleton-shimmer {
+  background: linear-gradient(100deg, #e7e5e4 25%, #f8fafc 45%, #e7e5e4 65%);
+  background-size: 220% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+@keyframes skeletonShimmer {
+  to { background-position: -220% 0; }
+}
 .page-motion > :first-child > * {
   animation: pageBounceIn .42s cubic-bezier(.2, .75, .25, 1) both;
 }

@@ -3,7 +3,7 @@ import {
   CalendarRange, Eye, FileSignature, Loader2, Printer, Save, Type
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
+import { Card, Field, Spinner, cx, useToast } from '../ui';
 
 /* =====================================================================
    Desain Jadwal Pelajaran — mengatur judul, semester, tahun pelajaran,
@@ -73,10 +73,6 @@ export default function DesainJadwal({ ctx }) {
             </span>
             Desain Jadwal Pelajaran
           </h2>
-          <p className="mt-1 text-[12.5px] text-slate-500">
-            Atur judul, semester, tahun pelajaran, tempat/tanggal, dan blok penandatangan pada hasil cetak
-            (PDF maupun Excel) jadwal pelajaran.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={docUrl(qsCetak('kelas'))} target="_blank" rel="noreferrer" data-preview-kelas>
@@ -89,7 +85,7 @@ export default function DesainJadwal({ ctx }) {
       </div>
 
       <form onSubmit={simpan} className="grid gap-4 xl:grid-cols-[1.25fr_1fr]">
-        <Card title="Header Cetak" subtitle="Tampil di atas tabel jadwal">
+        <Card title="Header Cetak">
           <div className="grid gap-3">
             <Field label="Judul Utama" required>
               <div className="flex items-center gap-2">
@@ -99,11 +95,11 @@ export default function DesainJadwal({ ctx }) {
               </div>
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Semester" hint="Contoh: Semester Genap">
+              <Field label="Semester">
                 <input className="input" value={f.semester || ''} disabled={readOnly}
                   onChange={e => set({ semester: e.target.value })} data-desain-semester />
               </Field>
-              <Field label="Tahun Pelajaran" hint="Kosong = otomatis mengikuti tahun pelajaran aktif.">
+              <Field label="Tahun Pelajaran">
                 <input className="input" value={f.ta_teks || ''} disabled={readOnly}
                   placeholder="Tahun Pelajaran 2026/2027"
                   onChange={e => set({ ta_teks: e.target.value })} data-desain-ta />
@@ -112,7 +108,7 @@ export default function DesainJadwal({ ctx }) {
           </div>
         </Card>
 
-        <Card title="Preview Sub-judul" subtitle="Baris kedua di bawah judul utama">
+        <Card title="Preview Sub-judul">
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-center">
             <p className="text-[13.5px] font-extrabold uppercase tracking-wide text-slate-800">{f.judul || 'JADWAL PELAJARAN'}</p>
             <p className="mt-0.5 text-[11.5px] text-slate-500">
@@ -120,51 +116,42 @@ export default function DesainJadwal({ ctx }) {
             </p>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <Field label="Tempat" hint="Kosong = ikut pengaturan tempat cetak sekolah.">
+            <Field label="Tempat">
               <input className="input" value={f.tempat || ''} disabled={readOnly}
                 placeholder="Ciamis" onChange={e => set({ tempat: e.target.value })} data-desain-tempat />
             </Field>
-            <Field label="Tanggal" hint="Kosong = otomatis bulan & tahun cetak.">
+            <Field label="Tanggal">
               <input className="input" value={f.tanggal || ''} disabled={readOnly}
                 placeholder="Januari 2027" onChange={e => set({ tanggal: e.target.value })} data-desain-tanggal />
             </Field>
           </div>
-          <p className="mt-2 text-[11px] text-slate-400">
-            Baris tanda tangan: <b>{(f.tempat || 'Cikoneng')}, {f.tanggal || '…'}</b>
-          </p>
         </Card>
 
-        <Card title="Isian Tabel & Ukuran Kolom" className="xl:col-span-2"
-          subtitle="Tentukan apa saja yang ditulis di dalam sel jadwal dan lebar kolomnya — berlaku pada cetak PDF &amp; ekspor Excel">
+        <Card title="Isian Tabel & Ukuran Kolom" className="xl:col-span-2">
           <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr]">
             <div>
               <p className="mb-2 text-[12px] font-bold text-slate-700">Isi sel jadwal</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[
-                  ['kode', 'Kode Mapel', 'contoh: MTK'],
-                  ['nama', 'Nama Mapel', 'contoh: Matematika'],
-                  ['guru', 'Nama Guru', 'contoh: Budi Santoso, S.Pd.'],
-                  ['gabungan', 'Keterangan gabungan kelas', 'muncul bila 1 slot dipakai beberapa kelas'],
-                  ['ruang', 'Ruang', 'contoh: R-12']
-                ].map(([key, label, hint]) => (
+                  ['kode', 'Kode Mapel'],
+                  ['nama', 'Nama Mapel'],
+                  ['guru', 'Nama Guru'],
+                  ['gabungan', 'Keterangan gabungan kelas'],
+                  ['ruang', 'Ruang']
+                ].map(([key, label]) => (
                   <label key={key} className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200 px-3 py-2">
                     <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600" disabled={readOnly}
                       checked={!!Number(tam[key])} data-desain-sel={key}
                       onChange={e => setT({ [key]: e.target.checked ? 1 : 0 })} />
                     <span>
                       <span className="block text-[12.5px] font-semibold text-slate-700">{label}</span>
-                      <span className="block text-[11px] text-slate-500">{hint}</span>
                     </span>
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">
-                Contoh pilihan: <b>Kode Mapel + Nama Guru</b> saja, atau <b>Kode + Nama Mapel + Nama Guru</b> lengkap.
-                Bila kode &amp; nama mapel sama-sama dimatikan, nama mapel tetap dicetak agar sel tidak kosong.
-              </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <Field label="Lebar kolom JAM (px)" hint="Perlebar bila tulisan jam (07:15–08:00) terlipat ke bawah.">
+                <Field label="Lebar kolom JAM (px)">
                   <div className="flex items-center gap-2">
                     <input type="range" min="40" max="200" step="2" className="w-full accent-orange-600" disabled={readOnly}
                       value={Number(tam.kolomJam) || 72} data-desain-jam-range
@@ -174,7 +161,7 @@ export default function DesainJadwal({ ctx }) {
                       onChange={e => setT({ kolomJam: Number(e.target.value) })} />
                   </div>
                 </Field>
-                <Field label="Ukuran font tabel (pt)" hint="Kecilkan bila isi sel terlalu panjang (6–12 pt).">
+                <Field label="Ukuran font tabel (pt)">
                   <div className="flex items-center gap-2">
                     <input type="range" min="6" max="12" step="0.2" className="w-full accent-orange-600" disabled={readOnly}
                       value={Number(tam.kolomFont) || 7.4} data-desain-font-range
@@ -228,10 +215,6 @@ export default function DesainJadwal({ ctx }) {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">
-                Pratinjau diperbesar agar mudah dibaca — hasil cetak memakai ukuran sebenarnya dan otomatis terbagi ke
-                beberapa halaman bila tabel melebihi kertas.
-              </p>
               <a className="btn-ghost btn-sm mt-2 inline-flex" href={docUrl(`${qsCetak('vertikal')}`)} target="_blank" rel="noreferrer">
                 <Eye size={13} /> Lihat hasil cetak matriks
               </a>
@@ -239,28 +222,27 @@ export default function DesainJadwal({ ctx }) {
           </div>
         </Card>
 
-        <Card title="Blok Penandatangan" subtitle="Nama & NIP di bawah tabel jadwal" className="xl:col-span-2">
+        <Card title="Blok Penandatangan" className="xl:col-span-2">
           <label className="mb-3 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600" disabled={readOnly}
               checked={f.pengawas_tampil === 1 || f.pengawas_tampil === '1' || f.pengawas_tampil === true}
               onChange={e => set({ pengawas_tampil: e.target.checked ? 1 : 0 })} data-desain-pengawas-tampil />
             <span className="text-[12.5px]">
               <b className="text-slate-700">Tampilkan kolom “Mengetahui, Pengawas Pembina”</b>
-              <span className="block text-[11px] text-slate-500">Jika dimatikan, blok tanda tangan berisi Kepala Sekolah dan Wakasek Kurikulum saja.</span>
             </span>
           </label>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-slate-200 p-3">
               <p className="mb-2 text-[12px] font-bold text-slate-700">Kepala Sekolah</p>
               <div className="grid gap-2">
-                <Field label="Nama Kepala Sekolah" hint={identitas?.kepala_nama ? `Default: ${identitas.kepala_nama}` : ''}>
+                <Field label="Nama Kepala Sekolah">
                   <input className="input" value={f.kepala_nama || ''} disabled={readOnly}
-                    placeholder={identitas?.kepala_nama || 'Nama kepala sekolah'}
+                    placeholder="Nama kepala sekolah"
                     onChange={e => set({ kepala_nama: e.target.value })} data-desain-kepala-nama />
                 </Field>
-                <Field label="NIP Kepala Sekolah" hint={identitas?.kepala_nip ? `Default: ${identitas.kepala_nip}` : ''}>
+                <Field label="NIP Kepala Sekolah">
                   <input className="input" value={f.kepala_nip || ''} disabled={readOnly}
-                    placeholder={identitas?.kepala_nip || 'NIP'}
+                    placeholder="NIP"
                     onChange={e => set({ kepala_nip: e.target.value })} data-desain-kepala-nip />
                 </Field>
               </div>
@@ -268,18 +250,18 @@ export default function DesainJadwal({ ctx }) {
             <div className="rounded-xl border border-slate-200 p-3">
               <p className="mb-2 text-[12px] font-bold text-slate-700">Wakasek Kurikulum (kolom kanan)</p>
               <div className="grid gap-2 md:grid-cols-3">
-                <Field label="Jabatan" hint="Contoh: Wakasek Kurikulum">
+                <Field label="Jabatan">
                   <input className="input" value={f.wakasek_jabatan || ''} disabled={readOnly}
                     placeholder="Wakasek Kurikulum" onChange={e => set({ wakasek_jabatan: e.target.value })} data-desain-wakasek-jabatan />
                 </Field>
-                <Field label="Nama Wakasek Kurikulum" hint={identitas?.wakasek_nama ? `Default: ${identitas.wakasek_nama}` : ''}>
+                <Field label="Nama Wakasek Kurikulum">
                   <input className="input" value={f.wakasek_nama || ''} disabled={readOnly}
-                    placeholder={identitas?.wakasek_nama || 'Nama wakasek'}
+                    placeholder="Nama wakasek"
                     onChange={e => set({ wakasek_nama: e.target.value })} data-desain-wakasek-nama />
                 </Field>
-                <Field label="NIP Wakasek Kurikulum" hint={identitas?.wakasek_nip ? `Default: ${identitas.wakasek_nip}` : ''}>
+                <Field label="NIP Wakasek Kurikulum">
                   <input className="input" value={f.wakasek_nip || ''} disabled={readOnly}
-                    placeholder={identitas?.wakasek_nip || 'NIP'}
+                    placeholder="NIP"
                     onChange={e => set({ wakasek_nip: e.target.value })} data-desain-wakasek-nip />
                 </Field>
               </div>
@@ -308,17 +290,9 @@ export default function DesainJadwal({ ctx }) {
               </button>
             ) : null}
             <button type="button" className="btn-ghost btn-sm" onClick={load}><CalendarRange size={13} /> Muat Ulang</button>
-            <span className="text-[11.5px] text-slate-500">
-              Perubahan berlaku pada cetakan PDF &amp; Excel jadwal (panel admin maupun portal publik).
-            </span>
           </div>
         </Card>
       </form>
-
-      <Alert tone="info" title="Tampilan cetak otomatis">
-        Halaman cetak tidak lagi menampilkan instruksi “Ctrl/Cmd + P”, tombol cetak disembunyikan saat dicetak,
-        dan tidak ada footer “Dicetak … oleh …”. Kerangka tabel tetap tampil walau jadwal belum terisi.
-      </Alert>
     </div>
   );
 }
