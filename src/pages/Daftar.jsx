@@ -51,7 +51,7 @@ const JENJANG = [
 export default function Daftar({ cfg, onBatal }) {
   const platform = (cfg && cfg.platform) || {};
   const otpEnabled = platform.daftar_otp_aktif !== false;
-  const [f, setF] = useState({ jenjang: 'SMK', telp: '+62' });
+  const [f, setF] = useState({ jenjang: '', telp: '+62' });
   const [emailTouched, setEmailTouched] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -149,6 +149,7 @@ export default function Daftar({ cfg, onBatal }) {
   const phoneValid = /^\d{8,13}$/.test(phoneDigits);
   const submitBlockers = [];
   if (String(f.nama_sekolah || '').trim().length < 3) submitBlockers.push('Isi nama sekolah (minimal 3 karakter).');
+  if (!f.jenjang) submitBlockers.push('Pilih jenjang pendidikan.');
   if (!String(f.alamat || '').trim()) submitBlockers.push('Isi alamat sekolah.');
   if (String(f.admin_nama || '').trim().length < 3) submitBlockers.push('Isi nama admin (minimal 3 karakter).');
   if (!phoneValid) submitBlockers.push('Isi nomor WhatsApp yang valid.');
@@ -384,9 +385,6 @@ export default function Daftar({ cfg, onBatal }) {
           </button>
           <div className="card p-5 sm:p-6">
             <h2 className="text-[18px] font-extrabold text-slate-800">Form Pendaftaran Sekolah</h2>
-            <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-semibold text-emerald-800">
-              Uji coba gratis {platform.trial_hari || 7} hari · tanpa kartu kredit
-            </p>
 
             {err ? (
               <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[12.5px] text-rose-700">
@@ -404,7 +402,6 @@ export default function Daftar({ cfg, onBatal }) {
                   <input tabIndex={-1} autoComplete="off" name="website" value={honeypot} onChange={e => setHoneypot(e.target.value)} />
                 </label>
               </div>
-              <p className="text-[12px] font-bold text-slate-700">Langkah 1 — Data sekolah dan admin</p>
               <Field label="Nama Sekolah" required>
                 <div className="relative">
                   <Building2 size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -413,6 +410,7 @@ export default function Daftar({ cfg, onBatal }) {
               </Field>
               <Field label="Jenjang Pendidikan" required>
                 <Dropdown className="input" value={f.jenjang} onChange={e => setF(v => ({ ...v, jenjang: e.target.value }))}>
+                  <option value="" disabled>Pilih Jenjang Pendidikan</option>
                   {JENJANG.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </Dropdown>
               </Field>
@@ -465,9 +463,9 @@ export default function Daftar({ cfg, onBatal }) {
                     autoComplete="new-password" data-password value={password}
                     onChange={e => setF(v => ({ ...v, password: e.target.value }))} />
                   <button type="button" onClick={() => setShowPassword(value => !value)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                    className="absolute right-2 top-0 bottom-0 my-auto grid h-8 w-8 place-items-center rounded-lg text-slate-500"
                     aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    aria-pressed={showPassword} data-toggle-password>
+                    aria-pressed={showPassword} data-toggle-password data-no-hover-motion>
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
@@ -483,8 +481,7 @@ export default function Daftar({ cfg, onBatal }) {
                   ))}
                 </ul>
               </Field>
-              {otpEnabled ? <section className="rounded-xl border border-sky-100 bg-sky-50/70 p-3" aria-labelledby="daftar-verifikasi-title">
-                <h3 id="daftar-verifikasi-title" className="mb-1 text-[12.5px] font-bold text-slate-800">Langkah 2 — Verifikasi WhatsApp</h3>
+              {otpEnabled ?               <section className="rounded-xl border border-sky-100 bg-sky-50/70 p-3" aria-label="Verifikasi WhatsApp">
                 <p className="mb-2 text-[11.5px] leading-relaxed text-slate-600">Pastikan nomor di atas benar, lalu kirim kode. Kode berlaku 5 menit.</p>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                   <button type="button" className="btn-primary btn-sm shrink-0" disabled={otpBusy || !phoneValid} onClick={sendOtp} data-kirim-otp>
@@ -526,8 +523,8 @@ export default function Daftar({ cfg, onBatal }) {
               </details>
               {siteKey ? <div ref={captchaBox} className="flex justify-center py-1" /> : null}
               <button className="btn-primary w-full py-2.5" disabled={busy || submitBlockers.length > 0} data-daftar-submit>
-                {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                Buat Akun &amp; Mulai Uji Coba
+                {busy ? <Loader2 size={16} className="animate-spin" /> : null}
+                Buat Akun Sekarang! Gratis!
               </button>
               {submitBlockers.length && !submitBlockers[0].startsWith('Isi nama sekolah') ? (
                 <p className="text-center text-[11.5px] leading-relaxed text-slate-500" data-daftar-blockers>

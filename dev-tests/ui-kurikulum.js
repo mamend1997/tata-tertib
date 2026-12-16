@@ -52,10 +52,14 @@ const BULAN = TODAY.slice(0, 7);
       (await page.locator('[data-register-school]').innerText()).includes('Daftarkan Sekolah Anda'));
     const eye = page.locator('button[aria-label="Tampilkan kata sandi"]');
     const eyeBefore = await eye.boundingBox();
+    await eye.hover();
+    const eyeHover = await eye.boundingBox();
     await eye.click();
     const eyeAfter = await page.locator('button[aria-label="Sembunyikan kata sandi"]').boundingBox();
     ok('ikon mata tetap diam tanpa animasi saat kata sandi ditampilkan',
-      !!eyeBefore && !!eyeAfter && eyeBefore.x === eyeAfter.x && eyeBefore.y === eyeAfter.y
+      !!eyeBefore && !!eyeHover && !!eyeAfter && eyeBefore.x === eyeAfter.x && eyeBefore.y === eyeAfter.y
+        && eyeBefore.x === eyeHover.x && eyeBefore.y === eyeHover.y
+        && (await page.locator('button[aria-label="Sembunyikan kata sandi"]').evaluate(el => getComputedStyle(el).transform)) === 'none'
         && (await page.locator('button[aria-label="Sembunyikan kata sandi"]').evaluate(el => getComputedStyle(el).animationName)) === 'none');
     await page.locator('button[aria-label="Sembunyikan kata sandi"]').click();
     await page.fill('input[placeholder*="kode sekolah" i]', KODE);
@@ -218,6 +222,22 @@ const BULAN = TODAY.slice(0, 7);
     const kalApi2 = await page.evaluate(async () => (await (await fetch('/api/kalender-akademik', { credentials: 'same-origin' })).json()));
     ok('penandaan massal dari UI tersimpan', (kalApi2.rows || []).filter(r => r.judul === 'Libur Massal UI').length >= 1,
       JSON.stringify((kalApi2.rows || []).length));
+    const gayaLibur = await page.evaluate(() => {
+      const el = [...document.querySelectorAll('[data-day]')].find(day =>
+        [...day.querySelectorAll('span')].some(label => label.textContent.trim() === 'Libur'));
+      const label = el && [...el.querySelectorAll('span')].find(span => span.textContent.trim() === 'Libur');
+      return el && label ? {
+        background: getComputedStyle(el).backgroundColor,
+        color: getComputedStyle(el).color,
+        label: label.textContent.trim(),
+        transform: getComputedStyle(label).textTransform,
+        truncated: label.classList.contains('truncate')
+      } : null;
+    });
+    ok('default Libur merah dengan teks putih',
+      gayaLibur?.background === 'rgb(239, 68, 68)' && gayaLibur?.color === 'rgb(255, 255, 255)', JSON.stringify(gayaLibur));
+    ok('label kalender normal dan tidak dipotong',
+      gayaLibur?.label === 'Libur' && gayaLibur?.transform === 'none' && gayaLibur?.truncated === false, JSON.stringify(gayaLibur));
     /* tampilan daftar */
     await page.locator('[data-kal-tampilan] [data-dropdown-trigger]').click();
     await page.click('[data-dropdown-option="daftar"]');

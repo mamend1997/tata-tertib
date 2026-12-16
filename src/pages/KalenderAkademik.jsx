@@ -25,7 +25,7 @@ const pad = n => String(n).padStart(2, '0');
 
 /* warna bawaan dipakai bila pengaturan warna kategori belum dimuat */
 const WARNA_BAWAAN = {
-  libur: { bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5' },
+  libur: { bg: '#EF4444', text: '#FFFFFF', border: '#DC2626' },
   ujian: { bg: '#EDE9FE', text: '#5B21B6', border: '#C4B5FD' },
   kegiatan: { bg: '#E0F2FE', text: '#075985', border: '#7DD3FC' }
 };
@@ -626,14 +626,14 @@ function BulanGrid({ bulan, kalMap, hariAktif, efektif, onPick, onHapus, warna }
               title={c.kal ? `${c.kal.judul || c.kal.kategori}${nonaktif ? ' — KBM tidak berlaku' : ' — KBM tetap'}` : (aktif ? 'Hari sekolah' : 'Bukan hari sekolah')}
               data-day={c.iso}
               style={st ? { background: st.bg, color: st.text, borderColor: st.border } : undefined}
-              className={cx('relative rounded-md border px-0.5 py-1 text-[11px] leading-tight transition',
+              className={cx('relative flex min-h-[54px] flex-col items-center justify-center rounded-md border px-0.5 py-1 text-[11px] leading-tight transition',
                 st ? '' : aktif ? 'border-slate-200 bg-white text-slate-700 hover:border-orange-400'
                   : 'border-slate-100 bg-slate-50 text-slate-400',
                 onPick ? 'cursor-pointer hover:shadow' : 'cursor-default')}>
               <span className="block font-bold">{c.day}</span>
               {c.kal ? (
-                <span className="mt-0.5 block truncate text-[8.5px] font-semibold">
-                  {nonaktif ? (c.kal.kategori === 'ujian' ? 'UJIAN' : c.kal.kategori === 'libur' ? 'LIBUR' : 'KEGIATAN') : 'KBM'}
+                <span className="mt-0.5 block whitespace-normal break-words text-[8.5px] font-semibold leading-[1.05]">
+                  {nonaktif ? (c.kal.kategori === 'ujian' ? 'Ujian' : c.kal.kategori === 'libur' ? 'Libur' : 'Kegiatan') : 'KBM'}
                 </span>
               ) : null}
             </button>

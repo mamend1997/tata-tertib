@@ -245,6 +245,12 @@ button:not(:disabled), .btn:not(:disabled), [role="button"] {
 button:not(:disabled):active, .btn:not(:disabled):active, [role="button"]:active {
   transform: translateY(0) scale(.97);
 }
+button[data-no-hover-motion],
+button[data-no-hover-motion]:hover,
+button[data-no-hover-motion]:active {
+  transform: none !important;
+  transition: none !important;
+}
 [data-time-picker-popover] button {
   transition: none !important;
 }

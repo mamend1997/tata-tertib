@@ -164,7 +164,8 @@ export default function Login({ onDone, initialMode = 'login' }) {
                   <input className="input pl-9 pr-10" type={show ? 'text' : 'password'} value={form.password}
                     autoComplete="current-password" onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="••••••••" />
                   <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition-none hover:bg-slate-100">
+                    className="absolute right-2 top-0 bottom-0 my-auto grid h-8 w-8 place-items-center rounded-lg text-slate-400"
+                    data-no-hover-motion>
                     {show ? <EyeOff size={15} className="shrink-0" /> : <Eye size={15} className="shrink-0" />}
                   </button>
                 </div>

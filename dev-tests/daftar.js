@@ -141,9 +141,13 @@ const badan = (n) => ({
 
     await page.goto(BASE + '/daftar', { waitUntil: 'networkidle' });
     ok('halaman /daftar menampilkan formulir', /Form Pendaftaran Sekolah/i.test(await page.locator('body').innerText()));
-    ok('masa uji coba dan urutan langkah dijelaskan', /Uji coba gratis 7 hari · tanpa kartu kredit/.test(await page.locator('body').innerText())
-      && /Langkah 1 — Data sekolah dan admin/.test(await page.locator('body').innerText())
-      && /Langkah 2 — Verifikasi WhatsApp/.test(await page.locator('body').innerText()));
+    const formText = await page.locator('body').innerText();
+    ok('teks langkah dan promosi uji coba dihapus', !/Langkah 1 — Data sekolah dan admin|Langkah 2 — Verifikasi WhatsApp|Uji coba gratis \d+ hari · tanpa kartu kredit/.test(formText));
+    ok('CTA daftar memakai teks baru tanpa ikon dekoratif',
+      (await page.locator('[data-daftar-submit]').innerText()).trim() === 'Buat Akun Sekarang! Gratis!');
+    const jenjangTrigger = page.locator('[data-dropdown-trigger]');
+    ok('jenjang tidak dipilih otomatis',
+      (await jenjangTrigger.innerText()).trim() === 'Pilih Jenjang Pendidikan');
     ok('form tidak lagi meminta nama kepala sekolah', await page.getByText('Nama Kepala Sekolah', { exact: false }).count() === 0);
     ok('form hanya memiliki satu field kata sandi', await page.locator('[data-password]').count() === 1);
     ok('nomor WhatsApp menampilkan awalan +62', await page.locator('text=+62').count() === 1);
@@ -185,10 +189,19 @@ const badan = (n) => ({
     await page.locator('[data-password]').fill('Rahasia123!');
     ok('kriteria sandi berubah hijau setelah dipenuhi',
       await page.locator('[data-password-check].text-emerald-600').count() === 4);
+    await jenjangTrigger.click();
+    await page.locator('[data-dropdown-option="SMA"]').click();
     ok('alasan tombol daftar belum aktif ditampilkan',
       /Kirim kode verifikasi WhatsApp terlebih dahulu/.test(await page.locator('[data-daftar-blockers]').innerText()));
     await page.locator('[data-toggle-password]').click();
     ok('tombol mata menampilkan kata sandi', await page.locator('[data-password]').getAttribute('type') === 'text');
+    const eye = page.locator('[data-toggle-password]');
+    const eyeBeforeHover = await eye.boundingBox();
+    await eye.hover();
+    const eyeAfterHover = await eye.boundingBox();
+    ok('ikon mata tidak bergeser saat hover',
+      !!eyeBeforeHover && !!eyeAfterHover && eyeBeforeHover.x === eyeAfterHover.x && eyeBeforeHover.y === eyeAfterHover.y
+        && (await eye.evaluate(el => getComputedStyle(el).transform)) === 'none');
     await page.waitForTimeout(4600);   /* anti-spam: minimal 4 detik */
     gateway.clearCode();
     await page.click('[data-kirim-otp]');

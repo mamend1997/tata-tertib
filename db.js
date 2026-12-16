@@ -4080,7 +4080,7 @@ function kalenderSave(data = {}, user) {
    WARNA KATEGORI & RENTANG SEMESTER (dokumen cetak kalender akademik)
    --------------------------------------------------------------------- */
 const KALENDER_WARNA_DEFAULT = {
-  libur: { bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5' },
+  libur: { bg: '#EF4444', text: '#FFFFFF', border: '#DC2626' },
   ujian: { bg: '#EDE9FE', text: '#5B21B6', border: '#C4B5FD' },
   kegiatan: { bg: '#E0F2FE', text: '#075985', border: '#7DD3FC' }
 };
@@ -4088,10 +4088,13 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 /** warna kategori kalender (boleh diubah admin lewat color picker) */
 function kalenderWarna() {
   const raw = jsonSetting('kal_warna', null) || {};
+  const liburLama = raw.libur || {};
+  const masihDefaultLama = ['bg', 'text', 'border'].every((k, i) =>
+    String(liburLama[k] || '').toUpperCase() === ['#FEE2E2', '#991B1B', '#FCA5A5'][i]);
   const out = {};
   for (const k of KALENDER_KATEGORI) {
     const def = KALENDER_WARNA_DEFAULT[k.key];
-    const v = raw[k.key] || {};
+    const v = k.key === 'libur' && masihDefaultLama ? {} : (raw[k.key] || {});
     out[k.key] = {
       bg: HEX_RE.test(String(v.bg || '')) ? String(v.bg) : def.bg,
       text: HEX_RE.test(String(v.text || '')) ? String(v.text) : def.text,

@@ -160,9 +160,11 @@ const pdfPages = (file) => {
       (html.match(/class="ef">[^<]*<b[^>]*>\d+/) || [''])[0]);
     ok('header hari SEN…MIN (Senin pertama)', /class="kdh">Sen</.test(html) && /class="kdh">Min</.test(html));
     ok('sel tanggal beragenda diwarnai PENUH + label kecil di dalam (seperti web)',
-      /<div class="kdd ada" style="background:#991B1B|background:#FF0000|background:#FEE2E2/.test(html)
-      && /<span class="kdket">(LIBUR|UJIAN|KEGIATAN|KBM)<\/span>/.test(html),
+      /<div class="kdd ada" style="background:#(?:EF4444|991B1B|FF0000|FEE2E2)/.test(html)
+      && /<span class="kdket">(Libur|Ujian|Kegiatan|KBM)<\/span>/.test(html),
       (html.match(/<div class="kdd ada"[^>]*>[^<]*<span[^>]*>[^<]*<span[^>]*>[^<]*/) || [''])[0]);
+    ok('warna bawaan Libur merah dengan teks putih',
+      /background:#EF4444;color:#FFFFFF;border-color:#DC2626/.test(html));
     ok('keterangan agenda tetap dicetak di bawah kotak bulan', /class="kal-list"/.test(html));
     ok('font kartu memakai Inter tanpa keluarga font lain',
       /font-family:\s*Inter\s*;/.test(html), (html.match(/body \{[^}]*font-family:[^;]*/) || [''])[0]);
@@ -236,7 +238,7 @@ const pdfPages = (file) => {
     ok('DOM: bulan tanpa agenda tidak menampilkan pesan kosong', kal.adaKosong === false);
     ok('DOM: sel tanggal beragenda diwarnai penuh (≥ 6 sel)', kal.jmlBerwarna >= 6, String(kal.jmlBerwarna));
     ok('DOM: sel beragenda memuat label kategori kecil',
-      kal.labelSel.length > 0 && kal.labelSel.every(t => /^(LIBUR|UJIAN|KEGIATAN|KBM)$/.test(t)), JSON.stringify(kal.labelSel));
+      kal.labelSel.length > 0 && kal.labelSel.every(t => /^(Libur|Ujian|Kegiatan|KBM)$/.test(t)), JSON.stringify(kal.labelSel));
     ok('DOM: latar sel berwarna (bukan putih)',
       kal.bgSel.length > 0 && kal.bgSel.every(c => c && !/rgba?\(0, 0, 0, 0\)|rgb\(255, 255, 255\)/.test(c)), JSON.stringify(kal.bgSel));
     ok('DOM: markup TTD tersedia setelah konten kalender', kal.ttdSetelahKonten);

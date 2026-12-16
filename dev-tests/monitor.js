@@ -398,6 +398,13 @@ const BULAN = TODAY.slice(0, 7);
       /-12-31$/.test(r.body.semester.ganjil.selesai) && /-01-01$/.test(r.body.semester.genap.mulai),
       JSON.stringify(r.body.semester));
     ok('kalender mengirim warna kategori', !!r.body.warna?.libur?.bg, JSON.stringify(r.body.warna));
+    r = await req('/api/kalender-akademik/pengaturan', {
+      method: 'POST',
+      body: { warna: { libur: { bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5' } } }
+    });
+    ok('warna bawaan Libur lama beralih ke merah/putih',
+      r.body.warna.libur.bg === '#EF4444' && r.body.warna.libur.text === '#FFFFFF',
+      JSON.stringify(r.body.warna.libur));
 
     r = await req('/api/kalender-akademik/pengaturan', {
       method: 'POST',
@@ -468,7 +475,7 @@ const BULAN = TODAY.slice(0, 7);
     ok('cetak kalender: bulan tanpa agenda tidak menulis pesan kosong',
       !/Belum ada kegiatan/i.test(html) && !/kal-none/.test(html));
     ok('cetak kalender: sel tanggal beragenda diwarnai penuh + label kategori kecil',
-      /<div class="kdd ada" style="background:#[0-9A-Fa-f]{6}[^"]*"><span class="kdnum">\d+<\/span><span class="kdket">(LIBUR|UJIAN|KEGIATAN|KBM)<\/span><\/div>/.test(html),
+      /<div class="kdd ada" style="background:#[0-9A-Fa-f]{6}[^"]*"><span class="kdnum">\d+<\/span><span class="kdket">(Libur|Ujian|Kegiatan|KBM)<\/span><\/div>/.test(html),
       (html.match(/<div class="kdd ada"[^>]*>[\s\S]{0,90}/) || [''])[0]);
     ok('cetak kalender: warna kategori dipakai pada latar sel',
       /class="kdd ada" style="background:#FF0000/i.test(html), 'warna kategori tidak ditemukan');

@@ -5373,11 +5373,14 @@ ${isi}
     });
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   };
-  /* pilih dari (bg, text) warna yang paling kontras di atas kertas PUTIH */
-  const lebihKontras = (bg, text) => {
-    const a = kilau(bg), b = kilau(text);
-    if (a === null) return text; if (b === null) return bg;
-    return a <= b ? bg : text;
+  const teksKontras = (bg) => {
+    const latar = kilau(bg);
+    if (latar === null) return '#111827';
+    const rasio = warna => {
+      const terang = kilau(warna);
+      return terang === null ? 0 : (Math.max(latar, terang) + 0.05) / (Math.min(latar, terang) + 0.05);
+    };
+    return rasio('#FFFFFF') >= rasio('#111827') ? '#FFFFFF' : '#111827';
   };
   /**
    * Warna SATU SEL tanggal pada cetakan — SAMA dengan tampilan menu
@@ -5388,15 +5391,15 @@ ${isi}
     if (!row) return null;
     const khusus = String(row.warna || '');
     if (/^#[0-9a-fA-F]{6}$/.test(khusus)) {
-      return { bg: khusus, text: lebihKontras(khusus, '#111827'), border: khusus };
+      return { bg: khusus, text: teksKontras(khusus), border: khusus };
     }
     const w = d.warna[row.kategori] || d.warna.kegiatan;
-    return { bg: w.bg, text: lebihKontras(w.bg, w.text), border: w.border || w.bg };
+    return { bg: w.bg, text: w.text, border: w.border || w.bg };
   };
   /** label kecil di dalam sel tanggal (seperti pada antarmuka web) */
   const labelSelTanggal = (row) => {
     if (Number(row.nonaktif) === 1) {
-      return row.kategori === 'ujian' ? 'UJIAN' : row.kategori === 'libur' ? 'LIBUR' : 'KEGIATAN';
+      return row.kategori === 'ujian' ? 'Ujian' : row.kategori === 'libur' ? 'Libur' : 'Kegiatan';
     }
     return 'KBM';
   };
