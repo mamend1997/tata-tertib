@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Clock, Eye, Image as ImageIcon, Loader2, RefreshCw,
+  Activity, AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Clock, Eye, Image as ImageIcon, Loader2,
   Repeat, UserCheck, UserX, Users
 } from 'lucide-react';
 import { api, hariIni, tgl } from '../api';
@@ -12,10 +12,10 @@ import { Alert, Card, Empty, Modal, Spinner, Stat, cx, useToast } from '../ui';
    MONITORING KBM REAL-TIME (Wakasek Kurikulum)
    ---------------------------------------------------------------------
    Satu halaman pengawasan mutu pembelajaran:
-     · kelas yang SEDANG belajar sekarang + status gurunya,
+     · kelas yang dijadwalkan belajar pada tanggal terpilih + status gurunya,
      · kelas yang gurunya berhalangan / sudah digantikan guru piket,
-     · persentase guru yang sudah mengisi Jurnal Mengajar hari ini.
-   Data dihitung server dari slot jadwal hari ini, absensi guru, rekam izin,
+     · persentase guru yang sudah mengisi Jurnal Mengajar pada tanggal terpilih.
+   Data dihitung server dari slot jadwal tanggal terpilih, absensi guru, rekam izin,
    dan data tukar/penunjukan pengganti. Halaman menyegarkan diri otomatis.
    ===================================================================== */
 const REFRESH_MS = 30000;
@@ -24,11 +24,9 @@ const ABSENSI_STATUS = { H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alpa', B: 'Bolos
 export default function MonitorKBM({ ctx }) {
   const { filters, toast } = ctx;
   const [tanggal, setTanggal] = useState(() => hariIni());
-  const [tanggalMatriks, setTanggalMatriks] = useState(() => hariIni());
   const [d, setD] = useState(null);
   const [loading, setLoading] = useState(true);
   const [auto, setAuto] = useState(true);
-  const [detik, setDetik] = useState(0);
   const [gridMode, setGridMode] = useState('semua');
   const [gridKelas, setGridKelas] = useState('');
   const [gridGuru, setGridGuru] = useState('');
@@ -43,11 +41,11 @@ export default function MonitorKBM({ ctx }) {
 
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
-    api(`/api/monitor-kbm?ta=${encodeURIComponent(ta)}&tanggal=${encodeURIComponent(tanggal)}&tanggal_matriks=${encodeURIComponent(tanggalMatriks)}`)
-      .then(r => { setD(r); setDetik(0); })
+    api(`/api/monitor-kbm?ta=${encodeURIComponent(ta)}&tanggal=${encodeURIComponent(tanggal)}&tanggal_matriks=${encodeURIComponent(tanggal)}`)
+      .then(r => { setD(r); })
       .catch(e => { if (!silent) toast.err(e.message); })
       .finally(() => setLoading(false));
-  }, [ta, tanggal, tanggalMatriks]);
+  }, [ta, tanggal]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -58,14 +56,13 @@ export default function MonitorKBM({ ctx }) {
     return () => clearInterval(t);
   }, [auto, load]);
   useEffect(() => {
-    if (!auto) return undefined;
-    const t = setInterval(() => setDetik(s => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [auto]);
-  useEffect(() => {
     const kelas = d?.kelas || [];
     if (kelas.length && !kelas.some(k => String(k.id) === gridKelas)) setGridKelas(String(kelas[0].id));
   }, [d?.kelas, gridKelas]);
+  useEffect(() => {
+    const guru = d?.guru || [];
+    if (guru.length && !guru.some(g => String(g.id) === gridGuru)) setGridGuru(String(guru[0].id));
+  }, [d?.guru, gridGuru]);
 
   const stats = d?.stats || {};
   const perKelas = d?.per_kelas || [];
@@ -99,7 +96,7 @@ export default function MonitorKBM({ ctx }) {
     }
     return [...groups.entries()].map(([sesi, slots]) => ({ sesi, slots }));
   }, [barisGrid]);
-  const tanggalGrid = d?.tanggal_matriks || tanggalMatriks;
+  const tanggalGrid = d?.tanggal_matriks || tanggal;
   const dapatPilihNonaktif = !!d?.boleh_nonaktifkan && tanggalGrid >= hariIni();
   const slotNonaktifMendatang = useMemo(() => barisGrid.filter(x =>
     dapatPilihNonaktif && !x.nonaktif && x.preview_primary && x.fase === 'belum'
@@ -135,7 +132,7 @@ export default function MonitorKBM({ ctx }) {
     setPreviewData(null);
     setPreviewLoading(true);
     try {
-      setPreviewData(await api(`/api/monitor-kbm/pratinjau?jadwal_id=${x.jadwal_id}&tanggal=${encodeURIComponent(d?.tanggal_matriks || tanggalMatriks)}`));
+      setPreviewData(await api(`/api/monitor-kbm/pratinjau?jadwal_id=${x.jadwal_id}&tanggal=${encodeURIComponent(d?.tanggal_matriks || tanggal)}`));
     } catch (e) {
       toast.err(e.message);
       setPreviewSlot(null);
@@ -178,7 +175,7 @@ export default function MonitorKBM({ ctx }) {
         method: 'POST',
         body: {
           ...(massal ? { jadwal_ids: nonaktifTarget.jadwal_ids } : { jadwal_id: nonaktifTarget.jadwal_id }),
-          tanggal: d?.tanggal_matriks || tanggalMatriks,
+          tanggal: d?.tanggal_matriks || tanggal,
           alasan: alasanNonaktif.trim()
         }
       });
@@ -193,7 +190,7 @@ export default function MonitorKBM({ ctx }) {
 
   return (
     <div className="space-y-4" data-page="monitor-kbm">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white shadow-soft">
@@ -202,25 +199,10 @@ export default function MonitorKBM({ ctx }) {
             Monitoring KBM Real-Time
           </h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DatePicker type="date" className="input !w-auto !py-1.5 text-[12px]" value={tanggal}
-            onChange={e => { setTanggal(e.target.value); setTanggalMatriks(e.target.value); }} data-monitor-tanggal />
-          <button className="btn-ghost btn-sm" onClick={() => { setTanggal(hariIni()); setTanggalMatriks(hariIni()); }} data-monitor-hari-ini>
-            <CalendarClock size={14} /> Hari Ini
-          </button>
-          <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-600">
-            <input type="checkbox" className="h-3.5 w-3.5 accent-orange-600" checked={auto}
-              data-monitor-auto onChange={e => setAuto(e.target.checked)} />
-            Auto {auto ? `${Math.max(0, REFRESH_MS / 1000 - detik)}s` : 'off'}
-          </label>
-          <button className="btn-primary btn-sm" onClick={() => load(true)} data-monitor-refresh>
-            <RefreshCw size={14} /> Segarkan
-          </button>
-        </div>
       </div>
 
       {d?.kbm_libur ? (
-        <Alert tone="warn" title="KBM reguler tidak berlaku hari ini">
+        <Alert tone="warn" title="KBM reguler tidak berlaku pada tanggal ini">
           Tanggal <b>{tgl(d.tanggal, { long: true })}</b> ditandai di kalender akademik sebagai
           <b> {d.kalender?.label || 'agenda sekolah'}</b>
           {d.kalender?.judul ? `: ${d.kalender.judul}` : ''}. Jadwal mapel reguler tidak dijalankan,
@@ -236,13 +218,13 @@ export default function MonitorKBM({ ctx }) {
           sub={`${stats.digantikan || 0} digantikan · ${stats.perlu_pengganti || 0} perlu pengganti`}
           icon={UserX} tone="rose" />
         <Stat label="Belum Check-in" value={stats.belum_checkin || 0}
-          sub={`dari ${stats.slot || 0} jam pelajaran hari ini`} icon={Clock} tone="orange" />
+          sub={`dari ${stats.slot || 0} jam pelajaran tanggal ini`} icon={Clock} tone="orange" />
         <Stat label="Jurnal Mengajar" value={`${stats.persen_jurnal || 0}%`}
           sub={`${stats.jurnal_isi || 0} sudah · ${stats.jurnal_belum || 0} belum`} icon={BookOpenCheck} tone="violet" />
       </div>
 
       {/* progress jurnal */}
-      <Card title="Kelengkapan Jurnal Mengajar Hari Ini">
+      <Card title="Kelengkapan Jurnal Mengajar">
         <div className="flex items-center gap-3">
           <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200">
             <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-500 transition-all"
@@ -263,29 +245,46 @@ export default function MonitorKBM({ ctx }) {
       </Card>
 
       <Card title={`Matriks Jadwal Mengajar — ${d?.hari_matriks_label || ''}`}
-        right={<div className="flex flex-wrap gap-1.5">
-          <DatePicker type="date" className="input !w-auto !py-1.5 text-[11.5px]" value={tanggalMatriks}
-            onChange={e => { setTanggalMatriks(e.target.value); setNonaktifTerpilih([]); }} aria-label="Tanggal matriks jadwal"
-            title="Pilih hari untuk melihat matriks jadwal mengajar" data-monitor-grid-tanggal />
-          <Dropdown className="input !w-auto !py-1.5 text-[11.5px]" value={gridMode}
-            onChange={e => { setGridMode(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-mode>
-            <option value="semua">Semua kelas</option>
-            <option value="kelas">Pilih kelas</option>
-            <option value="guru">Per guru</option>
-          </Dropdown>
-          {gridMode === 'kelas' ? (
-            <Dropdown className="input !w-auto !py-1.5 text-[11.5px]" value={gridKelas}
-              onChange={e => { setGridKelas(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-kelas>
-              {kelasMonitor.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
+        right={<div className="flex flex-wrap items-center justify-end gap-2" data-monitor-controls>
+          <div className="w-[150px] shrink-0">
+            <DatePicker type="date" className="input !w-full !py-1.5 text-[11.5px]" value={tanggal}
+              onChange={e => { setTanggal(e.target.value); setNonaktifTerpilih([]); }} aria-label="Tanggal matriks jadwal"
+              title="Pilih hari untuk melihat matriks jadwal mengajar" data-monitor-grid-tanggal />
+          </div>
+          <div className="w-[130px] shrink-0">
+            <Dropdown className="input !w-full !py-1.5 text-[11.5px]" value={gridMode}
+              onChange={e => { setGridMode(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-mode>
+              <option value="semua">Kategori</option>
+              <option value="kelas">Per kelas</option>
+              <option value="guru">Per guru</option>
             </Dropdown>
+          </div>
+          {gridMode === 'kelas' ? (
+            <div className="w-[160px] shrink-0">
+              <Dropdown className="input !w-full !py-1.5 text-[11.5px]" value={gridKelas}
+                onChange={e => { setGridKelas(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-kelas>
+                {kelasMonitor.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
+              </Dropdown>
+            </div>
           ) : null}
           {gridMode === 'guru' ? (
-            <Dropdown className="input !w-auto !py-1.5 text-[11.5px]" value={gridGuru}
-              onChange={e => { setGridGuru(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-guru>
-              <option value="">Semua guru</option>
-              {guruMonitor.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </Dropdown>
+            <div className="w-[190px] shrink-0">
+              <Dropdown className="input !w-full !py-1.5 text-[11.5px]" value={gridGuru}
+                onChange={e => { setGridGuru(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-guru>
+                <option value="">Pilih guru</option>
+                {guruMonitor.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+              </Dropdown>
+            </div>
           ) : null}
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-semibold text-slate-700"
+            data-monitor-auto-toggle>
+            <span>Auto</span>
+            <input type="checkbox" className="peer sr-only" checked={auto}
+              data-monitor-auto onChange={e => setAuto(e.target.checked)} aria-label="Auto-refresh" />
+            <span className="relative h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-orange-600 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+              aria-hidden="true" />
+            <span className="min-w-7 text-[11px] text-slate-500">{auto ? 'On' : 'Off'}</span>
+          </label>
         </div>}>
         {dapatPilihNonaktif ? (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2"
@@ -542,7 +541,7 @@ export default function MonitorKBM({ ctx }) {
       <Modal open={!!previewSlot} onClose={tutupPratinjau} title="Pratinjau Rekap KBM" size="xl"
         subtitle={previewData
           ? `${previewData.mapel_nama || previewSlot?.mapel_nama || ''} · ${previewData.kelas_nama || ''} · ${previewData.tanggal_label || ''}`
-          : `${previewSlot?.mapel_nama || ''} · ${tgl(d?.tanggal_matriks || tanggalMatriks, { long: true })}`}>
+          : `${previewSlot?.mapel_nama || ''} · ${tgl(d?.tanggal_matriks || tanggal, { long: true })}`}>
         {previewLoading || !previewData ? <Spinner label="Memuat rekap absensi, jurnal, dan dokumentasi…" /> : (
           <div className="space-y-4" data-monitor-preview-content>
             <p className="text-[12px] text-slate-500">
@@ -619,8 +618,8 @@ export default function MonitorKBM({ ctx }) {
         title={Array.isArray(nonaktifTarget?.jadwal_ids) ? 'Nonaktifkan KBM Terpilih' : 'Nonaktifkan KBM Reguler'}
         subtitle={nonaktifTarget
           ? Array.isArray(nonaktifTarget.jadwal_ids)
-            ? `${nonaktifTarget.jadwal_ids.length} rentang mapel · ${tgl(d?.tanggal_matriks || tanggalMatriks, { long: true })}`
-            : `${nonaktifTarget.mapel_nama || ''} · ${nonaktifTarget.kelas_nama || ''} · ${nonaktifTarget.jam || ''} · ${tgl(d?.tanggal_matriks || tanggalMatriks, { long: true })}`
+            ? `${nonaktifTarget.jadwal_ids.length} rentang mapel · ${tgl(d?.tanggal_matriks || tanggal, { long: true })}`
+            : `${nonaktifTarget.mapel_nama || ''} · ${nonaktifTarget.kelas_nama || ''} · ${nonaktifTarget.jam || ''} · ${tgl(d?.tanggal_matriks || tanggal, { long: true })}`
           : ''}
         footer={
           <>

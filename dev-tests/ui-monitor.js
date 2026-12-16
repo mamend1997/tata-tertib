@@ -230,14 +230,34 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     ok('persentase jurnal terisi angka', /\d+%/.test(persenAwal), persenAwal);
     const urutanMatriks = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('section.card')];
-      const jurnal = cards.find(el => el.textContent.includes('Kelengkapan Jurnal Mengajar Hari Ini'));
+      const jurnal = cards.find(el => el.textContent.includes('Kelengkapan Jurnal Mengajar'));
       const matriks = cards.find(el => el.textContent.includes('Matriks Jadwal Mengajar'));
       return !!jurnal && !!matriks && (jurnal.compareDocumentPosition(matriks) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     });
-    ok('matriks jadwal hari ini tampil tepat setelah ringkasan jurnal',
+    ok('matriks jadwal tampil tepat setelah ringkasan jurnal',
       urutanMatriks && (await page.locator('[data-tbl="monitor-jadwal"]').count()) === 1
       && await page.locator('[data-monitor-jadwal]').count() >= 3
       && await page.locator('[data-monitor-grid-mode]').inputValue() === 'semua');
+    const kontrolMatriksSatuBaris = await page.evaluate(() => {
+      const selectors = ['[data-monitor-controls] [data-date-picker-trigger]', '[data-monitor-controls] [data-dropdown-trigger]', '[data-monitor-auto-toggle]'];
+      const boxes = selectors.map(selector => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect();
+        return rect ? { top: rect.top, left: rect.left, right: rect.right, width: rect.width } : null;
+      });
+      const judul = document.querySelector('[data-monitor-controls]')?.parentElement?.querySelector('h2')?.getBoundingClientRect();
+      const aligned = boxes.every(Boolean)
+        && boxes.every(box => Math.abs(box.top - boxes[0].top) < 3)
+        && boxes[0].left < boxes[1].left && boxes[1].left < boxes[2].left
+        && !!judul && boxes[0].left > judul.right;
+      return { aligned, boxes, titleRight: judul?.right };
+    });
+    ok('filter matriks sejajar di kanan judul: tanggal, kategori, auto',
+      kontrolMatriksSatuBaris.aligned, JSON.stringify(kontrolMatriksSatuBaris));
+    ok('tombol Hari Ini dan Segarkan dihilangkan',
+      await page.locator('[data-monitor-hari-ini], [data-monitor-refresh]').count() === 0);
+    ok('kategori menampilkan pilihan per kelas dan per guru',
+      await page.locator('[data-monitor-grid-mode] option').allTextContents()
+        .then(labels => labels.includes('Per kelas') && labels.includes('Per guru')));
     const urutanSesiMonitor = await page.locator('[data-monitor-sesi]').evaluateAll(rows =>
       rows.map(row => Number(row.getAttribute('data-monitor-sesi'))));
     ok('matriks monitoring menggabungkan sesi duplikat dan mengikuti urutan jadwal',
@@ -251,8 +271,8 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
       && decodeURIComponent(response.url()).includes(`tanggal_matriks=${BESOK}`));
     await page.fill('[data-monitor-grid-tanggal]', BESOK);
     const matriksBesok = await (await matriksBesokResponse).json();
-    ok('filter matriks memuat jadwal hari berikutnya terpisah dari ringkasan',
-      matriksBesok.tanggal === TODAY && matriksBesok.tanggal_matriks === BESOK
+    ok('satu filter tanggal memperbarui ringkasan dan matriks',
+      matriksBesok.tanggal === BESOK && matriksBesok.tanggal_matriks === BESOK
       && !!matriksBesok.hari_matriks_label,
       JSON.stringify({ tanggal: matriksBesok.tanggal, tanggal_matriks: matriksBesok.tanggal_matriks }));
     ok('tombol nonaktif tersedia untuk slot mapel yang belum dimulai',
@@ -303,13 +323,30 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     await page.selectOption('[data-monitor-grid-guru]', String(setup.guruA));
     ok('filter guru menyisakan jadwal guru terpilih',
       (await page.locator('[data-monitor-jadwal]').count()) >= 1);
+    ok('pemilihan guru berada sejajar dengan tanggal dan kategori',
+      await page.evaluate(() => {
+        const dropdowns = document.querySelectorAll('[data-monitor-controls] [data-dropdown-trigger]');
+        const boxes = [
+          document.querySelector('[data-monitor-controls] [data-date-picker-trigger]')?.getBoundingClientRect(),
+          dropdowns[0]?.getBoundingClientRect(),
+          dropdowns[1]?.getBoundingClientRect(),
+          document.querySelector('[data-monitor-auto-toggle]')?.getBoundingClientRect()
+        ]
+          .map(rect => rect && ({ top: rect.top, left: rect.left }));
+        return boxes.every(Boolean) && boxes.every(box => Math.abs(box.top - boxes[0].top) < 3);
+      }));
     await page.selectOption('[data-monitor-grid-mode]', 'semua');
     ok('daftar kelas sedang belajar tampil', (await page.locator('[data-monitor-aktif]').count()) === 1);
     ok('kartu kelas aktif memuat status guru', (await page.locator('[data-monitor-status]').count()) >= 1,
       String(await page.locator('[data-monitor-status]').count()));
     ok('tabel rekap per kelas tampil', (await page.locator('[data-tbl="monitor-kelas"]').count()) === 1);
     ok('daftar jurnal belum diisi tampil', (await page.locator('[data-tbl="monitor-jurnal-belum"]').count()) === 1);
-    ok('sakelar auto-refresh tersedia', (await page.locator('[data-monitor-auto]').count()) === 1);
+    ok('sakelar auto-refresh tersedia dan aktif', (await page.locator('[data-monitor-auto]').count()) === 1
+      && await page.locator('[data-monitor-auto]').isChecked());
+    await page.locator('[data-monitor-auto-toggle]').click();
+    ok('sakelar auto-refresh dapat dinonaktifkan', !(await page.locator('[data-monitor-auto]').isChecked()));
+    await page.locator('[data-monitor-auto-toggle]').click();
+    ok('sakelar auto-refresh dapat diaktifkan kembali', await page.locator('[data-monitor-auto]').isChecked());
     /* guru mengisi jurnal → persentase naik setelah disegarkan */
     const loginA = await apiLogin('guru', 'guru123');
     ok('login guru A untuk mengisi alur KBM', loginA.status === 200, loginA.status);
@@ -336,9 +373,10 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
       }
     });
     ok('jurnal guru A tersimpan', jurnalA.status === 200, jurnalA.body?.error);
-    await page.click('[data-monitor-refresh]').catch(() => {});
+    await page.reload();
+    await page.waitForSelector('[data-page="monitor-kbm"]', { timeout: 20000 });
     await page.waitForTimeout(1200);
-    ok('tombol segarkan memuat ulang data', (await page.locator('[data-page="monitor-kbm"]').count()) === 1);
+    ok('monitor memuat ulang data tanpa tombol segarkan', (await page.locator('[data-page="monitor-kbm"]').count()) === 1);
     /* status guru berhalangan: guru B mengajukan izin (lewat API sisi Node) */
     const loginB = await apiLogin('guruumum', 'guruumum123');
     ok('login guru B untuk uji izin', loginB.status === 200, loginB.status);
