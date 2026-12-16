@@ -1,3 +1,5 @@
+import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Camera, History, Loader2, Plus, X } from 'lucide-react';
 import { api, compressImage } from '../api';
@@ -131,11 +133,11 @@ export default function Kejadian({ ctx }) {
               {/* 1. tanggal & waktu */}
               <div className="grid grid-cols-2 gap-2.5">
                 <Field label="Tanggal" required>
-                  <input type="date" className="input" value={form.tanggal} required data-field="tanggal"
+                  <DatePicker type="date" className="input" value={form.tanggal} required data-field="tanggal"
                     onChange={e => set({ tanggal: e.target.value })} />
                 </Field>
                 <Field label="Jam Kejadian">
-                  <input type="time" className="input" value={form.jam} data-field="jam"
+                  <TimePicker type="time" className="input" value={form.jam} data-field="jam"
                     onChange={e => set({ jam: e.target.value })} />
                 </Field>
               </div>

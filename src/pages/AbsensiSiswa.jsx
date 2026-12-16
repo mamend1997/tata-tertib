@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   CalendarClock, CheckCircle2, Copy, Download, ExternalLink, Loader2, Lock, QrCode, RefreshCw, Search, Users, X
@@ -83,7 +85,7 @@ export default function AbsensiSiswa({ ctx }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input type="date" className="input !w-auto" value={tanggal} max={hariIni()}
+          <DatePicker type="date" className="input !w-auto" value={tanggal} max={hariIni()}
             onChange={e => { setTanggal(e.target.value); setDetail(null); }} data-tanggal-presensi />
           <button className="btn-ghost" onClick={() => { load(); if (tab === 'rekap') loadRekap(); }}><RefreshCw size={14} /> Muat Ulang</button>
         </div>
@@ -274,19 +276,19 @@ function RekapPresensi({ ctx, rekap, filter, setFilter, tanggal, onLoad }) {
     <div className="space-y-3">
       <Card title="Filter Rekap Presensi" bodyClass="p-3">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          <Field label="Dari"><input type="date" className="input" value={filter.dari || tanggal} onChange={e => set({ dari: e.target.value })} /></Field>
-          <Field label="Sampai"><input type="date" className="input" value={filter.sampai || tanggal} onChange={e => set({ sampai: e.target.value })} /></Field>
+          <Field label="Dari"><DatePicker type="date" className="input" value={filter.dari || tanggal} onChange={e => set({ dari: e.target.value })} /></Field>
+          <Field label="Sampai"><DatePicker type="date" className="input" value={filter.sampai || tanggal} onChange={e => set({ sampai: e.target.value })} /></Field>
           <Field label="Kelas">
-            <select className="input" value={filter.kelas} onChange={e => set({ kelas: e.target.value })}>
+            <Dropdown className="input" value={filter.kelas} onChange={e => set({ kelas: e.target.value })}>
               <option value="">Semua kelas</option>
               {(rekap?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Mata Pelajaran">
-            <select className="input" value={filter.mapel} onChange={e => set({ mapel: e.target.value })}>
+            <Dropdown className="input" value={filter.mapel} onChange={e => set({ mapel: e.target.value })}>
               <option value="">Semua mapel</option>
               {(rekap?.mapel || []).map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <div className="flex items-end"><button className="btn-primary w-full" onClick={onLoad}><Search size={14} /> Tampilkan</button></div>
         </div>

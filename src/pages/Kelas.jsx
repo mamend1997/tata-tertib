@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet, GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users } from 'lucide-react';
 import { api } from '../api';
@@ -141,9 +142,9 @@ function FormKelas({ open, row, wali, onClose, onSaved, toast, tingkatList = ['X
       <form id="fKelas" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
         <Field label="Nama Kelas" required hint="Contoh: X TKJ 1"><input className="input" value={form.nama || ''} required onChange={e => setForm(f => ({ ...f, nama: e.target.value }))} /></Field>
         <Field label="Tingkat Kelas" required>
-          <select className="input" value={form.tingkat || tingkatAwal} onChange={e => setForm(f => ({ ...f, tingkat: e.target.value }))}>
+          <Dropdown className="input" value={form.tingkat || tingkatAwal} onChange={e => setForm(f => ({ ...f, tingkat: e.target.value }))}>
             {tingkatList.map(tk => <option key={tk} value={tk}>{tk}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Jurusan Kelas" className="sm:col-span-2">
           <input className="input" value={form.jurusan || ''} placeholder="Teknik Komputer & Jaringan" onChange={e => setForm(f => ({ ...f, jurusan: e.target.value }))} />
@@ -156,10 +157,10 @@ function FormKelas({ open, row, wali, onClose, onSaved, toast, tingkatList = ['X
             onChange={e => setForm(f => ({ ...f, target_jam: e.target.value }))} />
         </Field>
         <Field label="Wali Kelas" className="sm:col-span-2" hint={wali.length ? '' : 'Belum ada akun dengan role Wali Kelas. Tambahkan dulu di menu Akun Pengguna.'}>
-          <select className="input" value={form.wali_id || ''} onChange={e => setForm(f => ({ ...f, wali_id: e.target.value }))}>
+          <Dropdown className="input" value={form.wali_id || ''} onChange={e => setForm(f => ({ ...f, wali_id: e.target.value }))}>
             <option value="">— belum ditetapkan —</option>
             {wali.map(u => <option key={u.id} value={u.id}>{u.nama}{u.nip ? ` — NIP ${u.nip}` : ''}</option>)}
-          </select>
+          </Dropdown>
         </Field>
       </form>
     </Modal>

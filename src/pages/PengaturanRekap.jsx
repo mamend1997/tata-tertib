@@ -1,3 +1,5 @@
+import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, CheckCircle2, Clock, Loader2, MessageCircle, Phone, RefreshCw, Save, Send, Users
@@ -106,7 +108,7 @@ export default function RekapAbsensiWA({ ctx, readOnly = false, compact = false 
           <Field label="Jam Pengiriman" hint="Bawaan 15:00 setiap hari kerja.">
             <div className="flex items-center gap-2">
               <Clock size={15} className="text-slate-400" />
-              <input type="time" className="input" value={f.jam} disabled={readOnly}
+              <TimePicker type="time" className="input" value={f.jam} disabled={readOnly}
                 onChange={e => setF(s => ({ ...s, jam: e.target.value }))} data-wa-kelas-jam />
             </div>
           </Field>
@@ -195,7 +197,7 @@ export default function RekapAbsensiWA({ ctx, readOnly = false, compact = false 
         subtitle="Pratinjau pesan per kelas sebelum dikirim (atau siapkan tautan wa.me).">
         <div className="flex flex-wrap items-end gap-2">
           <Field label="Tanggal Rekap">
-            <input type="date" className="input !w-auto" value={tanggal} onChange={e => setTanggal(e.target.value)} data-wa-tanggal />
+            <DatePicker type="date" className="input !w-auto" value={tanggal} onChange={e => setTanggal(e.target.value)} data-wa-tanggal />
           </Field>
           <button className="btn-soft btn-sm" onClick={bukaPreview} data-wa-preview><MessageCircle size={13} /> Pratinjau Pesan</button>
           <button className="btn-primary btn-sm" onClick={kirim} disabled={sending} data-wa-kirim>

@@ -1,3 +1,6 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays, CheckCircle2, ChevronDown, Clock, Download, FileSignature, FileText, Filter,
@@ -306,17 +309,17 @@ export default function ProgramBK({ ctx }) {
         <form className="space-y-3" onSubmit={simpan}>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Jenis Layanan" required className="sm:col-span-2">
-              <select className="input" required value={form.jenis_id} onChange={e => setForm(s => ({ ...s, jenis_id: e.target.value }))} data-jenis-layanan>
+              <Dropdown className="input" required value={form.jenis_id} onChange={e => setForm(s => ({ ...s, jenis_id: e.target.value }))} data-jenis-layanan>
                 <option value="">— pilih jenis layanan —</option>
                 {['dasar', 'individual', 'responsif'].map(k => (
                   <optgroup key={k} label={KAT_LABEL[k]}>
                     {jenisAktif.filter(j => j.kategori === k).map(j => <option key={j.id} value={j.id}>{j.nama}</option>)}
                   </optgroup>
                 ))}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Tanggal" required>
-              <input type="date" className="input" value={form.tanggal} onChange={e => setForm(s => ({ ...s, tanggal: e.target.value }))} required />
+              <DatePicker type="date" className="input" value={form.tanggal} onChange={e => setForm(s => ({ ...s, tanggal: e.target.value }))} required />
             </Field>
           </div>
 
@@ -372,7 +375,7 @@ export default function ProgramBK({ ctx }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Jam (opsional)">
-              <input type="time" className="input" value={form.jam} onChange={e => setForm(s => ({ ...s, jam: e.target.value }))} />
+              <TimePicker type="time" className="input" value={form.jam} onChange={e => setForm(s => ({ ...s, jam: e.target.value }))} />
             </Field>
             <Field label="Foto Bukti (opsional)" hint="Gambar otomatis dikompres sebelum diunggah.">
               <div className="flex flex-wrap items-center gap-2">
@@ -477,18 +480,18 @@ export default function ProgramBK({ ctx }) {
                 <input className="input" value={jenisForm.nama} onChange={e => setJenisForm(s => ({ ...s, nama: e.target.value }))} placeholder="Contoh: Konseling Individual" />
               </Field>
               <Field label="Kategori">
-                <select className="input" value={jenisForm.kategori} onChange={e => setJenisForm(s => ({ ...s, kategori: e.target.value }))}>
+                <Dropdown className="input" value={jenisForm.kategori} onChange={e => setJenisForm(s => ({ ...s, kategori: e.target.value }))}>
                   <option value="dasar">Layanan Dasar</option>
                   <option value="individual">Perencanaan Individual</option>
                   <option value="responsif">Layanan Responsif</option>
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Sasaran Form">
-                <select className="input" value={jenisForm.sasaran} onChange={e => setJenisForm(s => ({ ...s, sasaran: e.target.value }))}>
+                <Dropdown className="input" value={jenisForm.sasaran} onChange={e => setJenisForm(s => ({ ...s, sasaran: e.target.value }))}>
                   <option value="siswa">Siswa</option>
                   <option value="kelas">Kelas</option>
                   <option value="keduanya">Kelas &amp; Siswa</option>
-                </select>
+                </Dropdown>
               </Field>
               <div className="flex items-end gap-2">
                 <button className="btn-primary btn-sm" onClick={simpanJenis} disabled={busy || readOnly}>

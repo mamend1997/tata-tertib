@@ -155,9 +155,15 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== ANALITIK POLA ==');
     await page.click('aside nav button:has-text("Analitik Pola")');
     await page.waitForSelector('text=Analitik Pola & Tren Pelanggaran');
-    ok('insight hari/jam/lokasi', (await page.locator('text=Hari Paling Rawan').count()) > 0 &&
-      (await page.locator('text=Jam Paling Rawan').count()) > 0 &&
-      (await page.locator('text=Lokasi Paling Rawan').count()) > 0);
+    const analitikText = await page.locator('main').innerText();
+    ok('ringkasan teks analitik dihilangkan', ![
+      'Olahan otomatis data pelanggaran', 'kejadian pelanggaran', 'Hari Paling Rawan',
+      'Jam Paling Rawan', 'Lokasi Paling Rawan', 'Jumlah kejadian pelanggaran tiap hari',
+      'Jam 06.00–18.00', 'Lokasi diambil dari field lokasi',
+      'Bentuk pelanggaran yang paling sering muncul', 'Diatur Administrator di Pengaturan',
+      'Kontribusi tiap kelas terhadap poin pelanggaran', 'Lengkapi data untuk analitik lebih akurat',
+      'kejadian belum memiliki jam', 'kejadian belum memiliki lokasi', 'Data lama tetap terhitung'
+    ].some(t => analitikText.includes(t)));
     ok('grafik hari & jam dirender', (await page.locator('text=Distribusi per Hari').count()) > 0 &&
       (await page.locator('text=Distribusi per Jam').count()) > 0);
 
@@ -181,6 +187,18 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(900);
     ok('kolom rekomendasi sanksi di rekap', (await page.locator('th:has-text("Rekomendasi Sanksi")').count()) > 0);
     ok('kartu pola waktu & tempat', (await page.locator('text=Pola Waktu & Tempat Pelanggaran').count()) > 0);
+    const laporanText = await page.locator('main').innerText();
+    ok('panduan tambahan Laporan & Surat dihilangkan', ![
+      'Rekapitulasi poin seluruh siswa', 'Filter berlaku untuk tampilan',
+      'Kop surat otomatis dari Identitas Sekolah', 'Ringkasan analitik — detail lengkap',
+      'Kehadiran + catatan pelanggaran/prestasi + ringkasan asesmen BK',
+      'Portofolio', 'Tersedia tombol ekspor', 'Format Cetak & Tanda Tangan',
+      'Semua dokumen siap kertas A4 / F4', 'Surat Peringatan Otomatis',
+      'Data siswa & poin terisi otomatis dari sistem', 'Cara membuat surat',
+      'Nomor surat dibuat otomatis'
+    ].some(t => laporanText.includes(t)) &&
+      await page.locator('button:has-text("Cetak / PDF")').count() > 0 &&
+      await page.locator('text=Rekap Bulanan Kelas').count() > 0);
 
     console.log('\n== PORTAL PUBLIK ==');
     const b2 = await chromium.launch();

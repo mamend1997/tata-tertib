@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
 import {
   CheckSquare, Loader2, RotateCcw, Trash2, Undo2, X, Info, Users, School, ClipboardList
@@ -77,10 +78,10 @@ export default function Sampah({ ctx }) {
       <Card title="Data Terhapus" subtitle={`${rows.length} baris ditampilkan`}
         right={
           <div className="flex flex-wrap items-center gap-2">
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filter} onChange={e => setFilter(e.target.value)}>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter} onChange={e => setFilter(e.target.value)}>
               <option value="all">Semua jenis</option>
               {Object.entries(LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
+            </Dropdown>
           </div>
         }>
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">

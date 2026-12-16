@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, Eye,
@@ -252,7 +254,7 @@ export default function GuruPengganti({ ctx }) {
           <button className="btn-ghost btn-sm" onClick={() => setTanggal(t => geserTanggal(t, -1))} data-hari-sebelum>
             <ChevronLeft size={14} /> Sebelumnya
           </button>
-          <input type="date" className="input !w-auto" value={tanggal} onChange={e => setTanggal(e.target.value)} data-tanggal-pengganti />
+          <DatePicker type="date" className="input !w-auto" value={tanggal} onChange={e => setTanggal(e.target.value)} data-tanggal-pengganti />
           <button className="btn-ghost btn-sm" onClick={() => setTanggal(t => geserTanggal(t, 1))} data-hari-berikut>
             Berikutnya <ChevronRight size={14} />
           </button>
@@ -334,18 +336,18 @@ export default function GuruPengganti({ ctx }) {
         subtitle="Klik Tunjuk Pengganti pada slot yang gurunya tidak hadir."
         right={<div className="flex flex-wrap items-center gap-2">
           {(data?.kelas || []).length ? (
-            <select className="input !w-[150px] !py-1.5 text-[12px]" value={filterSlot.kelas}
+            <Dropdown className="input !w-[150px] !py-1.5 text-[12px]" value={filterSlot.kelas}
               onChange={e => setFilterSlot(v => ({ ...v, kelas: e.target.value }))} data-filter-slot-kelas>
               <option value="">Semua kelas</option>
               {data.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
+            </Dropdown>
           ) : null}
           {(data?.guru || []).length ? (
-            <select className="input !w-[170px] !py-1.5 text-[12px]" value={filterSlot.guru}
+            <Dropdown className="input !w-[170px] !py-1.5 text-[12px]" value={filterSlot.guru}
               onChange={e => setFilterSlot(v => ({ ...v, guru: e.target.value }))} data-filter-slot-guru>
               <option value="">Semua guru</option>
               {data.guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </select>
+            </Dropdown>
           ) : null}
           <div className="relative">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -454,50 +456,50 @@ export default function GuruPengganti({ ctx }) {
               placeholder="Nama guru, kelas, atau mapel…" data-riwayat-cari />
           </Field>
           <Field label="Kelas">
-            <select className="input" value={filterRiwayat.kelas}
+            <Dropdown className="input" value={filterRiwayat.kelas}
               onChange={e => setFilterRiwayat(v => ({ ...v, kelas: e.target.value }))} data-riwayat-kelas>
               <option value="">Semua kelas</option>
               {(data?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Nama Guru">
-            <select className="input" value={filterRiwayat.guru}
+            <Dropdown className="input" value={filterRiwayat.guru}
               onChange={e => setFilterRiwayat(v => ({ ...v, guru: e.target.value }))} data-riwayat-guru>
               <option value="">Semua guru</option>
               {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Mata Pelajaran">
-            <select className="input" value={filterRiwayat.mapel}
+            <Dropdown className="input" value={filterRiwayat.mapel}
               onChange={e => setFilterRiwayat(v => ({ ...v, mapel: e.target.value }))} data-riwayat-mapel>
               <option value="">Semua mapel</option>
               {(data?.mapel || []).map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Periode">
-            <select className="input" value={filterRiwayat.periode}
+            <Dropdown className="input" value={filterRiwayat.periode}
               onChange={e => setFilterRiwayat(v => ({ ...v, periode: e.target.value }))} data-riwayat-periode>
               <option value="mingguan">Mingguan</option>
               <option value="bulanan">Bulanan</option>
               <option value="tahun">Tahun Pelajaran</option>
               <option value="custom">Rentang Tanggal</option>
               <option value="semua">Semua Periode</option>
-            </select>
+            </Dropdown>
           </Field>
           {filterRiwayat.periode === 'custom' ? (
             <>
               <Field label="Dari Tanggal">
-                <input type="date" className="input" value={filterRiwayat.dari}
+                <DatePicker type="date" className="input" value={filterRiwayat.dari}
                   onChange={e => setFilterRiwayat(v => ({ ...v, dari: e.target.value }))} data-riwayat-dari />
               </Field>
               <Field label="Sampai Tanggal">
-                <input type="date" className="input" value={filterRiwayat.sampai}
+                <DatePicker type="date" className="input" value={filterRiwayat.sampai}
                   onChange={e => setFilterRiwayat(v => ({ ...v, sampai: e.target.value }))} data-riwayat-sampai />
               </Field>
             </>
           ) : filterRiwayat.periode !== 'semua' ? (
             <Field label="Tanggal Acuan">
-              <input type="date" className="input" value={filterRiwayat.tanggal}
+              <DatePicker type="date" className="input" value={filterRiwayat.tanggal}
                 onChange={e => setFilterRiwayat(v => ({ ...v, tanggal: e.target.value }))} data-riwayat-tanggal />
             </Field>
           ) : null}

@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CalendarRange, FileSpreadsheet, Printer, Search, ShieldCheck, UserRound } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
@@ -150,17 +151,17 @@ export default function JadwalPublik({ token }) {
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <label className="min-w-0">
               <span className="label">Filter Kelas</span>
-              <select className="input" value={filter.kelas} onChange={e => setFilter(f => ({ ...f, kelas: e.target.value }))} data-filter-kelas>
+              <Dropdown className="input" value={filter.kelas} onChange={e => setFilter(f => ({ ...f, kelas: e.target.value }))} data-filter-kelas>
                 <option value="">Semua kelas</option>
                 {kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-              </select>
+              </Dropdown>
             </label>
             <label className="min-w-0">
               <span className="label">Filter Guru</span>
-              <select className="input" value={filter.guru} onChange={e => setFilter(f => ({ ...f, guru: e.target.value }))} data-filter-guru>
+              <Dropdown className="input" value={filter.guru} onChange={e => setFilter(f => ({ ...f, guru: e.target.value }))} data-filter-guru>
                 <option value="">Semua guru</option>
                 {guruList.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-              </select>
+              </Dropdown>
             </label>
             <form className="flex items-end gap-1.5" onSubmit={e => { e.preventDefault(); setFilter(f => ({ ...f, q })); }}>
               <label className="min-w-0 flex-1">

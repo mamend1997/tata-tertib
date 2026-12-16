@@ -1,3 +1,5 @@
+import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
 import React, { useEffect, useState } from 'react';
 import {
   Award, CheckCircle2, Clock, History, Loader2, NotebookPen, Save, TriangleAlert
@@ -114,11 +116,11 @@ export default function Jurnal({ ctx }) {
             <form onSubmit={simpan} className="space-y-3" data-form="jurnal">
               <div className="grid grid-cols-2 gap-2.5">
                 <Field label="Tanggal" required>
-                  <input type="date" className="input" value={form.tanggal} required data-field="tanggal"
+                  <DatePicker type="date" className="input" value={form.tanggal} required data-field="tanggal"
                     onChange={e => set({ tanggal: e.target.value })} />
                 </Field>
                 <Field label="Jam Temuan" required>
-                  <input type="time" className="input" value={form.jam} required data-field="jam"
+                  <TimePicker type="time" className="input" value={form.jam} required data-field="jam"
                     onChange={e => set({ jam: e.target.value })} />
                 </Field>
               </div>

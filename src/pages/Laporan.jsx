@@ -1,7 +1,7 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle, CalendarDays, Clock, Download, FileSpreadsheet, FileText, Filter, Gavel, Mail, MapPin, Printer,
-  Search, Send, ShieldAlert, TrendingUp
+  CalendarDays, Clock, FileSpreadsheet, FileText, Filter, Gavel, Mail, MapPin, Printer, Search, Send
 } from 'lucide-react';
 import { api, docUrl, openDoc, tglPendek } from '../api';
 import { Alert, Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
@@ -50,33 +50,32 @@ export default function Laporan({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Laporan Poin & Surat</h2>
-          <p className="text-[12.5px] text-slate-500">Rekapitulasi poin seluruh siswa, ekspor Excel/Word, cetak PDF, dan surat pemanggilan orang tua otomatis.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <select className="input !w-auto !py-1.5 text-[12px]" value={paper} onChange={e => setPaper(e.target.value)}>
+          <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={paper} onChange={e => setPaper(e.target.value)}>
             <option value="A4">Kertas A4</option><option value="F4">Kertas F4 / Legal</option>
-          </select>
+          </Dropdown>
           <button className="btn-ghost" onClick={() => openDoc('/api/export/rekap.doc?' + qs)}><FileText size={15} /> Word</button>
           <button className="btn-ghost" onClick={() => openDoc('/api/export/rekap.xlsx?' + qs)}><FileSpreadsheet size={15} /> Excel</button>
           <button className="btn-primary" onClick={() => openDoc('/api/rekap/print?' + qs)}><Printer size={15} /> Cetak / PDF</button>
         </div>
       </div>
 
-      <Card title="Filter Rekapitulasi" subtitle="Filter berlaku untuk tampilan, cetak, dan ekspor">
+      <Card title="Filter Rekapitulasi">
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label">Kelas</label>
-            <select className="input" value={f.kelas} onChange={e => setF(v => ({ ...v, kelas: e.target.value }))}>
+            <Dropdown className="input" value={f.kelas} onChange={e => setF(v => ({ ...v, kelas: e.target.value }))}>
               <option value="">Semua kelas</option>
               {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
+            </Dropdown>
           </div>
           <div>
             <label className="label">Status Disiplin</label>
-            <select className="input" value={f.status} onChange={e => setF(v => ({ ...v, status: e.target.value }))}>
+            <Dropdown className="input" value={f.status} onChange={e => setF(v => ({ ...v, status: e.target.value }))}>
               <option value="all">Semua status</option>
               {(boot.settings.status_rules || []).map(r => <option key={r.label} value={(r.label || '').toLowerCase()}>{r.label}</option>)}
-            </select>
+            </Dropdown>
           </div>
           <div>
             <label className="label">Cari Nama / NISN</label>
@@ -98,8 +97,7 @@ export default function Laporan({ ctx }) {
         </div>
       </Card>
 
-      <Card title="Rekapitulasi Poin Murid" subtitle={`${rows.length} siswa · TP ${((boot.tahun || []).find(t => t.id === Number(filters.ta)) || {}).nama || '-'} `}
-        right={<span className="chip"><FileText size={12} /> Kop surat otomatis dari Identitas Sekolah</span>}>
+      <Card title="Rekapitulasi Poin Murid">
         {loading ? <Spinner /> : rows.length ? (
           <div className="tbl-wrap max-h-[70vh]">
             <table className="tbl">
@@ -147,7 +145,7 @@ export default function Laporan({ ctx }) {
       </Card>
 
       {pola ? (
-        <Card title="Pola Waktu & Tempat Pelanggaran" subtitle="Ringkasan analitik — detail lengkap di menu Analitik Pola"
+        <Card title="Pola Waktu & Tempat Pelanggaran"
           right={ctx.can('analitik', 'view') ? <button className="text-[12px] font-bold text-orange-600" onClick={() => ctx.setPage('analitik')}>Buka analitik</button> : null}>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2">
@@ -169,8 +167,7 @@ export default function Laporan({ ctx }) {
         </Card>
       ) : null}
 
-      <Card title="Rekap Bulanan Kelas (Portofolio)"
-        subtitle="Kehadiran + catatan pelanggaran/prestasi + ringkasan asesmen BK dalam satu laporan bulanan"
+      <Card title="Rekap Bulanan Kelas"
         right={ctx.can('rekap_bulanan', 'view') ? (
           <button className="btn-primary btn-sm" onClick={() => ctx.setPage('rekap_bulanan')} data-ke-rekap-bulanan>
             <FileSpreadsheet size={13} /> Buka Rekap Bulanan
@@ -188,39 +185,7 @@ export default function Laporan({ ctx }) {
             </div>
           ))}
         </div>
-        <p className="mt-2 text-[11.5px] text-slate-500">
-          Tersedia tombol ekspor <b>PDF</b>, <b>Excel</b>, dan <b>Word</b> lengkap dengan kop sekolah serta blok
-          tanda tangan Kepala Sekolah dan Wali Kelas / Guru BK — siap dilampirkan pada rapor karakter akhir semester.
-        </p>
       </Card>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Format Cetak & Tanda Tangan" subtitle="Semua dokumen siap kertas A4 / F4">
-          <ul className="space-y-2 text-[12.5px] text-slate-600">
-            <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" /> Kop surat resmi berisi logo, nama sekolah, alamat, dan kontak (dari menu Identitas Sekolah); baris tambahan serta ukuran font tiap baris diatur di <b>Pengaturan → Kop Surat</b>.</li>
-            <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" /> Footer tanda tangan: <b>Mengetahui Kepala Sekolah</b> (kiri) dan <b>Wali Kelas</b> (kanan), lengkap dengan nama &amp; NIP serta tempat-tanggal otomatis.</li>
-            <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" /> Tombol <b>Cetak / PDF</b> membuka halaman siap cetak — pilih "Save as PDF" pada dialog cetak untuk menyimpan berkas PDF.</li>
-            <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" /> Ekspor <b>Word</b> menghasilkan berkas .doc yang dapat diedit kembali.</li>
-          </ul>
-        </Card>
-        <Card title="Surat Peringatan Otomatis" subtitle="Data siswa & poin terisi otomatis dari sistem">
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[['panggilan', 'Surat Pemanggilan Orang Tua', 'Panggilan pembinaan pertama'],
-            ['sp1', 'Surat Peringatan 1', 'Teguran tertulis pertama'],
-            ['sp2', 'Surat Peringatan 2', 'Peringatan serius'],
-            ['sp3', 'Surat Peringatan 3', 'Peringatan terakhir']].map(([k, l, d]) => (
-              <div key={k} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                <p className="text-[12.5px] font-bold text-slate-700">{l}</p>
-                <p className="text-[11px] text-slate-500">{d}</p>
-              </div>
-            ))}
-          </div>
-          <Alert tone="info" title="Cara membuat surat">
-            Buka ikon <Mail size={12} className="inline" /> pada tabel rekap di atas untuk memilih jenis surat. Nomor surat dibuat
-            otomatis dan setiap pencetakan tercatat di Log Aktivitas.
-          </Alert>
-        </Card>
-      </div>
 
       <Modal open={!!surat} onClose={() => setSurat(null)} title="Buat Surat untuk Orang Tua"
         subtitle={surat ? `${surat.nama} · ${surat.kelas_nama || '-'} · Status ${surat.status.label}` : ''}>

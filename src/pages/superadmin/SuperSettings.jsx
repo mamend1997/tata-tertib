@@ -1,3 +1,5 @@
+import Dropdown from './../../components/Dropdown';
+import DatePicker from './../../components/DatePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, ArrowDown, ArrowUp, Bell, FileText, GripVertical, Image as ImageIcon, Layers, Loader2, Plus,
@@ -204,15 +206,15 @@ export function SuperBranding({ ctx }) {
               <div className="grid gap-2.5 sm:grid-cols-3">
                 <Field label="Masa Uji Coba (hari)"><input className="input" inputMode="numeric" value={f.trial_hari} onChange={e => setF(v => ({ ...v, trial_hari: e.target.value }))} /></Field>
                 <Field label="Paket Default Pendaftaran">
-                  <select className="input" value={f.paket_default} onChange={e => setF(v => ({ ...v, paket_default: e.target.value }))}>
+                  <Dropdown className="input" value={f.paket_default} onChange={e => setF(v => ({ ...v, paket_default: e.target.value }))}>
                     {data.paket.map(p => <option key={p.kode} value={p.kode}>{p.nama}</option>)}
-                  </select>
+                  </Dropdown>
                 </Field>
                 <Field label="Pendaftaran Mandiri">
-                  <select className="input" value={f.pendaftaran_aktif ? '1' : '0'} onChange={e => setF(v => ({ ...v, pendaftaran_aktif: e.target.value === '1' }))}>
+                  <Dropdown className="input" value={f.pendaftaran_aktif ? '1' : '0'} onChange={e => setF(v => ({ ...v, pendaftaran_aktif: e.target.value === '1' }))}>
                     <option value="1">Dibuka (tombol Daftar tampil)</option>
                     <option value="0">Ditutup</option>
-                  </select>
+                  </Dropdown>
                 </Field>
               </div>
               <div className="grid gap-2.5 sm:grid-cols-3">
@@ -454,14 +456,14 @@ export function SuperPengumuman({ ctx }) {
             <Field label="Isi Pengumuman"><textarea className="input min-h-[110px]" value={edit.isi || ''} onChange={e => setEdit(v => ({ ...v, isi: e.target.value }))} /></Field>
             <div className="grid gap-2.5 sm:grid-cols-3">
               <Field label="Tipe">
-                <select className="input" value={edit.tipe} onChange={e => setEdit(v => ({ ...v, tipe: e.target.value }))}>
+                <Dropdown className="input" value={edit.tipe} onChange={e => setEdit(v => ({ ...v, tipe: e.target.value }))}>
                   <option value="info">Informasi</option>
                   <option value="peringatan">Peringatan</option>
                   <option value="maintenance">Pemeliharaan</option>
-                </select>
+                </Dropdown>
               </Field>
-              <Field label="Mulai (opsional)"><input className="input" type="date" value={edit.mulai || ''} onChange={e => setEdit(v => ({ ...v, mulai: e.target.value }))} /></Field>
-              <Field label="Selesai (opsional)"><input className="input" type="date" value={edit.selesai || ''} onChange={e => setEdit(v => ({ ...v, selesai: e.target.value }))} /></Field>
+              <Field label="Mulai (opsional)"><DatePicker className="input" type="date" value={edit.mulai || ''} onChange={e => setEdit(v => ({ ...v, mulai: e.target.value }))} /></Field>
+              <Field label="Selesai (opsional)"><DatePicker className="input" type="date" value={edit.selesai || ''} onChange={e => setEdit(v => ({ ...v, selesai: e.target.value }))} /></Field>
             </div>
             <label className="flex items-center gap-2 text-[12.5px] font-semibold text-slate-700">
               <input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={!!Number(edit.aktif ?? 1)} onChange={e => setEdit(v => ({ ...v, aktif: e.target.checked ? 1 : 0 }))} /> Tampilkan ke sekolah

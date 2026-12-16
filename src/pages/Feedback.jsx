@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, CheckCircle2, Clock, Inbox, Loader2, Lock, MessageSquareWarning, Search, Send, Trash2
@@ -67,9 +68,9 @@ export default function Feedback({ ctx }) {
           {can('feedback', 'write') ? (
             <form onSubmit={kirim} className="space-y-3" data-form="feedback">
               <Field label="Jenis" required>
-                <select className="input" value={form.jenis} onChange={e => setForm(f => ({ ...f, jenis: e.target.value }))}>
+                <Dropdown className="input" value={form.jenis} onChange={e => setForm(f => ({ ...f, jenis: e.target.value }))}>
                   {(data?.jenis || []).map(j => <option key={j.key} value={j.key}>{j.label}</option>)}
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Judul Singkat" hint="Opsional — mis. “Tombol simpan tidak merespon”.">
                 <input className="input" value={form.judul} maxLength={120}
@@ -81,11 +82,11 @@ export default function Feedback({ ctx }) {
                   onChange={e => setForm(f => ({ ...f, pesan: e.target.value }))} />
               </Field>
               <Field label="Prioritas">
-                <select className="input" value={form.prioritas} onChange={e => setForm(f => ({ ...f, prioritas: e.target.value }))}>
+                <Dropdown className="input" value={form.prioritas} onChange={e => setForm(f => ({ ...f, prioritas: e.target.value }))}>
                   <option value="rendah">Rendah — saran perbaikan</option>
                   <option value="normal">Normal</option>
                   <option value="tinggi">Tinggi — menghambat pekerjaan</option>
-                </select>
+                </Dropdown>
               </Field>
               <button className="btn-primary w-full py-2.5" type="submit" disabled={busy} data-save="feedback">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Kirim Masukan
@@ -241,16 +242,16 @@ export function FeedbackAdmin({ ctx }) {
                 onChange={e => setFilter(f => ({ ...f, q: e.target.value }))}
                 onKeyDown={e => { if (e.key === 'Enter') load(); }} />
             </div>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filter.status}
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status}
               onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
               <option value="all">Semua status</option>
               {(data?.status_list || []).map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-            </select>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filter.jenis}
+            </Dropdown>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.jenis}
               onChange={e => setFilter(f => ({ ...f, jenis: e.target.value }))}>
               <option value="all">Semua jenis</option>
               {(data?.jenis || []).map(j => <option key={j.key} value={j.key}>{j.label}</option>)}
-            </select>
+            </Dropdown>
           </div>
         }>
         <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
@@ -318,9 +319,9 @@ export function FeedbackAdmin({ ctx }) {
           <div className="space-y-3">
             <div className="rounded-xl bg-slate-50 p-3 text-[12.5px] leading-relaxed text-slate-600 whitespace-pre-wrap">{edit.pesan}</div>
             <Field label="Status">
-              <select className="input" value={status} onChange={e => setStatus(e.target.value)}>
+              <Dropdown className="input" value={status} onChange={e => setStatus(e.target.value)}>
                 {(data?.status_list || []).map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Balasan untuk pengguna" hint="Balasan tampil pada halaman Masukan & Kendala pengirim.">
               <textarea className="input min-h-[110px]" value={balasan} onChange={e => setBalasan(e.target.value)} />

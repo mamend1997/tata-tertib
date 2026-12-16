@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award, CalendarDays, Loader2, TriangleAlert
@@ -68,10 +69,10 @@ export default function Kalender({ ctx }) {
           <h2 className="text-[19px] font-extrabold text-slate-800">Kalender Kedisiplinan</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select className="input !w-auto !py-1.5 text-[12px]" value={kelas} onChange={e => setKelas(e.target.value)}>
+          <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={kelas} onChange={e => setKelas(e.target.value)}>
             <option value="">Semua kelas</option>
             {(data?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-          </select>
+          </Dropdown>
           <MonthPicker value={bulan} onChange={setBulan} className="w-[180px]"
             buttonClassName="!w-[180px] !py-1.5 text-[12px]" />
         </div>

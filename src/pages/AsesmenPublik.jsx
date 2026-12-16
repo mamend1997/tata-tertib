@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardCheck, Loader2, Send, Sparkles } from 'lucide-react';
 import { api } from '../api';
@@ -128,7 +129,7 @@ export default function AsesmenPublik({ token }) {
               label="Nama Siswa" hint="Daftar nama muncul otomatis setelah 3 huruf. Kelas terisi otomatis." />
             <label className="block">
               <span className="label">Tanggal Lahir <span className="text-rose-500">*</span></span>
-              <input type="date" className="input" required value={dob} disabled={!pilih}
+              <DatePicker type="date" className="input" required value={dob} disabled={!pilih}
                 onChange={e => setDob(e.target.value)} data-asesmen-dob />
               <span className="mt-1 block text-[11px] text-slate-400">Dipakai untuk memastikan benar ini data Anda.</span>
             </label>

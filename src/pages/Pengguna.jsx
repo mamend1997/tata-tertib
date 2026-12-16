@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckSquare, Download, Loader2, Lock, Pencil, Plus, Save, ShieldCheck, Trash2, Upload, UserCog, Users, X } from 'lucide-react';
 import { api, inisial, docUrl } from '../api';
@@ -254,10 +255,10 @@ function FormUser({ open, row, roles, onClose, onSaved, toast }) {
           </div>
         </Field>
         <Field label="Role Utama" required hint="Role utama menentukan tampilan label & menu bawaan.">
-          <select className="input" value={form.role || 'guru_bk'}
+          <Dropdown className="input" value={form.role || 'guru_bk'}
             onChange={e => setForm(f => ({ ...f, role: e.target.value, roles: (f.roles || []).filter(x => x !== e.target.value) }))}>
             {roles.map(r => <option key={r.key} value={r.key}>{r.label}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <div className="sm:col-span-2">
           <Field label="Role Tambahan (multi-role)" hint="Satu guru dapat memegang beberapa role sekaligus — hak aksesnya digabung. Contoh: Guru Mata Pelajaran + Wakasek Kurikulum.">
@@ -287,9 +288,9 @@ function FormUser({ open, row, roles, onClose, onSaved, toast }) {
         <Field label="NIP"><input className="input" value={form.nip || ''} onChange={e => setForm(f => ({ ...f, nip: e.target.value }))} /></Field>
         <Field label="No HP"><input className="input" value={form.phone || ''} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} /></Field>
         <Field label="Status Akun">
-          <select className="input" value={form.aktif ? 1 : 0} onChange={e => setForm(f => ({ ...f, aktif: Number(e.target.value) }))}>
+          <Dropdown className="input" value={form.aktif ? 1 : 0} onChange={e => setForm(f => ({ ...f, aktif: Number(e.target.value) }))}>
             <option value={1}>Aktif</option><option value={0}>Nonaktif</option>
-          </select>
+          </Dropdown>
         </Field>
       </form>
     </Modal>

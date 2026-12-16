@@ -1,3 +1,4 @@
+import Dropdown from './components/Dropdown';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, BookOpen, CalendarDays, CalendarRange, ChartPie, ChevronDown, ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap,
@@ -463,10 +464,10 @@ function AdminApp({ daftarAwal = false }) {
           <div className="ml-auto flex items-center gap-2">
             <div className="hidden items-center gap-1.5 rounded-xl bg-white/15 px-2 py-1.5 ring-1 ring-white/20 md:flex">
               <CalendarDays size={14} className="text-white/85" />
-              <select value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
+              <Dropdown value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
                 className="cursor-pointer border-0 bg-transparent pr-1 text-[12px] font-semibold text-white outline-none [&>option]:text-slate-800">
                 {tahun.map(t => <option key={t.id} value={t.id}>TP {t.nama}</option>)}
-              </select>
+              </Dropdown>
             </div>
 
             <button onClick={() => setRefreshKey(k => k + 1)} title="Muat ulang data"
@@ -514,10 +515,10 @@ function AdminApp({ daftarAwal = false }) {
 
         {/* filter mobile */}
         <div className="flex items-center gap-2 border-t border-white/15 px-3 pb-2 pt-1.5 md:hidden">
-          <select value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
+          <Dropdown value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
             className="flex-1 rounded-lg bg-white/15 px-2 py-1.5 text-[11.5px] font-semibold text-white outline-none ring-1 ring-white/20 [&>option]:text-slate-800">
             {tahun.map(t => <option key={t.id} value={t.id}>TP {t.nama}</option>)}
-          </select>
+          </Dropdown>
         </div>
       </header>
 

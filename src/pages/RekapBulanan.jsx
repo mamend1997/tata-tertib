@@ -1,10 +1,11 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Award, CalendarRange, Download, FileSpreadsheet, FileText, Loader2, Printer, RefreshCw, Search,
   ShieldAlert, Sparkles, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
+import { Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
 import MonthPicker from '../components/MonthPicker';
 
 /* =====================================================================
@@ -13,8 +14,6 @@ import MonthPicker from '../components/MonthPicker';
    pelanggaran/prestasi, dan ringkasan hasil asesmen BK untuk satu bulan.
    Ekspor: PDF (cetak) · Excel · Word, lengkap kop sekolah + tanda tangan.
    ===================================================================== */
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
-  'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const bulanKini = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -54,20 +53,11 @@ export default function RekapBulanan({ ctx }) {
 
   const total = data?.total || {};
   const siswa = data?.siswa || [];
-  const labelBulan = data?.label || (() => {
-    const [y, m] = bulan.split('-');
-    return `${BULAN[Number(m) - 1] || ''} ${y}`;
-  })();
-
   return (
     <div className="space-y-4" data-page="rekap-bulanan">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Bulanan Kelas (Portofolio)</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Rekapitulasi bulanan terpadu untuk Wali Kelas &amp; Guru BK: kehadiran, catatan pelanggaran/prestasi,
-            dan ringkasan asesmen — siap dicetak sebagai lampiran rapor karakter.
-          </p>
+          <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Bulanan Kelas</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => openDoc('/api/rekap-bulanan/cetak?' + qs())} data-cetak-bulanan>
@@ -88,12 +78,12 @@ export default function RekapBulanan({ ctx }) {
             <MonthPicker value={bulan} onChange={setBulan} data-filter-bulan />
           </Field>
           <Field label="Kelas">
-            <select className="input" value={kelas} onChange={e => setKelas(e.target.value)} data-filter-kelas-bulanan>
+            <Dropdown className="input" value={kelas} onChange={e => setKelas(e.target.value)} data-filter-kelas-bulanan>
               {(data?.kelas_list || []).map(k => (
                 <option key={k.id} value={k.id}>{k.nama}{k.wali_nama ? ` — ${k.wali_nama}` : ''}</option>
               ))}
               {!(data?.kelas_list || []).length ? <option value="">(tidak ada kelas)</option> : null}
-            </select>
+            </Dropdown>
           </Field>
           <div className="flex items-end gap-2">
             <button className="btn-primary flex-1" onClick={load}><Search size={15} /> Tampilkan</button>
@@ -102,15 +92,6 @@ export default function RekapBulanan({ ctx }) {
             </button>
           </div>
         </div>
-        {data?.kelas ? (
-          <p className="mt-2 text-[12px] text-slate-500">
-            Kelas <b className="text-slate-700">{data.kelas.nama}</b>
-            {data.kelas.wali_nama ? <> · Wali Kelas <b className="text-slate-700">{data.kelas.wali_nama}</b></> : null}
-            {' · '}Periode <b className="text-slate-700">{labelBulan}</b>
-            {' · '}{data.dari} s.d. {data.sampai}
-            {!data.luas ? <span className="ml-2 badge badge-pantau">akses wali kelas</span> : null}
-          </p>
-        ) : null}
       </Card>
 
       {!data ? <Empty icon={FileText} title="Rekap belum tersedia" desc="Pilih bulan & kelas lalu tekan Tampilkan." /> : (
@@ -136,7 +117,7 @@ export default function RekapBulanan({ ctx }) {
           </div>
 
           {tab === 'kehadiran' ? (
-            <Card title="Rekapitulasi Kehadiran & Poin Kedisiplinan" subtitle={`${siswa.length} siswa · ${labelBulan}`}>
+            <Card title="Rekapitulasi Kehadiran & Poin Kedisiplinan">
               {!siswa.length ? <Empty icon={Users} title="Belum ada siswa" desc="Belum ada siswa aktif pada kelas ini." /> : (
                 <div className="tbl-wrap max-h-[62vh]">
                   <table className="tbl" data-tbl="bulanan-kehadiran">
@@ -185,7 +166,7 @@ export default function RekapBulanan({ ctx }) {
               )}
             </Card>
           ) : tab === 'asesmen' ? (
-            <Card title="Ringkasan Hasil Asesmen BK" subtitle="AKPD, RIASEC, Gaya Belajar, dan Kesulitan Belajar pada kelas ini">
+            <Card title="Ringkasan Hasil Asesmen BK">
               {!(data.asesmen || []).length ? <Empty icon={Sparkles} title="Belum ada instrumen" desc="Belum ada instrumen asesmen pada aplikasi." /> : (
                 <div className="grid gap-3 md:grid-cols-2">
                   {data.asesmen.map(a => (
@@ -216,7 +197,7 @@ export default function RekapBulanan({ ctx }) {
               )}
             </Card>
           ) : (
-            <Card title="Catatan Pelanggaran & Prestasi" subtitle={`${data.jumlah_kejadian || 0} catatan pada ${labelBulan}`}>
+            <Card title="Catatan Pelanggaran & Prestasi">
               {!(data.kejadian || []).length ? <Empty icon={FileText} title="Tidak ada catatan" desc="Tidak ada kejadian pada bulan ini." /> : (
                 <div className="tbl-wrap max-h-[58vh]">
                   <table className="tbl" data-tbl="bulanan-kejadian">
@@ -242,12 +223,6 @@ export default function RekapBulanan({ ctx }) {
               )}
             </Card>
           )}
-
-          <Alert tone="info" title="Ekspor laporan portofolio">
-            Tombol <b>PDF / Cetak</b>, <b>Excel</b>, dan <b>Word</b> menghasilkan dokumen lengkap (kehadiran, poin, asesmen,
-            catatan kejadian) dengan kop sekolah serta blok tanda tangan <b>Kepala Sekolah</b> dan <b>Wali Kelas</b>
-            (Guru BK ikut tercantum pada cetakan PDF).
-          </Alert>
         </>
       )}
     </div>

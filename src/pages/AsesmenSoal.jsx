@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Download, FileSpreadsheet, Info, Loader2, Plus, RefreshCw, Save, Trash2, Upload, Wand2
@@ -159,19 +160,19 @@ export default function AsesmenSoal({ ctx }) {
                 <input className="input" value={meta.nama} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, nama: e.target.value }))} />
               </Field>
               <Field label="Jenis Jawaban">
-                <select className="input" value={meta.tipe} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, tipe: e.target.value }))}>
+                <Dropdown className="input" value={meta.tipe} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, tipe: e.target.value }))}>
                   <option value="likert4">Skala Likert 1–4 (AKPD)</option>
                   <option value="centang">Centang (Ya/Tidak)</option>
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Deskripsi Singkat">
                 <input className="input" value={meta.deskripsi} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, deskripsi: e.target.value }))} />
               </Field>
               <Field label="Status Instrumen">
-                <select className="input" value={meta.aktif} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, aktif: Number(e.target.value) }))}>
+                <Dropdown className="input" value={meta.aktif} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, aktif: Number(e.target.value) }))}>
                   <option value={1}>Aktif (tautan publik dapat dibuka)</option>
                   <option value={0}>Nonaktif</option>
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Petunjuk Pengerjaan" className="md:col-span-2">
                 <textarea className="input" rows={2} value={meta.petunjuk} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, petunjuk: e.target.value }))} />
@@ -228,11 +229,11 @@ export default function AsesmenSoal({ ctx }) {
                             onChange={e => ubah(i, 'teks', e.target.value)} data-butir-teks={i} />
                         </td>
                         <td>
-                          <select className="input !py-1.5 text-[12px]" value={r.kategori} disabled={readOnly}
+                          <Dropdown className="input !py-1.5 text-[12px]" value={r.kategori} disabled={readOnly}
                             onChange={e => ubah(i, 'kategori', e.target.value)} data-butir-kategori={i}>
                             <option value="">— pilih —</option>
                             {kategori.map(k => <option key={k.key} value={k.key}>{k.label}</option>)}
-                          </select>
+                          </Dropdown>
                         </td>
                         <td>
                           <input className="input !py-1.5 text-[12px]" value={r.indikator || ''} disabled={readOnly}

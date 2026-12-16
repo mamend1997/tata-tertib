@@ -1,3 +1,4 @@
+import Dropdown from './../../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity, ChevronRight, FileText, HelpCircle, LifeBuoy, Loader2, MessageCircle, Play, Send, Smartphone,
@@ -187,18 +188,18 @@ export function SuperPanduan({ ctx }) {
             <Field label="Judul" required><input className="input" required value={edit.judul} onChange={e => setEdit(v => ({ ...v, judul: e.target.value }))} /></Field>
             <div className="grid gap-2.5 sm:grid-cols-2">
               <Field label="Untuk">
-                <select className="input" value={edit.untuk} onChange={e => setEdit(v => ({ ...v, untuk: e.target.value }))}>
+                <Dropdown className="input" value={edit.untuk} onChange={e => setEdit(v => ({ ...v, untuk: e.target.value }))}>
                   <option value="sekolah">Akun Sekolah</option>
                   <option value="super">Super Admin</option>
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Jenis">
-                <select className="input" value={edit.tipe} onChange={e => setEdit(v => ({ ...v, tipe: e.target.value }))}>
+                <Dropdown className="input" value={edit.tipe} onChange={e => setEdit(v => ({ ...v, tipe: e.target.value }))}>
                   <option value="youtube">Video YouTube</option>
                   <option value="pdf">Dokumen PDF</option>
                   <option value="tautan">Tautan umum</option>
                   <option value="teks">Catatan teks</option>
-                </select>
+                </Dropdown>
               </Field>
             </div>
             <Field label="URL / Tautan" hint="PDF Google Drive dapat dipratinjau di halaman sekolah. Pastikan pengguna memiliki akses lihat ke file.">
@@ -245,10 +246,10 @@ export function SuperAudit() {
       <Card bodyClass="p-0">
         <div className="flex flex-wrap gap-2 border-b border-slate-100 p-3">
           <input className="input flex-1 min-w-[200px]" placeholder="Cari aksi, detail, pelaku…" value={q} onChange={e => setQ(e.target.value)} />
-          <select className="input max-w-[190px]" value={modul} onChange={e => setModul(e.target.value)}>
+          <Dropdown className="input max-w-[190px]" value={modul} onChange={e => setModul(e.target.value)}>
             <option value="">Semua modul</option>
             {data.modul.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
+          </Dropdown>
         </div>
         <div className="max-h-[65vh] overflow-auto">
           <table className="tbl">

@@ -1,3 +1,4 @@
+import Dropdown from './Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, MapPin, Search, TriangleAlert, X } from 'lucide-react';
 import { api, compressImage } from '../api';
@@ -36,11 +37,11 @@ export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, lis
       </label>
       <div className="relative">
         <MapPin size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <select className="input !pl-9" value={pilih} data-lokasi-select="1"
+        <Dropdown className="input !pl-9" value={pilih} data-lokasi-select="1"
           onChange={e => ubahPilih(e.target.value)} required={!!required}>
           <option value="">— pilih lokasi —</option>
           {opsi.map(l => <option key={l} value={l}>{l}</option>)}
-        </select>
+        </Dropdown>
       </div>
       {manual ? (
         <input className="input mt-2" data-lokasi-manual="1" autoFocus
@@ -144,11 +145,11 @@ export function KategoriField({
 
       {multi ? (
         <>
-          <select className="input mt-2" data-kategori-select="1" value=""
+          <Dropdown className="input mt-2" data-kategori-select="1" value=""
             onChange={e => { add(e.target.value); e.target.value = ''; }}>
             <option value="">— tambah kategori dari daftar ({hasil.length}) —</option>
             {hasil.map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin){k.jenis !== jenis ? ` · ${k.jenis}` : ''}</option>)}
-          </select>
+          </Dropdown>
           {dipilih.length ? (
             <div className="mt-2 flex flex-wrap gap-1.5" data-kategori-chips="1">
               {dipilih.map(k => (
@@ -171,11 +172,11 @@ export function KategoriField({
           ) : null}
         </>
       ) : (
-        <select className="input mt-2" data-kategori-select="1" value={terpilih[0] || ''}
+        <Dropdown className="input mt-2" data-kategori-select="1" value={terpilih[0] || ''}
           onChange={e => onChange(e.target.value ? [Number(e.target.value)] : [])} required={!!required}>
           <option value="">— pilih kategori ({hasil.length}) —</option>
           {hasil.map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin)</option>)}
-        </select>
+        </Dropdown>
       )}
 
       {hint ? <p className="mt-1 text-[11.5px] text-slate-400">{hint}</p> : null}

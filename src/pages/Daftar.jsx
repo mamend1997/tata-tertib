@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BadgeCheck, Building2, Check, CheckCircle2, Copy, ExternalLink,
@@ -414,9 +415,9 @@ export default function Daftar({ cfg, onBatal }) {
                 </div>
               </Field>
               <Field label="Jenjang Pendidikan" required>
-                <select className="input" value={f.jenjang} onChange={e => setF(v => ({ ...v, jenjang: e.target.value }))}>
+                <Dropdown className="input" value={f.jenjang} onChange={e => setF(v => ({ ...v, jenjang: e.target.value }))}>
                   {JENJANG.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Alamat Sekolah" required>
                 <div className="relative">

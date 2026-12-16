@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
 import { Activity, ScrollText, Search, ShieldCheck } from 'lucide-react';
 import { api, waktu } from '../api';
@@ -41,10 +42,10 @@ export default function Audit({ ctx }) {
               <input className="input !w-[200px] !py-1.5 !pl-8 text-[12px]" placeholder="Cari nama / aksi / detail…"
                 value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') load(); }} />
             </div>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filterModul} onChange={e => setFilterModul(e.target.value)}>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filterModul} onChange={e => setFilterModul(e.target.value)}>
               <option value="">Semua modul</option>
               {modul.map(m => <option key={m} value={m}>{m}</option>)}
-            </select>
+            </Dropdown>
             <button className="btn-soft btn-sm" onClick={load}>Terapkan</button>
           </div>
         }>

@@ -1,3 +1,6 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowDown, ArrowUp, CalendarDays, Eye, EyeOff, Image as ImageIcon, Loader2, Palette, Plus, Save,
@@ -242,14 +245,14 @@ function Identitas({ ctx, readOnly }) {
           </Field>
           <Field label="NPSN" hint="8 digit angka"><input className="input" value={f.sekolah_npsn || ''} disabled={readOnly} onChange={e => setF(v => ({ ...v, sekolah_npsn: e.target.value }))} /></Field>
           <Field label="Bentuk Pendidikan">
-            <select className="input" value={f.sekolah_bentuk || 'SMK'} disabled={readOnly} onChange={e => setF(v => ({ ...v, sekolah_bentuk: e.target.value }))}>
+            <Dropdown className="input" value={f.sekolah_bentuk || 'SMK'} disabled={readOnly} onChange={e => setF(v => ({ ...v, sekolah_bentuk: e.target.value }))}>
               {['SMK', 'SMA', 'MA', 'SMP', 'MTS', 'SD', 'MI', 'PAUD'].map(x => <option key={x}>{x}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Status Sekolah">
-            <select className="input" value={f.sekolah_status || 'Swasta'} disabled={readOnly} onChange={e => setF(v => ({ ...v, sekolah_status: e.target.value }))}>
+            <Dropdown className="input" value={f.sekolah_status || 'Swasta'} disabled={readOnly} onChange={e => setF(v => ({ ...v, sekolah_status: e.target.value }))}>
               <option>Negeri</option><option>Swasta</option>
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Tempat pada Tanggal Cetak"><input className="input" value={f.print_tempat || ''} disabled={readOnly} onChange={e => setF(v => ({ ...v, print_tempat: e.target.value }))} /></Field>
           <Field label="No. Telepon"><input className="input" value={f.sekolah_telp || ''} disabled={readOnly} onChange={e => setF(v => ({ ...v, sekolah_telp: e.target.value }))} /></Field>
@@ -655,13 +658,13 @@ function WAGateway({ ctx, readOnly }) {
         <Card title="Notifikasi Otomatis (Fonnte)"
           subtitle="Pesan WhatsApp otomatis saat siswa Alfa/Bolos dan saat guru Sakit/Izin">
           <Field label="Penyedia Gateway" hint="Fonnte memakai form-urlencoded (target + message). Pilih Generik untuk gateway lain (JSON).">
-            <select className="input" value={f.provider || 'generik'} disabled={readOnly}
+            <Dropdown className="input" value={f.provider || 'generik'} disabled={readOnly}
               data-wa-provider="1" onChange={e => set(e.target.value === 'fonnte'
                 ? { provider: 'fonnte', header: 'Authorization', prefix: '' }
                 : { provider: 'generik' })}>
               <option value="generik">Generik (JSON payload)</option>
               <option value="fonnte">Fonnte (api.fonnte.com/send)</option>
-            </select>
+            </Dropdown>
           </Field>
           <p className="mt-1.5 rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-500">
             Fonnte: isi <b>URL</b> <code>https://api.fonnte.com/send</code>, header <b>Authorization</b>, lalu tempel <b>Device Token</b> pada kolom Token.
@@ -797,7 +800,7 @@ function WAGateway({ ctx, readOnly }) {
                 data-wa-piket="1" onChange={e => set({ piket_wa: e.target.value })} />
             </Field>
             <Field label="Jam kirim rekap harian (WIB)">
-              <input type="time" className="input" value={f.absensi_wa_jam || '14:00'} disabled={readOnly}
+              <TimePicker type="time" className="input" value={f.absensi_wa_jam || '14:00'} disabled={readOnly}
                 data-wa-jam-rekap="1" onChange={e => set({ absensi_wa_jam: e.target.value })} />
             </Field>
             <Field label="Kirim otomatis tiap hari">
@@ -997,10 +1000,10 @@ function LokasiSanksi({ ctx, readOnly }) {
                     onClick={() => setRules(list => list.filter((_, k) => k !== i))}><Trash2 size={13} /></button>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <select className="input !py-1.5 text-[12px]" value={r.surat || ''} disabled={readOnly}
+                  <Dropdown className="input !py-1.5 text-[12px]" value={r.surat || ''} disabled={readOnly}
                     onChange={e => setRule(i, 'surat', e.target.value)}>
                     {SURAT_OPT.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
-                  </select>
+                  </Dropdown>
                   <input className="input !py-1.5 text-[12px]" placeholder="Catatan singkat" value={r.catatan || ''}
                     disabled={readOnly} onChange={e => setRule(i, 'catatan', e.target.value)} />
                 </div>
@@ -1194,8 +1197,8 @@ function FormTahun({ open, row, onClose, onSaved, toast }) {
         <Field label="Nama Tahun Pelajaran" required className="sm:col-span-2" hint="Contoh: 2026/2027">
           <input className="input" value={f.nama || ''} required onChange={e => setF(v => ({ ...v, nama: e.target.value }))} />
         </Field>
-        <Field label="Tanggal Mulai"><input type="date" className="input" value={f.tanggal_mulai || ''} onChange={e => setF(v => ({ ...v, tanggal_mulai: e.target.value }))} /></Field>
-        <Field label="Tanggal Selesai"><input type="date" className="input" value={f.tanggal_selesai || ''} onChange={e => setF(v => ({ ...v, tanggal_selesai: e.target.value }))} /></Field>
+        <Field label="Tanggal Mulai"><DatePicker type="date" className="input" value={f.tanggal_mulai || ''} onChange={e => setF(v => ({ ...v, tanggal_mulai: e.target.value }))} /></Field>
+        <Field label="Tanggal Selesai"><DatePicker type="date" className="input" value={f.tanggal_selesai || ''} onChange={e => setF(v => ({ ...v, tanggal_selesai: e.target.value }))} /></Field>
         <label className="flex cursor-pointer items-center gap-2 sm:col-span-2">
           <input type="checkbox" className="h-4 w-4 accent-orange-600" checked={!!f.aktif} onChange={e => setF(v => ({ ...v, aktif: e.target.checked }))} />
           <span className="text-[12.5px] font-medium text-slate-600">Jadikan tahun pelajaran aktif (default filter)</span>
@@ -1302,31 +1305,31 @@ function KopSurat({ ctx, readOnly }) {
         <div className="space-y-3">
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Field label="Sumber Data Kop" hint="Otomatis mengambil identitas sekolah; manual menulis sendiri.">
-              <select className="input" value={f.kop_sumber} disabled={readOnly}
+              <Dropdown className="input" value={f.kop_sumber} disabled={readOnly}
                 onChange={e => setF(v => ({ ...v, kop_sumber: e.target.value }))}>
                 <option value="auto">Otomatis — dari Identitas Sekolah</option>
                 <option value="manual">Manual — teks bebas</option>
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Gaya Garis Bawah Kop">
-              <select className="input" value={f.kop_garis} disabled={readOnly}
+              <Dropdown className="input" value={f.kop_garis} disabled={readOnly}
                 onChange={e => setF(v => ({ ...v, kop_garis: e.target.value }))}>
                 {KOP_GARIS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
+              </Dropdown>
             </Field>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Field label="Posisi Logo">
-              <select className="input" value={f.kop_posisi} disabled={readOnly}
+              <Dropdown className="input" value={f.kop_posisi} disabled={readOnly}
                 onChange={e => setF(v => ({ ...v, kop_posisi: e.target.value }))}>
                 {KOP_POSISI.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Perataan Teks Kop">
-              <select className="input" value={f.kop_rapat} disabled={readOnly}
+              <Dropdown className="input" value={f.kop_rapat} disabled={readOnly}
                 onChange={e => setF(v => ({ ...v, kop_rapat: e.target.value }))}>
                 {KOP_RAPAT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
+              </Dropdown>
             </Field>
           </div>
           <ImageInput label="Logo Kop Surat (boleh berbeda dari logo aplikasi)" value={f.kop_logo}
@@ -1428,13 +1431,13 @@ function KopSurat({ ctx, readOnly }) {
                     <span className="min-w-0 flex-1 truncate text-[11.5px] text-slate-500">
                       Baris {i + 1}: {teks || '—'}
                     </span>
-                    <select className="input !w-[124px] !py-1 text-[12px]" value={cur} disabled={readOnly}
+                    <Dropdown className="input !w-[124px] !py-1 text-[12px]" value={cur} disabled={readOnly}
                       data-kop-size={i}
                       title={`Ukuran font baris ${i + 1} (otomatis = ${autoSize} pt)`}
                       onChange={e => setFmt(i, 'size', e.target.value ? Number(e.target.value) : null)}>
                       <option value="">Otomatis ({autoSize} pt)</option>
                       {opts.map(sz => <option key={sz} value={sz}>{sz} pt</option>)}
-                    </select>
+                    </Dropdown>
                     <label className="flex items-center gap-1 text-[11.5px] font-semibold text-slate-600"
                       title={isNama ? 'Nama sekolah selalu dicetak tebal' : undefined}>
                       <input type="checkbox" className="h-3.5 w-3.5 accent-orange-600" checked={!!o.bold || isNama}

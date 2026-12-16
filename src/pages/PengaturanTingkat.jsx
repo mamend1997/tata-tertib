@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, GraduationCap, Loader2, RefreshCw, Save, Wand2 } from 'lucide-react';
 import { api } from '../api';
@@ -86,16 +87,16 @@ export function TingkatJenjang({ ctx, readOnly }) {
         <form onSubmit={simpan} className="space-y-3" data-tingkat-form="1">
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Field label="Jenjang Pendidikan" hint="Menentukan jumlah & nama tingkat bawaan">
-              <select className="input" value={f.jenjang} data-tingkat-jenjang disabled={readOnly}
+              <Dropdown className="input" value={f.jenjang} data-tingkat-jenjang disabled={readOnly}
                 onChange={e => setF(v => ({ ...v, jenjang: e.target.value }))}>
                 {(data.jenjang || []).map(j => <option key={j.key} value={j.key}>{j.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Format Nama Tingkat">
-              <select className="input" value={f.mode} data-tingkat-mode disabled={readOnly}
+              <Dropdown className="input" value={f.mode} data-tingkat-mode disabled={readOnly}
                 onChange={e => setF(v => ({ ...v, mode: e.target.value }))}>
                 {modeOptions.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
           </div>
 
@@ -212,16 +213,16 @@ export function KenaikanKelas({ ctx }) {
       </button>}>
       <div className="grid gap-2.5 sm:grid-cols-2">
         <Field label="Dari Tahun Pelajaran">
-          <select className="input" value={dari} onChange={e => setDari(e.target.value)} data-kenaikan-dari>
+          <Dropdown className="input" value={dari} onChange={e => setDari(e.target.value)} data-kenaikan-dari>
             <option value="">— pilih —</option>
             {tahun.map(t => <option key={t.id} value={t.id}>{t.nama}{t.aktif ? ' (aktif)' : ''}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Ke Tahun Pelajaran">
-          <select className="input" value={ke} onChange={e => setKe(e.target.value)} data-kenaikan-ke>
+          <Dropdown className="input" value={ke} onChange={e => setKe(e.target.value)} data-kenaikan-ke>
             <option value="">— pilih —</option>
             {tahun.map(t => <option key={t.id} value={t.id}>{t.nama}{t.aktif ? ' (aktif)' : ''}</option>)}
-          </select>
+          </Dropdown>
         </Field>
       </div>
 

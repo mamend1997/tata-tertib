@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, BadgeCheck, CalendarDays, CheckCircle2, Clock, Copy, CreditCard, ExternalLink, FileText, Info, LifeBuoy,
@@ -365,21 +366,21 @@ export default function Langganan({ ctx }) {
         <form className="space-y-3" onSubmit={ajukan} data-panel="manual">
           <div className="grid gap-2 sm:grid-cols-2">
             <Field label="Paket">
-              <select className="input" value={f.paket} onChange={e => setF(v => ({ ...v, paket: e.target.value }))}>
+              <Dropdown className="input" value={f.paket} onChange={e => setF(v => ({ ...v, paket: e.target.value }))}>
                 {(d.paket_list || []).map(p => <option key={p.kode} value={p.kode}>{p.nama}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Durasi">
-              <select className="input" value={f.bulan} onChange={e => setF(v => ({ ...v, bulan: Number(e.target.value) }))}>
+              <Dropdown className="input" value={f.bulan} onChange={e => setF(v => ({ ...v, bulan: Number(e.target.value) }))}>
                 <option value={1}>1 Bulan</option>
                 <option value={12}>12 Bulan</option>
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Kode Promo (opsional)"><input className="input" value={f.promo} onChange={e => setF(v => ({ ...v, promo: e.target.value }))} placeholder="HEMAT10" /></Field>
-            <Field label="Jenis Bukti"><select className="input" value={f.jenis_bayar || 'qris'}
+            <Field label="Jenis Bukti"><Dropdown className="input" value={f.jenis_bayar || 'qris'}
               onChange={e => setF(v => ({ ...v, jenis_bayar: e.target.value }))}>
               <option value="qris">QRIS</option><option value="transfer">Transfer Bank</option><option value="ewallet">E-Wallet</option>
-            </select></Field>
+            </Dropdown></Field>
           </div>
           <div className="rounded-xl bg-slate-50 p-3 text-[12.5px]">
             <div className="flex justify-between"><span className="text-slate-500">Harga</span><b>{rupiah(nominal.harga)}</b></div>
@@ -486,14 +487,14 @@ export function Tiket({ ctx }) {
           <Field label="Judul" required><input className="input" required value={form.judul} onChange={e => setForm(f => ({ ...f, judul: e.target.value }))} /></Field>
           <div className="grid gap-2 sm:grid-cols-2">
             <Field label="Kategori">
-              <select className="input" value={form.kategori} onChange={e => setForm(f => ({ ...f, kategori: e.target.value }))}>
+              <Dropdown className="input" value={form.kategori} onChange={e => setForm(f => ({ ...f, kategori: e.target.value }))}>
                 {(d.kategori || []).map(k => <option key={k} value={k}>{k}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Prioritas">
-              <select className="input" value={form.prioritas} onChange={e => setForm(f => ({ ...f, prioritas: e.target.value }))}>
+              <Dropdown className="input" value={form.prioritas} onChange={e => setForm(f => ({ ...f, prioritas: e.target.value }))}>
                 <option value="rendah">Rendah</option><option value="normal">Normal</option><option value="tinggi">Tinggi</option>
-              </select>
+              </Dropdown>
             </Field>
           </div>
           <Field label="Uraian Kendala"><textarea className="input min-h-[110px]" value={form.pesan} onChange={e => setForm(f => ({ ...f, pesan: e.target.value }))} /></Field>

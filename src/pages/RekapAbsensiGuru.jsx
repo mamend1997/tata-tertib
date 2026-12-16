@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarRange, Download, FileSpreadsheet, Loader2, Printer, RefreshCw, Search, Trash2, UserCheck, Users
@@ -77,36 +79,36 @@ export default function RekapAbsensiGuru({ ctx }) {
       <Card>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Field label="Periode Rekap">
-            <select className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode>
+            <Dropdown className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode>
               {PERIODE.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           {f.periode === 'custom' ? (
             <>
               <Field label="Dari Tanggal">
-                <input type="date" className="input" value={f.dari} onChange={e => setF(s => ({ ...s, dari: e.target.value }))} />
+                <DatePicker type="date" className="input" value={f.dari} onChange={e => setF(s => ({ ...s, dari: e.target.value }))} />
               </Field>
               <Field label="Sampai Tanggal">
-                <input type="date" className="input" value={f.sampai} onChange={e => setF(s => ({ ...s, sampai: e.target.value }))} />
+                <DatePicker type="date" className="input" value={f.sampai} onChange={e => setF(s => ({ ...s, sampai: e.target.value }))} />
               </Field>
             </>
           ) : (
             <Field label={f.periode === 'tahun' ? 'Tahun Pelajaran (dari header)' : 'Tanggal Acuan'}>
-              <input type="date" className="input" value={f.tanggal} disabled={f.periode === 'tahun'}
+              <DatePicker type="date" className="input" value={f.tanggal} disabled={f.periode === 'tahun'}
                 onChange={e => setF(s => ({ ...s, tanggal: e.target.value }))} />
             </Field>
           )}
           <Field label="Nama Guru">
-            <select className="input" value={f.guru} onChange={e => setF(s => ({ ...s, guru: e.target.value }))} data-filter-guru>
+            <Dropdown className="input" value={f.guru} onChange={e => setF(s => ({ ...s, guru: e.target.value }))} data-filter-guru>
               <option value="">Semua Guru</option>
               {(data?.guru_list || []).map(g => <option key={g.id} value={g.id}>{g.nama}{g.jabatan ? ` — ${g.jabatan}` : ''}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Mata Pelajaran">
-            <select className="input" value={f.mapel} onChange={e => setF(s => ({ ...s, mapel: e.target.value }))} data-filter-mapel>
+            <Dropdown className="input" value={f.mapel} onChange={e => setF(s => ({ ...s, mapel: e.target.value }))} data-filter-mapel>
               <option value="">Semua Mata Pelajaran</option>
               {(data?.mapel_list || []).map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -281,18 +283,18 @@ function HapusRiwayatGuru({ data, rows, guruList, pilih, setPilih, fHapus, setFH
       <Card title="Hapus Berdasarkan Tanggal" subtitle="Menghapus absensi & jurnal mengajar guru pada rentang tanggal tertentu">
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Dari Tanggal">
-            <input type="date" className="input" value={fHapus.dari}
+            <DatePicker type="date" className="input" value={fHapus.dari}
               onChange={e => setFHapus(v => ({ ...v, dari: e.target.value }))} data-hapus-guru-dari />
           </Field>
           <Field label="Sampai Tanggal">
-            <input type="date" className="input" value={fHapus.sampai}
+            <DatePicker type="date" className="input" value={fHapus.sampai}
               onChange={e => setFHapus(v => ({ ...v, sampai: e.target.value }))} data-hapus-guru-sampai />
           </Field>
           <Field label="Guru (opsional)">
-            <select className="input" value={fHapus.guru} onChange={e => setFHapus(v => ({ ...v, guru: e.target.value }))} data-hapus-guru-guru>
+            <Dropdown className="input" value={fHapus.guru} onChange={e => setFHapus(v => ({ ...v, guru: e.target.value }))} data-hapus-guru-guru>
               <option value="">Semua guru</option>
               {guruList.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <div className="flex items-end">
             <button className="btn bg-rose-600 text-white hover:brightness-95 w-full" disabled={!fHapus.dari || busy}

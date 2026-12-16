@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import TimePicker from '../components/TimePicker';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle, CalendarDays, CalendarRange, CheckCircle2, Copy, Download, ExternalLink, FileSpreadsheet,
@@ -639,7 +641,7 @@ function Matriks({
           })}
         </div>
         {view === 'kelas' ? (
-          <select className="input !w-auto min-w-[180px]" value={kelasId}
+          <Dropdown className="input !w-auto min-w-[180px]" value={kelasId}
             onChange={e => { setSlotTerpilih([]); setKelasId(e.target.value); }} data-pilih-kelas>
             {kelas.length ? kelas.map(x => (
               <option key={x.id} value={x.id}>
@@ -647,28 +649,28 @@ function Matriks({
                   : x.status_target === 'lebih' ? ` — lebih ${x.terisi}/${x.target} jam` : ''}
               </option>
             )) : <option value="">Belum ada kelas</option>}
-          </select>
+          </Dropdown>
         ) : null}
         {view === 'guru' ? (
-          <select className="input !w-auto min-w-[180px]" value={kelasGuruId || kelasId}
+          <Dropdown className="input !w-auto min-w-[180px]" value={kelasGuruId || kelasId}
             onChange={e => { setSlotTerpilih([]); setKelasGuruId(e.target.value); }} data-pilih-kelas>
             <option value="__all__">Semua kelas untuk guru</option>
             {kelas.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}
-          </select>
+          </Dropdown>
         ) : null}
         {view === 'guru' ? (
-          <select className="input !w-auto min-w-[190px]" value={guruId}
+          <Dropdown className="input !w-auto min-w-[190px]" value={guruId}
             onChange={e => { setSlotTerpilih([]); setGuruId(e.target.value); }} data-pilih-guru>
             <option value="">— pilih guru —</option>
             {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-          </select>
+          </Dropdown>
         ) : null}
         {view === 'semua' ? (
-          <select className="input !w-auto min-w-[190px]" value={guruSemuaId}
+          <Dropdown className="input !w-auto min-w-[190px]" value={guruSemuaId}
             onChange={e => { setSlotTerpilih([]); setGuruSemuaId(e.target.value); }} data-filter-guru-semua>
             <option value="">Semua guru</option>
             {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-          </select>
+          </Dropdown>
         ) : null}
         <span className="chip"><CalendarDays size={12} /> {hariAktif.length} hari aktif</span>
         <span className="chip"><Repeat size={12} /> {jumlahJam} jam/hari</span>
@@ -841,19 +843,19 @@ function ModalSlot({ open, slot, onClose, simpan, data, kelas, mapel, guru, sesi
         <button className="btn-primary" form="fSlot" disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : null} Simpan Jadwal</button></>}>
       <form id="fSlot" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
         <Field label="Hari" required>
-          <select className="input" value={f.hari} onChange={e => setF(v => ({ ...v, hari: Number(e.target.value) }))}>
+          <Dropdown className="input" value={f.hari} onChange={e => setF(v => ({ ...v, hari: Number(e.target.value) }))}>
             {hariAktif.map(h => <option key={h} value={h}>{HARI[h]}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Sesi Jam Pelajaran" required hint={sesiHari && sesiHari[Number(f.hari)] ? 'Jam khusus untuk hari ini.' : 'Mengikuti pengaturan jam umum.'}>
-          <select className="input" value={f.sesi} onChange={e => setF(v => ({ ...v, sesi: Number(e.target.value) }))} data-sesi-slot>
+          <Dropdown className="input" value={f.sesi} onChange={e => setF(v => ({ ...v, sesi: Number(e.target.value) }))} data-sesi-slot>
             {daftarSesi.filter(s => !s.istirahat).map(s => (
               <option key={s.idx} value={s.idx}>{s.label || `Jam ${s.no}`} · {s.mulai}–{s.selesai}</option>
             ))}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Mata Pelajaran" required>
-          <select className="input" value={f.mapel_id} required data-mapel-slot
+          <Dropdown className="input" value={f.mapel_id} required data-mapel-slot
             onChange={e => {
               const terpilih = mapel.find(m => Number(m.id) === Number(e.target.value));
               setF(v => ({
@@ -867,7 +869,7 @@ function ModalSlot({ open, slot, onClose, simpan, data, kelas, mapel, guru, sesi
                 {m.kode} · {m.nama}{(m.guru || []).length ? ` — ${m.guru[0].nama}` : ' — guru belum diatur'}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Guru Pengampu"
           hint={guruTerkunci
@@ -878,10 +880,10 @@ function ModalSlot({ open, slot, onClose, simpan, data, kelas, mapel, guru, sesi
           {multiPengampu ? (
             <div className="flex items-center gap-2" data-guru-terkunci={f.guru_id || ''}>
               <Lock size={14} className="shrink-0 text-emerald-600" />
-              <select className="input" value={f.guru_id} data-guru-pengampu
+              <Dropdown className="input" value={f.guru_id} data-guru-pengampu
                 onChange={e => setF(v => ({ ...v, guru_id: Number(e.target.value) }))}>
                 {pengampuMapel.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-              </select>
+              </Dropdown>
             </div>
           ) : (
             <div className={cx('flex items-center gap-2 rounded-xl border px-3 py-2',
@@ -918,14 +920,14 @@ function ModalSlot({ open, slot, onClose, simpan, data, kelas, mapel, guru, sesi
           {mapelDipilih?.ruang_wajib_nama ? (
             <input className="input" value={mapelDipilih.ruang_wajib_nama} readOnly data-ruang-slot />
           ) : (
-            <select className="input" value={f.ruang || ''} data-ruang-slot
+            <Dropdown className="input" value={f.ruang || ''} data-ruang-slot
               onChange={e => setF(v => ({ ...v, ruang: e.target.value }))}>
               <option value="">Alokasi otomatis</option>
               {ruangTersedia.map(r => <option key={r.id} value={r.nama}>{r.nama}</option>)}
               {ruangSaatIni && Number(ruangSaatIni.aktif) !== 1
                 ? <option value={ruangSaatIni.nama} disabled>{ruangSaatIni.nama} · nonaktif</option> : null}
               {ruangLama ? <option value={f.ruang}>{f.ruang} · ruang lama</option> : null}
-            </select>
+            </Dropdown>
           )}
         </Field>
         <Field label="Catatan"><input className="input" value={f.catatan} onChange={e => setF(v => ({ ...v, catatan: e.target.value }))} /></Field>
@@ -1010,9 +1012,9 @@ function GuruTargetTab({ ctx, data, ta, onLoad }) {
 
       <Card title="Pemetaan Batas Jam Mengajar Guru"
         right={<div className="flex flex-wrap items-center gap-2">
-          <select className="input !w-auto !py-1.5 text-[12px]" value={bulan} onChange={e => setBulan(e.target.value)} data-target-bulan>
+          <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={bulan} onChange={e => setBulan(e.target.value)} data-target-bulan>
             {(d?.bulan_list || []).map(b => <option key={b} value={b}>{b}</option>)}
-          </select>
+          </Dropdown>
           <div className="relative">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input !w-[190px] !py-1.5 !pl-8 text-[12px]" value={cari}
@@ -1297,12 +1299,12 @@ function ModalMapel({ open, row, guru, ruang, onClose, onSaved }) {
           <input type="number" min="0" max="12" className="input" value={f.max_jam_hari} onChange={e => setF(v => ({ ...v, max_jam_hari: e.target.value }))} />
         </Field>
         <Field label="Ruangan Wajib" hint="Kosong = dialokasikan otomatis ke ruangan aktif yang tersedia.">
-          <select className="input" value={f.ruang_id || ''} data-mapel-ruang-wajib
+          <Dropdown className="input" value={f.ruang_id || ''} data-mapel-ruang-wajib
             onChange={e => setF(v => ({ ...v, ruang_id: e.target.value ? Number(e.target.value) : '' }))}>
             <option value="">Alokasi otomatis</option>
             {(ruang || []).filter(r => Number(r.aktif) === 1).map(r =>
               <option key={r.id} value={r.id}>{r.nama}{r.jenis ? ` · ${r.jenis}` : ''}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <div className="sm:col-span-2">
           <Field label="Guru Pengampu" hint="Guru yang dipilih di sini otomatis tersedia saat menyusun slot mapel ini.">
@@ -1439,8 +1441,8 @@ function PengaturanTab({ ctx, data, onLoad }) {
                 s.istirahat ? 'border-amber-200 bg-amber-50/70' : 'border-slate-200')}>
                 <input className="input !py-1 !text-[12px]" value={s.label} placeholder={s.istirahat ? 'Istirahat' : 'Jam 1'}
                   onChange={e => setSesi(i, { label: e.target.value })} />
-                <input type="time" className="input !py-1 !text-[12px]" value={s.mulai} onChange={e => setSesi(i, { mulai: e.target.value })} />
-                <input type="time" className="input !py-1 !text-[12px]" value={s.selesai} onChange={e => setSesi(i, { selesai: e.target.value })} />
+                <TimePicker type="time" className="input !py-1 !text-[12px]" value={s.mulai} onChange={e => setSesi(i, { mulai: e.target.value })} />
+                <TimePicker type="time" className="input !py-1 !text-[12px]" value={s.selesai} onChange={e => setSesi(i, { selesai: e.target.value })} />
                 <div className="flex items-center gap-1">
                   <label className="flex items-center gap-1 text-[10.5px] font-semibold text-amber-700" title="Tandai sebagai jam istirahat">
                     <input type="checkbox" className="h-3.5 w-3.5 accent-amber-500" checked={s.istirahat} onChange={e => setSesi(i, { istirahat: e.target.checked })} />
@@ -1493,9 +1495,9 @@ function PengaturanTab({ ctx, data, onLoad }) {
                   <input className="input !py-1 !text-[12px]" value={s.label} placeholder={s.istirahat ? 'Istirahat / Sholat' : 'Upacara / Jam 1'}
                     disabled={!can('jadwal', 'write')}
                     onChange={e => setSesiHari(hariEdit, i, { label: e.target.value })} data-label-sesi-hari={i} />
-                  <input type="time" className="input !py-1 !text-[12px]" value={s.mulai} disabled={!can('jadwal', 'write')}
+                  <TimePicker type="time" className="input !py-1 !text-[12px]" value={s.mulai} disabled={!can('jadwal', 'write')}
                     onChange={e => setSesiHari(hariEdit, i, { mulai: e.target.value })} />
-                  <input type="time" className="input !py-1 !text-[12px]" value={s.selesai} disabled={!can('jadwal', 'write')}
+                  <TimePicker type="time" className="input !py-1 !text-[12px]" value={s.selesai} disabled={!can('jadwal', 'write')}
                     onChange={e => setSesiHari(hariEdit, i, { selesai: e.target.value })} />
                   <div className="flex items-center gap-1">
                     <label className="flex items-center gap-1 text-[10.5px] font-semibold text-amber-700">
@@ -1566,7 +1568,7 @@ function PengaturanTab({ ctx, data, onLoad }) {
               <input className="input" value={f.wa.wakasek || ''} placeholder="08xxxxxxxxxx" onChange={e => set({ wa: { ...f.wa, wakasek: e.target.value } })} />
             </Field>
             <Field label="Jam kirim rekap harian (WIB)">
-              <input type="time" className="input" value={f.wa.jam || '14:00'} onChange={e => set({ wa: { ...f.wa, jam: e.target.value } })} />
+              <TimePicker type="time" className="input" value={f.wa.jam || '14:00'} onChange={e => set({ wa: { ...f.wa, jam: e.target.value } })} />
             </Field>
             <Field label="Kirim otomatis">
               <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2">
@@ -1634,20 +1636,20 @@ function ModalDuplikat({ open, slot, sesi, sesiHari, hariAktif, busy, onClose, o
           {' '}· guru <b>{slot.guru_nama || '-'}</b>
         </div>
         <Field label="Hari Tujuan" required>
-          <select className="input" value={hari} data-duplikat-hari onChange={e => { setHari(Number(e.target.value)); setSesiNo(''); }}>
+          <Dropdown className="input" value={hari} data-duplikat-hari onChange={e => { setHari(Number(e.target.value)); setSesiNo(''); }}>
             {hariAktif.map(h => <option key={h} value={h}>{HARI[h]}{sesiHari && sesiHari[h] ? ' (sesi khusus)' : ''}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Sesi / Jam Tujuan" required
           hint={target ? `${target.mulai}–${target.selesai}${target.label ? ` · ${target.label}` : ''}` : 'Pilih sesi tujuan'}>
-          <select className="input" value={sesiNo} data-duplikat-sesi onChange={e => setSesiNo(e.target.value)}>
+          <Dropdown className="input" value={sesiNo} data-duplikat-sesi onChange={e => setSesiNo(e.target.value)}>
             <option value="">— pilih sesi —</option>
             {opsi.map(x => (
               <option key={x.idx} value={x.idx}>
                 {(x.no ? `Jam ke-${x.no}` : (x.label || `Sesi ${x.idx}`))} · {x.mulai}–{x.selesai}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </Field>
         <p className="text-[11px] text-slate-500">
           Slot baru berisi mapel, guru, kelas, dan ruang yang sama. Sistem menolak bila sesi tujuan

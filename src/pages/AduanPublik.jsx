@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, HeartPulse, Loader2, Send, Shield, ShieldCheck } from 'lucide-react';
 import { api } from '../api';
@@ -121,10 +123,10 @@ export default function AduanPublik({ token }) {
               {!pilih ? (
                 <label className="block">
                   <span className="label">Kelas <span className="text-rose-500">*</span></span>
-                  <select className="input" required value={f.kelas_id} onChange={e => setF(s => ({ ...s, kelas_id: e.target.value }))} data-aduan-kelas>
+                  <Dropdown className="input" required value={f.kelas_id} onChange={e => setF(s => ({ ...s, kelas_id: e.target.value }))} data-aduan-kelas>
                     <option value="">— pilih kelas —</option>
                     {(data.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-                  </select>
+                  </Dropdown>
                 </label>
               ) : (
                 <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2">
@@ -134,13 +136,13 @@ export default function AduanPublik({ token }) {
               )}
               <label className="block">
                 <span className="label">Tanggal Lahir <span className="text-rose-500">*</span></span>
-                <input type="date" className="input" required value={f.tanggal_lahir} onChange={e => setF(s => ({ ...s, tanggal_lahir: e.target.value }))} data-aduan-dob />
+                <DatePicker type="date" className="input" required value={f.tanggal_lahir} onChange={e => setF(s => ({ ...s, tanggal_lahir: e.target.value }))} data-aduan-dob />
               </label>
               <label className="block sm:col-span-2">
                 <span className="label">Jenis Kekerasan <span className="text-rose-500">*</span></span>
-                <select className="input" required value={f.jenis} onChange={e => setF(s => ({ ...s, jenis: e.target.value }))} data-aduan-jenis>
+                <Dropdown className="input" required value={f.jenis} onChange={e => setF(s => ({ ...s, jenis: e.target.value }))} data-aduan-jenis>
                   {(data.jenis || []).map(j => <option key={j} value={j}>{j}</option>)}
-                </select>
+                </Dropdown>
               </label>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

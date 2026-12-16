@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, CheckCircle2, Copy, Download, FileSpreadsheet, HeartPulse, Link2, Loader2,
@@ -344,9 +345,9 @@ export default function KanalAduan({ ctx }) {
             {!readOnly ? (
               <>
                 <Field label="Status Penanganan">
-                  <select className="input" value={ubah.status} onChange={e => setUbah(s => ({ ...s, status: e.target.value }))} data-ubah-status>
+                  <Dropdown className="input" value={ubah.status} onChange={e => setUbah(s => ({ ...s, status: e.target.value }))} data-ubah-status>
                     {(data.status_list || []).map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-                  </select>
+                  </Dropdown>
                 </Field>
                 <Field label="Catatan / Tindak Lanjut" hint="Hanya terlihat oleh Anda.">
                   <textarea className="input" rows={3} value={ubah.tanggapan} onChange={e => setUbah(s => ({ ...s, tanggapan: e.target.value }))}

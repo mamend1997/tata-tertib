@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle, CloudDownload, Database, FileArchive, FileJson, Loader2, RefreshCw, RotateCcw, ShieldAlert,
@@ -241,9 +242,9 @@ export function ResetTahun({ ctx }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card title="Pilih Tahun Pelajaran" subtitle="Hanya data milik tahun pelajaran terpilih yang dihapus">
         <Field label="Tahun pelajaran">
-          <select className="input" value={taId} onChange={e => setTaId(e.target.value)}>
+          <Dropdown className="input" value={taId} onChange={e => setTaId(e.target.value)}>
             {(data.tahun || []).map(t => <option key={t.id} value={t.id}>{t.nama}{t.aktif ? ' (aktif)' : ''}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <div className="mt-3 space-y-2">
           {data.scope.map(s => {

@@ -1,3 +1,4 @@
+import Dropdown from './../../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, ChevronLeft, ChevronRight, Code, Database, Download, FileArchive, FileCode, HardDrive,
@@ -211,12 +212,12 @@ export function SuperDatabase() {
 
       <Card bodyClass="p-0">
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
-          <select className="input max-w-[280px]" value={scope} onChange={e => { setScope(e.target.value); setTabel(''); setHal(1); }}>
+          <Dropdown className="input max-w-[280px]" value={scope} onChange={e => { setScope(e.target.value); setTabel(''); setHal(1); }}>
             {data.daftar.map(d => <option key={d.scope} value={d.scope}>{d.nama}</option>)}
-          </select>
-          <select className="input max-w-[240px]" value={data.aktif || ''} onChange={e => { setTabel(e.target.value); setHal(1); }}>
+          </Dropdown>
+          <Dropdown className="input max-w-[240px]" value={data.aktif || ''} onChange={e => { setTabel(e.target.value); setHal(1); }}>
             {data.tabel.map(t => <option key={t} value={t}>{t}</option>)}
-          </select>
+          </Dropdown>
           <span className="text-[11.5px] text-slate-500">{angka(data.total)} baris</span>
           <div className="ml-auto flex items-center gap-1">
             <button className="btn-ghost btn-sm" disabled={hal <= 1} onClick={() => setHal(h => h - 1)}><ChevronLeft size={13} /></button>

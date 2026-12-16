@@ -1,3 +1,4 @@
+import Dropdown from './../../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, CheckCircle2, CreditCard, Download, Eye, Loader2, Package, Pencil, Plus, QrCode, Save,
@@ -394,19 +395,19 @@ export function SuperQris({ ctx }) {
 
             <div className="grid gap-2.5 sm:grid-cols-2">
               <Field label="Provider Gateway">
-                <select className="input" value={pay.provider} data-pay-provider
+                <Dropdown className="input" value={pay.provider} data-pay-provider
                   onChange={e => setPay(v => ({ ...v, provider: e.target.value }))}>
                   {(data.pay?.providers || [{ key: 'sandbox', label: 'Simulasi' }]).map(p => (
                     <option key={p.key} value={p.key}>{p.label}</option>
                   ))}
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Mode">
-                <select className="input" value={pay.mode} data-pay-mode
+                <Dropdown className="input" value={pay.mode} data-pay-mode
                   onChange={e => setPay(v => ({ ...v, mode: e.target.value }))}>
                   <option value="sandbox">Sandbox / Uji Coba</option>
                   <option value="production">Production (Live)</option>
-                </select>
+                </Dropdown>
               </Field>
             </div>
             {pay.provider === 'kasera' ? (
@@ -461,12 +462,12 @@ export function SuperQris({ ctx }) {
                     data-pay-callback onChange={e => setPay(v => ({ ...v, callback: e.target.value }))} />
                 </Field>
                 <Field label="API Kasera yang dipakai">
-                  <select className="input" value={pay.kasera_api || 'auto'} data-pay-kasera-api
+                  <Dropdown className="input" value={pay.kasera_api || 'auto'} data-pay-kasera-api
                     onChange={e => setPay(v => ({ ...v, kasera_api: e.target.value }))}>
                     <option value="auto">Otomatis — /v1/transactions, QRIS lama cadangan</option>
                     <option value="transactions">Hanya /v1/transactions</option>
                     <option value="qris">Hanya /v1/qris (QRIS lama)</option>
-                  </select>
+                  </Dropdown>
                 </Field>
               </div>
               <Field label="URL Webhook untuk dashboard Kasera">

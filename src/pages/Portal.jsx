@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft, Award, CalendarDays, CheckCircle2, ClipboardList, GraduationCap, Info, Loader2, Printer,
@@ -132,7 +133,7 @@ export default function Portal() {
                 </div>
                 <div className="flex flex-col">
                   <label className="label">Tanggal Lahir</label>
-                  <input type="date" className="input" value={form.tanggal_lahir}
+                  <DatePicker type="date" className="input" value={form.tanggal_lahir}
                     onChange={e => setForm(f => ({ ...f, tanggal_lahir: e.target.value }))} required />
                   <p className="mt-1 text-[11.5px] text-slate-400">Gunakan tanggal lahir yang terdaftar di sekolah.</p>
                 </div>

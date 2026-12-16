@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock, CheckCircle2, ClipboardList, Download, HeartHandshake, Loader2, Plus, Printer, Search,
@@ -114,10 +116,10 @@ export default function TindakLanjut({ ctx }) {
                 onChange={(ids) => setForm(v => ({ ...v, siswa_ids: ids }))}
                 hint="Bisa memilih beberapa siswa sekaligus (pendekatan kelompok)." />
               <Field label="Jenis Pendekatan / Metode" required>
-                <select className="input" value={form.jenis} required
+                <Dropdown className="input" value={form.jenis} required
                   onChange={e => setForm(v => ({ ...v, jenis: e.target.value }))}>
                   {jenis.map(j => <option key={j} value={j}>{j}</option>)}
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Hasil Catatan / Progress Perkembangan" required
                 hint="Tuliskan poin dialog, kondisi siswa, dan kesepakatan yang dicapai.">
@@ -127,12 +129,12 @@ export default function TindakLanjut({ ctx }) {
               </Field>
               <div className="grid grid-cols-2 gap-2.5">
                 <Field label="Status Penanganan" required>
-                  <select className="input" value={form.status} onChange={e => setForm(v => ({ ...v, status: e.target.value }))}>
+                  <Dropdown className="input" value={form.status} onChange={e => setForm(v => ({ ...v, status: e.target.value }))}>
                     {statusList.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-                  </select>
+                  </Dropdown>
                 </Field>
                 <Field label="Sesi Berikutnya" hint="Opsional">
-                  <input type="date" className="input" value={form.next_at} onChange={e => setForm(v => ({ ...v, next_at: e.target.value }))} />
+                  <DatePicker type="date" className="input" value={form.next_at} onChange={e => setForm(v => ({ ...v, next_at: e.target.value }))} />
                 </Field>
               </div>
               <button type="submit" className="btn-primary w-full py-2.5" disabled={saving}>
@@ -156,11 +158,11 @@ export default function TindakLanjut({ ctx }) {
                   value={filter.q} onChange={e => setFilter(f => ({ ...f, q: e.target.value }))}
                   onKeyDown={e => { if (e.key === 'Enter') load(); }} />
               </div>
-              <select className="input !w-auto !py-1.5 text-[12px]" value={filter.status}
+              <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status}
                 onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
                 <option value="all">Semua status</option>
                 {statusList.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </select>
+              </Dropdown>
               <button className="btn-soft btn-sm" onClick={load}>Terapkan</button>
             </div>
           }>

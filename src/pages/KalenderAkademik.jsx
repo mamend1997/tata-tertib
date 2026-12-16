@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock, CalendarOff, CalendarRange, CheckCircle2, ClipboardList, Download, FileSpreadsheet,
@@ -317,10 +319,10 @@ export default function KalenderAkademik({ ctx }) {
         {form ? (
           <form id="fKalender" className="grid gap-3" onSubmit={simpanTanggal}>
             <Field label="Kategori" required>
-              <select className="input" value={form.kategori} data-kal-kategori
+              <Dropdown className="input" value={form.kategori} data-kal-kategori
                 onChange={e => setForm(v => ({ ...v, kategori: e.target.value }))}>
                 {kategoriList.map(k => <option key={k.key} value={k.key}>{k.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Judul" hint="Contoh: Hari Raya Idul Fitri · PAS Semester Ganjil · Peringatan HUT RI">
               <input className="input" value={form.judul || ''} data-kal-judul
@@ -388,12 +390,12 @@ export default function KalenderAkademik({ ctx }) {
                   <p className="mb-1.5 text-[11.5px] font-bold text-slate-700">Semester {i + 1} ({j === 'ganjil' ? 'Ganjil' : 'Genap'})</p>
                   <div className="grid gap-2">
                     <Field label="Tanggal Mulai">
-                      <input type="date" className="input !py-1.5 text-[12px]"
+                      <DatePicker type="date" className="input !py-1.5 text-[12px]"
                         value={semester?.[j]?.mulai || ''} data-kal-sem-mulai={j}
                         onChange={e => setSemester(v => ({ ...(v || {}), [j]: { ...(v?.[j] || {}), mulai: e.target.value } }))} />
                     </Field>
                     <Field label="Tanggal Selesai">
-                      <input type="date" className="input !py-1.5 text-[12px]"
+                      <DatePicker type="date" className="input !py-1.5 text-[12px]"
                         value={semester?.[j]?.selesai || ''} data-kal-sem-selesai={j}
                         onChange={e => setSemester(v => ({ ...(v || {}), [j]: { ...(v?.[j] || {}), selesai: e.target.value } }))} />
                     </Field>
@@ -472,19 +474,19 @@ export default function KalenderAkademik({ ctx }) {
           <form id="fKalenderMassal" className="grid gap-3" onSubmit={simpanMassal}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Dari Tanggal" required>
-                <input type="date" className="input" required value={bulk.dari}
+                <DatePicker type="date" className="input" required value={bulk.dari}
                   data-massal-dari onChange={e => setBulk(v => ({ ...v, dari: e.target.value }))} />
               </Field>
               <Field label="Sampai Tanggal" required>
-                <input type="date" className="input" required value={bulk.sampai}
+                <DatePicker type="date" className="input" required value={bulk.sampai}
                   data-massal-sampai onChange={e => setBulk(v => ({ ...v, sampai: e.target.value }))} />
               </Field>
             </div>
             <Field label="Kategori" required>
-              <select className="input" value={bulk.kategori} data-massal-kategori
+              <Dropdown className="input" value={bulk.kategori} data-massal-kategori
                 onChange={e => setBulk(v => ({ ...v, kategori: e.target.value }))}>
                 {kategoriList.map(k => <option key={k.key} value={k.key}>{k.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Batasi pada hari tertentu" hint="Kosongkan bila semua hari pada rentang ikut ditandai (mis. libur panjang).">
               <div className="flex flex-wrap gap-1.5">

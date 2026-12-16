@@ -1,3 +1,5 @@
+import Dropdown from './../../components/Dropdown';
+import DatePicker from './../../components/DatePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, BadgeCheck, Building2, ChevronRight, Copy, CreditCard, ExternalLink, Eye, Layers, LifeBuoy, Loader2, Plus,
@@ -201,13 +203,13 @@ export function SuperSekolah({ ctx }) {
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className="input pl-9" placeholder="Cari nama sekolah, kode, email, domain…" value={q} onChange={e => setQ(e.target.value)} />
           </div>
-          <select className="input max-w-[190px]" value={status} onChange={e => setStatus(e.target.value)}>
+          <Dropdown className="input max-w-[190px]" value={status} onChange={e => setStatus(e.target.value)}>
             <option value="">Semua status</option>
             <option value="aktif">Aktif</option>
             <option value="trial">Uji Coba</option>
             <option value="ditangguhkan">Ditangguhkan</option>
             <option value="nonaktif">Nonaktif</option>
-          </select>
+          </Dropdown>
         </div>
         {loading ? <div className="p-6"><Spinner label="Memuat sekolah…" /></div> : (
           <div className="overflow-x-auto">
@@ -249,15 +251,15 @@ export function SuperSekolah({ ctx }) {
             <input className="input" required value={form.nama || ''} onChange={e => setForm(f => ({ ...f, nama: e.target.value }))} placeholder="SMP Negeri 1 Contoh" />
           </Field>
           <Field label="Jenjang Pendidikan">
-            <select className="input" value={form.jenjang} onChange={e => setForm(f => ({ ...f, jenjang: e.target.value }))}>
+            <Dropdown className="input" value={form.jenjang} onChange={e => setForm(f => ({ ...f, jenjang: e.target.value }))}>
               {meta.jenjang.map(j => <option key={j.key} value={j.key}>{j.label}</option>)}
-            </select>
+            </Dropdown>
             <p className="mt-1 text-[11px] text-slate-400">Kelas bawaan dibuat otomatis sesuai jenjang.</p>
           </Field>
           <Field label="Paket Langganan">
-            <select className="input" value={form.paket} onChange={e => setForm(f => ({ ...f, paket: e.target.value }))}>
+            <Dropdown className="input" value={form.paket} onChange={e => setForm(f => ({ ...f, paket: e.target.value }))}>
               {meta.paket.map(p => <option key={p.kode} value={p.kode}>{p.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Masa Uji Coba (hari)" hint="0 = langsung aktif sesuai paket"><input className="input" inputMode="numeric" value={form.trial_hari} onChange={e => setForm(f => ({ ...f, trial_hari: e.target.value }))} /></Field>
           <Field label="Nama Kepala Sekolah"><input className="input" value={form.kepala || ''} onChange={e => setForm(f => ({ ...f, kepala: e.target.value }))} /></Field>
@@ -346,24 +348,24 @@ function DetailSekolah({ id, onClose, ctx, meta, onChanged }) {
             <Field label="Nama Sekolah"><input className="input" value={form.nama} onChange={e => setForm(f => ({ ...f, nama: e.target.value }))} /></Field>
             <Field label="Kode Sekolah"><input className="input bg-slate-50 font-mono" value={t.kode} readOnly /></Field>
             <Field label="Jenjang">
-              <select className="input" value={form.jenjang} onChange={e => setForm(f => ({ ...f, jenjang: e.target.value }))}>
+              <Dropdown className="input" value={form.jenjang} onChange={e => setForm(f => ({ ...f, jenjang: e.target.value }))}>
                 {(meta.jenjang || []).map(j => <option key={j.key} value={j.key}>{j.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Paket">
-              <select className="input" value={form.paket} onChange={e => setForm(f => ({ ...f, paket: e.target.value }))}>
+              <Dropdown className="input" value={form.paket} onChange={e => setForm(f => ({ ...f, paket: e.target.value }))}>
                 {(d.paket || []).map(p => <option key={p.kode} value={p.kode}>{p.nama}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Status Sekolah">
-              <select className="input" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
+              <Dropdown className="input" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
                 <option value="aktif">Aktif</option>
                 <option value="trial">Uji Coba</option>
                 <option value="ditangguhkan">Ditangguhkan</option>
                 <option value="nonaktif">Nonaktif</option>
-              </select>
+              </Dropdown>
             </Field>
-            <Field label="Masa Aktif"><input className="input" type="date" value={form.aktif_sampai} onChange={e => setForm(f => ({ ...f, aktif_sampai: e.target.value }))} /></Field>
+            <Field label="Masa Aktif"><DatePicker className="input" type="date" value={form.aktif_sampai} onChange={e => setForm(f => ({ ...f, aktif_sampai: e.target.value }))} /></Field>
             <Field label="Telepon / WhatsApp"><input className="input" value={form.telp} onChange={e => setForm(f => ({ ...f, telp: e.target.value }))} /></Field>
             <Field label="Email Admin"><input className="input" value={form.email_admin} onChange={e => setForm(f => ({ ...f, email_admin: e.target.value }))} /></Field>
             <Field label="Nama Kontak"><input className="input" value={form.kontak_nama} onChange={e => setForm(f => ({ ...f, kontak_nama: e.target.value }))} /></Field>

@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FolderOpen, HardDrive, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, Upload
@@ -113,13 +114,13 @@ export default function KelolaFile({ ctx }) {
               <input className="input !w-[190px] !py-1.5 !pl-8 text-[12px]" placeholder="Cari nama berkas…"
                 value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') load(); }} />
             </div>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={jenis} onChange={e => setJenis(e.target.value)}>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={jenis} onChange={e => setJenis(e.target.value)}>
               <option value="">Semua jenis</option>
               <option value="bukti">Bukti kejadian</option>
               <option value="logo">Logo</option>
               <option value="foto">Foto</option>
               <option value="lain">Lainnya</option>
-            </select>
+            </Dropdown>
             <button className="btn-soft btn-sm" onClick={load}>Cari</button>
           </div>
         }>

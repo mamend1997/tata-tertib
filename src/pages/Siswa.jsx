@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Award, CalendarDays, CheckSquare, Clock, FileText, HeartHandshake, Loader2, MessageCircle, Pencil, Plus, Search,
@@ -188,21 +190,21 @@ export default function Siswa({ ctx }) {
                 value={filter.q} onChange={e => setFilter(f => ({ ...f, q: e.target.value }))}
                 onKeyDown={e => { if (e.key === 'Enter') load(); }} />
             </div>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filter.kelas} onChange={e => setFilter(f => ({ ...f, kelas: e.target.value }))}>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.kelas} onChange={e => setFilter(f => ({ ...f, kelas: e.target.value }))}>
               <option value="">Semua kelas</option>
               {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filter.status_siswa || 'aktif'}
+            </Dropdown>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status_siswa || 'aktif'}
               data-status-siswa onChange={e => setFilter(f => ({ ...f, status_siswa: e.target.value }))}>
               <option value="aktif">Siswa Aktif</option>
               <option value="lulus">Siswa Lulus</option>
               <option value="nonaktif">Siswa Nonaktif</option>
               <option value="semua">Semua siswa</option>
-            </select>
-            <select className="input !w-auto !py-1.5 text-[12px]" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
+            </Dropdown>
+            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
               <option value="all">Semua status</option>
               {(boot.settings.status_rules || []).map(r => <option key={r.label} value={r.key || r.label.toLowerCase()}>{r.label}</option>)}
-            </select>
+            </Dropdown>
             <button className="btn-soft btn-sm" onClick={load}>Terapkan</button>
           </div>
         }>
@@ -219,11 +221,11 @@ export default function Siswa({ ctx }) {
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {can('siswa', 'write') ? (
               <>
-                <select className="input !w-auto !py-1.5 text-[12px]" value={bulkKelas}
+                <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={bulkKelas}
                   onChange={e => setBulkKelas(e.target.value)} disabled={!selected.length}>
                   <option value="">— kelas tujuan —</option>
                   {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-                </select>
+                </Dropdown>
                 <button className="btn-soft btn-sm" disabled={!selected.length || bulkBusy} onClick={() => aksiMasal('kelas')}>
                   {bulkBusy ? <Loader2 size={13} className="animate-spin" /> : <Users size={13} />} Pindah Kelas Masal
                 </button>
@@ -565,7 +567,7 @@ export default function Siswa({ ctx }) {
               <form onSubmit={simpanPoin} className="rounded-xl border border-dashed border-orange-200 bg-orange-50/50 p-3">
                 <p className="mb-2 text-[12.5px] font-bold text-orange-700">Catat Transaksi Poin</p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <select className="input !py-1.5 text-[12.5px]" value={quick.kategori_id}
+                  <Dropdown className="input !py-1.5 text-[12.5px]" value={quick.kategori_id}
                     onChange={e => setQuick(q => ({ ...q, kategori_id: e.target.value }))}>
                     <option value="">— pilih kategori —</option>
                     <optgroup label="Pelanggaran">
@@ -574,8 +576,8 @@ export default function Siswa({ ctx }) {
                     <optgroup label="Prestasi">
                       {master.kategori.filter(k => k.jenis === 'prestasi').map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin)</option>)}
                     </optgroup>
-                  </select>
-                  <input type="date" className="input !py-1.5 text-[12.5px]" value={quick.tanggal}
+                  </Dropdown>
+                  <DatePicker type="date" className="input !py-1.5 text-[12.5px]" value={quick.tanggal}
                     onChange={e => setQuick(q => ({ ...q, tanggal: e.target.value }))} />
                   <input className="input !py-1.5 text-[12.5px] sm:col-span-2" placeholder="Keterangan / kronologi kejadian"
                     value={quick.keterangan} onChange={e => setQuick(q => ({ ...q, keterangan: e.target.value }))} />
@@ -657,29 +659,29 @@ function FormSiswa({ open, row, kelas, onClose, onSaved, toast }) {
         <Field label="NIS"><input className="input" value={form.nis || ''} onChange={e => setForm(f => ({ ...f, nis: e.target.value }))} /></Field>
         <Field label="NISN"><input className="input" value={form.nisn || ''} onChange={e => setForm(f => ({ ...f, nisn: e.target.value }))} /></Field>
         <Field label="Kelas" required>
-          <select className="input" value={form.kelas_id || ''} required onChange={e => setForm(f => ({ ...f, kelas_id: e.target.value }))}>
+          <Dropdown className="input" value={form.kelas_id || ''} required onChange={e => setForm(f => ({ ...f, kelas_id: e.target.value }))}>
             <option value="">— pilih kelas —</option>
             {kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Jenis Kelamin" required>
-          <select className="input" value={form.gender || 'L'} onChange={e => setForm(f => ({ ...f, gender: e.target.value }))}>
+          <Dropdown className="input" value={form.gender || 'L'} onChange={e => setForm(f => ({ ...f, gender: e.target.value }))}>
             <option value="L">Laki-laki</option><option value="P">Perempuan</option>
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Tanggal Lahir" hint="Dipakai untuk verifikasi portal cek poin.">
-          <input type="date" className="input" value={form.tanggal_lahir || ''} onChange={e => setForm(f => ({ ...f, tanggal_lahir: e.target.value }))} />
+          <DatePicker type="date" className="input" value={form.tanggal_lahir || ''} onChange={e => setForm(f => ({ ...f, tanggal_lahir: e.target.value }))} />
         </Field>
         <Field label="No HP Orang Tua" hint="Contoh: 0812-3456-7890">
           <input className="input" value={form.parent_phone || ''} onChange={e => setForm(f => ({ ...f, parent_phone: e.target.value }))} />
         </Field>
         <Field label="Status Siswa" hint="Siswa tingkat akhir otomatis menjadi Lulus saat kenaikan kelas.">
-          <select className="input" value={form.status || 'aktif'} data-siswa-status-form
+          <Dropdown className="input" value={form.status || 'aktif'} data-siswa-status-form
             onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
             <option value="aktif">Aktif</option>
             <option value="lulus">Lulus</option>
             <option value="nonaktif">Nonaktif</option>
-          </select>
+          </Dropdown>
         </Field>
       </form>
     </Modal>

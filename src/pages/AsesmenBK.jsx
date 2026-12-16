@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BarChart3, BookOpenCheck, CheckCircle2, ClipboardCheck, Download, ExternalLink, FileSpreadsheet,
@@ -202,10 +203,10 @@ export default function AsesmenBK({ ctx }) {
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Field label="" className="!mb-0">
-              <select className="input !w-auto" value={kelas} onChange={e => setKelas(e.target.value)} data-filter-kelas-asesmen>
+              <Dropdown className="input !w-auto" value={kelas} onChange={e => setKelas(e.target.value)} data-filter-kelas-asesmen>
                 <option value="">Semua Kelas</option>
                 {(analisis?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <button className="btn-ghost btn-sm" onClick={loadAnalisis}><RefreshCw size={13} /> Muat Ulang</button>
           </div>

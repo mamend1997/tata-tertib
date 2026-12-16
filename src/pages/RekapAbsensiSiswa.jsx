@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Award, CalendarRange, Download, FileSpreadsheet, Loader2, MessageCircle, Printer, RefreshCw,
@@ -127,44 +129,44 @@ export default function RekapAbsensiSiswa({ ctx }) {
         <Card>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <Field label="Periode Rekap">
-              <select className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode-siswa>
+              <Dropdown className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode-siswa>
                 {PERIODE.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             {f.periode === 'custom' ? (
               <>
                 <Field label="Dari Tanggal">
-                  <input type="date" className="input" value={f.dari} onChange={e => setF(s => ({ ...s, dari: e.target.value }))} />
+                  <DatePicker type="date" className="input" value={f.dari} onChange={e => setF(s => ({ ...s, dari: e.target.value }))} />
                 </Field>
                 <Field label="Sampai Tanggal">
-                  <input type="date" className="input" value={f.sampai} onChange={e => setF(s => ({ ...s, sampai: e.target.value }))} />
+                  <DatePicker type="date" className="input" value={f.sampai} onChange={e => setF(s => ({ ...s, sampai: e.target.value }))} />
                 </Field>
               </>
             ) : (
               <Field label={f.periode === 'tahun' ? 'Tahun Pelajaran (header)' : 'Tanggal Acuan'}>
-                <input type="date" className="input" value={f.tanggal} disabled={f.periode === 'tahun'}
+                <DatePicker type="date" className="input" value={f.tanggal} disabled={f.periode === 'tahun'}
                   onChange={e => setF(s => ({ ...s, tanggal: e.target.value }))} />
               </Field>
             )}
             <Field label="Kelas">
-              <select className="input" value={f.kelas} onChange={e => setF(s => ({ ...s, kelas: e.target.value }))} data-filter-kelas>
+              <Dropdown className="input" value={f.kelas} onChange={e => setF(s => ({ ...s, kelas: e.target.value }))} data-filter-kelas>
                 <option value="">Semua Kelas</option>
                 {(data?.kelas_list || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Mata Pelajaran">
-              <select className="input" value={f.mapel} onChange={e => setF(s => ({ ...s, mapel: e.target.value }))}>
+              <Dropdown className="input" value={f.mapel} onChange={e => setF(s => ({ ...s, mapel: e.target.value }))}>
                 <option value="">Semua Mata Pelajaran</option>
                 {(data?.mapel_list || []).map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             {mode === 'siswa' ? (
               <Field label="Cari / Pilih Siswa">
                 <input className="input" placeholder="Ketik nama / NISN…" value={siswaQ} onChange={e => setSiswaQ(e.target.value)} />
-                <select className="input mt-2" value={f.siswa} onChange={e => setF(s => ({ ...s, siswa: e.target.value }))} data-filter-siswa>
+                <Dropdown className="input mt-2" value={f.siswa} onChange={e => setF(s => ({ ...s, siswa: e.target.value }))} data-filter-siswa>
                   <option value="">Semua siswa (akumulasi)</option>
                   {siswaOptions.map(s => <option key={s.id} value={s.id}>{s.nama} — {s.kelas_nama || '-'}</option>)}
-                </select>
+                </Dropdown>
               </Field>
             ) : (
               <Field label="Cari Nama / NISN">
@@ -367,18 +369,18 @@ function HapusRiwayatSiswa({ data, loading, kelasList, pilih, setPilih, fHapus, 
         subtitle="Menghapus seluruh presensi siswa pada rentang tanggal dan kelas yang dipilih">
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Dari Tanggal">
-            <input type="date" className="input" value={fHapus.dari}
+            <DatePicker type="date" className="input" value={fHapus.dari}
               onChange={e => setFHapus(v => ({ ...v, dari: e.target.value }))} data-hapus-dari />
           </Field>
           <Field label="Sampai Tanggal">
-            <input type="date" className="input" value={fHapus.sampai}
+            <DatePicker type="date" className="input" value={fHapus.sampai}
               onChange={e => setFHapus(v => ({ ...v, sampai: e.target.value }))} data-hapus-sampai />
           </Field>
           <Field label="Kelas">
-            <select className="input" value={fHapus.kelas} onChange={e => setFHapus(v => ({ ...v, kelas: e.target.value }))} data-hapus-kelas>
+            <Dropdown className="input" value={fHapus.kelas} onChange={e => setFHapus(v => ({ ...v, kelas: e.target.value }))} data-hapus-kelas>
               <option value="">Semua kelas</option>
               {kelasList.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <div className="flex items-end">
             <button className="btn bg-rose-600 text-white hover:brightness-95 w-full"

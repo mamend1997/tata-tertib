@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Download, Loader2, Pencil, Plus, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { api, docUrl } from '../api';
@@ -181,9 +182,9 @@ function FormKategori({ open, row, onClose, onSaved, toast }) {
           <input className="input" value={form.nama || ''} required placeholder="mis. Terlambat masuk sekolah" onChange={e => setForm(f => ({ ...f, nama: e.target.value }))} />
         </Field>
         <Field label="Jenis Poin" required>
-          <select className="input" value={form.jenis || 'pelanggaran'} onChange={e => setForm(f => ({ ...f, jenis: e.target.value }))}>
+          <Dropdown className="input" value={form.jenis || 'pelanggaran'} onChange={e => setForm(f => ({ ...f, jenis: e.target.value }))}>
             <option value="pelanggaran">Pelanggaran</option><option value="prestasi">Prestasi</option>
-          </select>
+          </Dropdown>
         </Field>
         <Field label="Jumlah Poin" required hint="Bilangan bulat positif">
           <input type="number" min="1" className="input" value={form.poin ?? ''} required onChange={e => setForm(f => ({ ...f, poin: e.target.value }))} />

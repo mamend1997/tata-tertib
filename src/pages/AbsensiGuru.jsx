@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, ArrowLeft, CalendarClock, CalendarDays, CalendarRange, Camera, CheckCircle2, Circle, Clock, Loader2, Lock, RefreshCw, Repeat,
@@ -106,7 +108,6 @@ export default function AbsensiGuru({ ctx }) {
   }), [agenda]);
   const sudah = jadwalTampil.filter(j => j.absensi).length;
   const belum = jadwalTampil.length - sudah;
-  const autoAktif = !!(data?.auto_alpha && data.auto_alpha.aktif);
   const jadwalPublikUrl = agenda?.tautan_jadwal_publik || '';
 
   async function checkin(slot, status, catatan) {
@@ -167,13 +168,9 @@ export default function AbsensiGuru({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-jurnal-mengajar">Absensi Guru Mengajar</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Tombol Check-in / Sakit / Izin hanya aktif selama jam pelajaran berlangsung. Tanpa check-in sampai jam
-            berakhir, status guru otomatis tercatat <b>ALFA</b> dan terkunci.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input type="date" className="input !w-auto" value={tanggal} max={hariIni()}
+          <DatePicker type="date" className="input !w-auto" value={tanggal} max={hariIni()}
             onChange={e => setTanggal(e.target.value)} data-tanggal-absensi />
           {jadwalPublikUrl ? (
             <a className="btn-ghost" href={jadwalPublikUrl} target="_blank" rel="noreferrer"
@@ -188,10 +185,10 @@ export default function AbsensiGuru({ ctx }) {
             </button>
           )}
           {data?.lihat_semua ? (
-            <select className="input !w-auto min-w-[190px]" value={guruId} onChange={e => setGuruId(e.target.value)}>
+            <Dropdown className="input !w-auto min-w-[190px]" value={guruId} onChange={e => setGuruId(e.target.value)}>
               <option value="">Semua guru (rekap)</option>
               {data.guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </select>
+            </Dropdown>
           ) : null}
           {can('absensi_guru', 'write') ? (
             <button className="btn-ghost" onClick={bukaWa} data-rekap-wa><Send size={15} /> Rekap WA</button>
@@ -208,15 +205,6 @@ export default function AbsensiGuru({ ctx }) {
           icon={UserCheck} tone="violet" />
       </div>
 
-      {data?.auto_alpha ? (
-        <div className={cx('rounded-xl border px-3 py-2 text-[12px] font-semibold',
-          autoAktif ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-600')} data-info-auto-alfa>
-          {autoAktif
-            ? <>ALFA otomatis aktif — guru yang tidak check-in hingga jam pelajaran berakhir dicatat <b>Tidak Hadir (Alfa)</b> dan terkunci.{data.auto_alpha.dibuat ? ` ${data.auto_alpha.dibuat} slot baru ditandai alfa.` : ''}</>
-            : <>ALFA otomatis sedang dinonaktifkan oleh sekolah (Pengaturan → Pengaturan Jadwal).</>}
-        </div>
-      ) : null}
-
       {data?.config && !data.config.gateway_aktif ? (
         <Alert tone="warn" title="Gateway WhatsApp belum aktif">
           Rekap akan tercatat sebagai riwayat dan dapat dibuka lewat tautan wa.me. Aktifkan gateway di
@@ -228,9 +216,6 @@ export default function AbsensiGuru({ ctx }) {
       <Card title={agendaSemua
         ? 'Jadwal Mengajar Seluruh Guru — Hari Ini & Hari Berikutnya'
         : 'Jadwal Mengajar Saya — Hari Ini & Hari Berikutnya'}
-        subtitle={agendaSemua
-          ? 'Jadwal seluruh guru hanya untuk dilihat. Aksi absensi hanya dapat dilakukan guru pemilik sesi atau admin.'
-          : 'Seluruh sesi yang Anda ampu tetap tampil (termasuk hari esok). Tombol aksi hanya aktif pada hari-H saat jam pelajaran berlangsung.'}
         right={<div className="flex items-center gap-2">
           <span className="chip"><CalendarDays size={12} /> {agenda?.jumlah_hari || 7} hari</span>
           <button className="btn-ghost btn-sm" onClick={loadAgenda} data-agenda-muat><RefreshCw size={13} /> Muat</button>
@@ -327,10 +312,7 @@ export default function AbsensiGuru({ ctx }) {
         )}
       </Card>
 
-      <Card title={`Jadwal Mengajar — ${data?.tanggal_label || ''}`}
-        subtitle={data?.lihat_semua
-          ? 'Seluruh jadwal dapat dilihat; aksi absensi hanya tersedia untuk guru pemilik sesi atau admin.'
-          : 'Slot di bawah adalah jadwal mengajar Anda pada tanggal ini.'}>
+      <Card title={`Jadwal Mengajar — ${data?.tanggal_label || ''}`}>
         {!jadwal.length ? (
           <Empty icon={CalendarClock} title="Tidak ada jadwal mengajar" desc={data?.lihat_semua ? 'Belum ada slot jadwal pada tanggal ini.' : 'Belum ada slot jadwal untuk Anda pada tanggal ini. Hubungi Wakasek Kurikulum bila jadwal belum diatur.'} />
         ) : (
@@ -414,7 +396,7 @@ export default function AbsensiGuru({ ctx }) {
                         </button>
                       ) : !j.window.aktif ? (
                         <p className="mt-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-400">
-                          <Lock size={11} /> Tombol terkunci{autoAktif ? ' · akan tercatat ALFA otomatis' : ''}
+                          <Lock size={11} /> Tombol terkunci
                         </p>
                       ) : null}
                     </>
@@ -463,7 +445,6 @@ export default function AbsensiGuru({ ctx }) {
 
       {/* permintaan tukar jadwal: masuk (butuh jawaban) & riwayat pengajuan saya */}
       <Card title="Permintaan Tukar Jadwal Masuk"
-        subtitle="Guru lain mengajukan pertukaran dua arah untuk pekan ini — terima agar kedua guru saling bertukar mapel dan posisi jadwal."
         right={<span className="chip" data-tukar-jumlah>{(data?.tukar_masuk || []).length} permintaan</span>}>
         {!(data?.tukar_masuk || []).length ? (
           <p className="text-[12.5px] text-slate-500" data-tukar-kosong>Tidak ada permintaan tukar jadwal yang menunggu jawaban.</p>
@@ -565,7 +546,7 @@ export default function AbsensiGuru({ ctx }) {
       </Card>
 
       {rekap?.rows?.length ? (
-        <Card title="Rekap Kehadiran Guru Hari Ini" subtitle={`${rekap.guru} guru · ${rekap.jadwal} mapel/hari`}>
+        <Card title="Rekap Kehadiran Guru Hari Ini">
           <div className="tbl-wrap max-h-[420px]">
             <table className="tbl">
               <thead><tr><th>Guru</th><th className="text-center">Mapel/Hari</th><th className="text-center">Hadir</th><th className="text-center">Izin</th><th className="text-center">Sakit</th><th className="text-center">Alpha</th><th>Status Hari Ini</th></tr></thead>
@@ -844,7 +825,7 @@ function ModalTukar({ open, slot, tanggal, onClose, onSaved }) {
 
           {lintasHari ? (
             <Field label="Hari Tujuan" required hint="Pilih tanggal setelah jadwal asal; hari yang sudah lewat tidak tersedia.">
-              <select className="input" value={tanggalTujuan}
+              <Dropdown className="input" value={tanggalTujuan}
                 disabled={loading}
                 onChange={e => { setTanggalTujuan(e.target.value); setGuruId(''); setMapelId(''); }}
                 data-pilih-tanggal-tukar>
@@ -854,7 +835,7 @@ function ModalTukar({ open, slot, tanggal, onClose, onSaved }) {
                     .format(new Date(`${tgl}T12:00:00Z`));
                   return <option key={tgl} value={tgl}>{hari.charAt(0).toUpperCase() + hari.slice(1)} · {tgl}</option>;
                 })}
-              </select>
+              </Dropdown>
             </Field>
           ) : null}
 
@@ -862,7 +843,7 @@ function ModalTukar({ open, slot, tanggal, onClose, onSaved }) {
             hint={lintasHari
               ? 'Setelah memilih hari, daftar hanya menampilkan guru yang memiliki slot pasangan di tanggal tersebut.'
               : 'Guru tujuan tidak perlu Check-in, tetapi jam slot pasangannya hari ini belum boleh dimulai.'}>
-            <select className="input" value={guruId} disabled={loading}
+            <Dropdown className="input" value={guruId} disabled={loading}
               onChange={e => setGuruId(e.target.value)} data-pilih-guru-tukar>
               <option value="">— pilih guru —</option>
               {kandidat.map(k => (
@@ -870,7 +851,7 @@ function ModalTukar({ open, slot, tanggal, onClose, onSaved }) {
                   {k.nama}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </Field>
           {!kandidat.length ? (
             <Alert tone="warn" title="Belum ada jadwal pasangan yang tersedia di kelas ini">
@@ -882,13 +863,13 @@ function ModalTukar({ open, slot, tanggal, onClose, onSaved }) {
 
           <Field label="Mapel yang dipasangkan" required
             hint="Slot pasangan harus memiliki jumlah jam mapel yang sama dan kelas yang sama.">
-            <select className="input" value={mapelId} disabled={loading}
+            <Dropdown className="input" value={mapelId} disabled={loading}
               onChange={e => setMapelId(e.target.value)} data-pilih-mapel-tukar>
               {mapelOpsi.map(m => <option key={m.id + '-' + m.jadwal_id + '-' + (m.tanggal || '')}
                 value={lintasHari ? `${m.tanggal}:${m.jadwal_id}` : String(m.id)}>
                 {m.nama || m.kode} · {lintasHari ? `${m.tanggal} · ` : ''}sesi {m.sesi}{m.jam ? ` (${m.jam})` : ''}
               </option>)}
-            </select>
+            </Dropdown>
           </Field>
 
           {!lintasHari ? (
@@ -994,7 +975,7 @@ function ModalTukarMapel({ open, slot, tanggal, onClose, onSaved }) {
           </p>
           <Field label="Jadwal mapel tujuan" required
             hint="Hanya menampilkan mapel lain yang juga diampu akun Anda dan memiliki jumlah jam yang sama.">
-            <select className="input" value={targetId} disabled={loading || !opsi.length}
+            <Dropdown className="input" value={targetId} disabled={loading || !opsi.length}
               onChange={e => setTargetId(e.target.value)} data-pilih-tukar-mapel>
               <option value="">— pilih mapel dan jadwal tujuan —</option>
               {opsi.map(x => (
@@ -1002,7 +983,7 @@ function ModalTukarMapel({ open, slot, tanggal, onClose, onSaved }) {
                   {x.mapel_nama} · {x.hari_label}{x.tanggal ? ` ${x.tanggal}` : ''} · {x.sesi} · {x.jam}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </Field>
           {terpilih ? (
             <div className="rounded-xl border border-slate-200 bg-white p-3 text-[12px] text-slate-600">

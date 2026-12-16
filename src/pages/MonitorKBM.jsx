@@ -1,3 +1,5 @@
+import Dropdown from '../components/Dropdown';
+import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Clock, Eye, Image as ImageIcon, Loader2, RefreshCw,
@@ -201,7 +203,7 @@ export default function MonitorKBM({ ctx }) {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <input type="date" className="input !w-auto !py-1.5 text-[12px]" value={tanggal}
+          <DatePicker type="date" className="input !w-auto !py-1.5 text-[12px]" value={tanggal}
             onChange={e => { setTanggal(e.target.value); setTanggalMatriks(e.target.value); }} data-monitor-tanggal />
           <button className="btn-ghost btn-sm" onClick={() => { setTanggal(hariIni()); setTanggalMatriks(hariIni()); }} data-monitor-hari-ini>
             <CalendarClock size={14} /> Hari Ini
@@ -262,27 +264,27 @@ export default function MonitorKBM({ ctx }) {
 
       <Card title={`Matriks Jadwal Mengajar — ${d?.hari_matriks_label || ''}`}
         right={<div className="flex flex-wrap gap-1.5">
-          <input type="date" className="input !w-auto !py-1.5 text-[11.5px]" value={tanggalMatriks}
+          <DatePicker type="date" className="input !w-auto !py-1.5 text-[11.5px]" value={tanggalMatriks}
             onChange={e => { setTanggalMatriks(e.target.value); setNonaktifTerpilih([]); }} aria-label="Tanggal matriks jadwal"
             title="Pilih hari untuk melihat matriks jadwal mengajar" data-monitor-grid-tanggal />
-          <select className="input !w-auto !py-1.5 text-[11.5px]" value={gridMode}
+          <Dropdown className="input !w-auto !py-1.5 text-[11.5px]" value={gridMode}
             onChange={e => { setGridMode(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-mode>
             <option value="semua">Semua kelas</option>
             <option value="kelas">Pilih kelas</option>
             <option value="guru">Per guru</option>
-          </select>
+          </Dropdown>
           {gridMode === 'kelas' ? (
-            <select className="input !w-auto !py-1.5 text-[11.5px]" value={gridKelas}
+            <Dropdown className="input !w-auto !py-1.5 text-[11.5px]" value={gridKelas}
               onChange={e => { setGridKelas(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-kelas>
               {kelasMonitor.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </select>
+            </Dropdown>
           ) : null}
           {gridMode === 'guru' ? (
-            <select className="input !w-auto !py-1.5 text-[11.5px]" value={gridGuru}
+            <Dropdown className="input !w-auto !py-1.5 text-[11.5px]" value={gridGuru}
               onChange={e => { setGridGuru(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-guru>
               <option value="">Semua guru</option>
               {guruMonitor.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </select>
+            </Dropdown>
           ) : null}
         </div>}>
         {dapatPilihNonaktif ? (

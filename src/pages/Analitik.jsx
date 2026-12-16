@@ -1,12 +1,13 @@
+import DatePicker from '../components/DatePicker';
 import React, { useEffect, useState } from 'react';
 import {
-  BarChart3, Clock, MapPin, CalendarDays, Loader2, ShieldAlert, TriangleAlert, Gavel, Info
+  Clock, MapPin, CalendarDays, TriangleAlert, Gavel
 } from 'lucide-react';
-import { api, angka } from '../api';
-import { Alert, Card, Empty, Spinner, cx, useToast } from '../ui';
+import { api } from '../api';
+import { Card, Empty, Spinner, useToast } from '../ui';
 
 export default function Analitik({ ctx }) {
-  const { filters, refreshKey, boot } = ctx;
+  const { filters, refreshKey } = ctx;
   const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,7 +22,7 @@ export default function Analitik({ ctx }) {
   }, [filters.ta, range.from, range.to, refreshKey]);
 
   if (loading && !data) return <Spinner label="Mengolah pola pelanggaran…" />;
-  const pola = data?.pola || { byDay: [], byHour: [], byLokasi: [], perKategori: [], total: 0 };
+  const pola = data?.pola || { byDay: [], byHour: [], byLokasi: [], perKategori: [] };
   const maxDay = Math.max(1, ...pola.byDay.map(d => d.jml));
   const maxHour = Math.max(1, ...pola.byHour.map(d => d.jml));
   const maxLokasi = Math.max(1, ...pola.byLokasi.map(d => d.jml));
@@ -31,38 +32,21 @@ export default function Analitik({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Analitik Pola &amp; Tren Pelanggaran</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Olahan otomatis data pelanggaran: hari paling rawan, jam rawan, dan lokasi yang paling sering terjadi.
-            Gunakan untuk menyusun jadwal piket &amp; kebijakan pencegahan.
-          </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Dari
-            <input type="date" className="input mt-1 !w-auto !py-1.5 text-[12px]" value={range.from}
+            <DatePicker type="date" className="input mt-1 !w-auto !py-1.5 text-[12px]" value={range.from}
               onChange={e => setRange(r => ({ ...r, from: e.target.value }))} />
           </label>
           <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Sampai
-            <input type="date" className="input mt-1 !w-auto !py-1.5 text-[12px]" value={range.to}
+            <DatePicker type="date" className="input mt-1 !w-auto !py-1.5 text-[12px]" value={range.to}
               onChange={e => setRange(r => ({ ...r, to: e.target.value }))} />
           </label>
-          <span className="chip"><BarChart3 size={12} /> {angka(pola.total)} kejadian pelanggaran</span>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Insight icon={CalendarDays} title="Hari Paling Rawan" tone="orange"
-          value={pola.hariRawan?.[0] ? pola.hariRawan[0].label : '-'}
-          detail={pola.hariRawan?.map(d => `${d.label} ${d.jml}×`).join(' · ') || 'Belum ada data'} />
-        <Insight icon={Clock} title="Jam Paling Rawan" tone="rose"
-          value={pola.jamRawan?.[0] ? `${String(pola.jamRawan[0].hour).padStart(2, '0')}:00` : '-'}
-          detail={pola.jamRawan?.map(d => `${String(d.hour).padStart(2, '0')}:00 ${d.jml}×`).join(' · ') || 'Belum ada data'} />
-        <Insight icon={MapPin} title="Lokasi Paling Rawan" tone="sky"
-          value={pola.lokasiRawan?.[0] ? pola.lokasiRawan[0].label : '-'}
-          detail={pola.lokasiRawan?.map(d => `${d.label} ${d.jml}×`).join(' · ') || 'Belum ada data'} />
-      </div>
-
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Distribusi per Hari" subtitle="Jumlah kejadian pelanggaran tiap hari dalam sepekan">
+        <Card title="Distribusi per Hari">
           {pola.byDay.some(d => d.jml) ? (
             <div className="flex h-[190px] items-end gap-2">
               {pola.byDay.map(d => (
@@ -78,7 +62,7 @@ export default function Analitik({ ctx }) {
           ) : <Empty icon={CalendarDays} title="Belum ada data" />}
         </Card>
 
-        <Card title="Distribusi per Jam" subtitle="Jam 06.00–18.00 — menunjukkan waktu rawan kejadian">
+        <Card title="Distribusi per Jam">
           {pola.byHour.some(d => d.jml) ? (
             <div className="flex h-[190px] items-end gap-1">
               {pola.byHour.map(d => (
@@ -93,7 +77,7 @@ export default function Analitik({ ctx }) {
           ) : <Empty icon={Clock} title="Belum ada data jam" desc="Isi jam pada form input kejadian / buku penghubung." />}
         </Card>
 
-        <Card title="Distribusi per Lokasi" subtitle="Lokasi diambil dari field lokasi input kejadian & buku penghubung">
+        <Card title="Distribusi per Lokasi">
           {pola.byLokasi.length ? (
             <div className="space-y-2">
               {pola.byLokasi.map(l => (
@@ -112,7 +96,7 @@ export default function Analitik({ ctx }) {
           ) : <Empty icon={MapPin} title="Belum ada data lokasi" />}
         </Card>
 
-        <Card title="Kategori Pelanggaran Terbanyak" subtitle="Bentuk pelanggaran yang paling sering muncul">
+        <Card title="Kategori Pelanggaran Terbanyak">
           {pola.perKategori.length ? (
             <div className="tbl-wrap max-h-[240px]">
               <table className="tbl">
@@ -133,7 +117,7 @@ export default function Analitik({ ctx }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Rekomendasi Sanksi Otomatis" subtitle="Diatur Administrator di Pengaturan → Lokasi & Sanksi">
+        <Card title="Rekomendasi Sanksi Otomatis">
           <div className="space-y-2">
             {(data?.sanksi_rules || []).map(r => {
               const jumlah = (data?.sanksiRekap || []).find(x => x.label === r.label);
@@ -151,7 +135,7 @@ export default function Analitik({ ctx }) {
           </div>
         </Card>
 
-        <Card title="Sebaran Status Disiplin" subtitle="Kontribusi tiap kelas terhadap poin pelanggaran">
+        <Card title="Sebaran Status Disiplin">
           <div className="grid gap-2 sm:grid-cols-2">
             {(data?.statusDist || []).map(s => (
               <div key={s.label} className="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2">
@@ -173,29 +157,6 @@ export default function Analitik({ ctx }) {
             </table>
           </div>
         </Card>
-      </div>
-
-      {pola.tanpaJam || pola.tanpaLokasi ? (
-        <Alert tone="info" title="Lengkapi data untuk analitik lebih akurat">
-          {pola.tanpaJam} kejadian belum memiliki jam dan {pola.tanpaLokasi} kejadian belum memiliki lokasi.
-          Data lama tetap terhitung pada analitik, namun tidak masuk grafik jam/lokasi.
-        </Alert>
-      ) : null}
-    </div>
-  );
-}
-
-function Insight({ icon: Icon, title, value, detail, tone }) {
-  const tones = { orange: 'from-orange-500 to-amber-500', rose: 'from-rose-500 to-orange-500', sky: 'from-sky-500 to-cyan-500' };
-  return (
-    <div className="card flex items-start gap-3 p-4">
-      <div className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-soft', tones[tone])}>
-        <Icon size={18} />
-      </div>
-      <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{title}</p>
-        <p className="truncate text-[16px] font-extrabold leading-tight text-slate-800">{value}</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{detail}</p>
       </div>
     </div>
   );

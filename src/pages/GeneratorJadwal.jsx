@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, CalendarRange, CheckCircle2, Home, Loader2, Pencil, Plus, RefreshCw, Save, Sparkles,
@@ -329,11 +330,11 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
                       <td className="px-2 py-1">{asli?.kelas_nama || b.kelas_id}</td>
                       <td className="px-2 py-1">{asli?.mapel_nama || b.mapel_id}</td>
                       <td className="px-2 py-1">
-                        <select className="input !py-1" disabled={!bolehUbah} value={b.guru_id || ''} data-beban-guru={i}
+                        <Dropdown className="input !py-1" disabled={!bolehUbah} value={b.guru_id || ''} data-beban-guru={i}
                           onChange={e => setBebanState(v => v.map((x, j) => j === i ? { ...x, guru_id: e.target.value ? Number(e.target.value) : '' } : x))}>
                           <option value="">(pilih guru)</option>
                           {guru.map(g => <option key={g.guru_id} value={g.guru_id}>{g.nama}</option>)}
-                        </select>
+                        </Dropdown>
                       </td>
                       <td className="px-2 py-1 text-center">
                         <input className="input !w-16 !py-1 text-center" type="number" min="0" max="40" disabled={!bolehUbah}
@@ -479,9 +480,9 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
               <Field label={ruangEditId ? 'Ubah Nama Ruang' : 'Nama Ruang'}><input className="input" value={ruangBaru.nama} placeholder="Lab IPA"
                 onChange={e => setRuangBaru(v => ({ ...v, nama: e.target.value }))} data-ruang-nama /></Field>
               <Field label="Jenis">
-                <select className="input" value={ruangBaru.jenis} onChange={e => setRuangBaru(v => ({ ...v, jenis: e.target.value }))}>
+                <Dropdown className="input" value={ruangBaru.jenis} onChange={e => setRuangBaru(v => ({ ...v, jenis: e.target.value }))}>
                   {['kelas', 'lab', 'lapangan', 'aula', 'lain'].map(j => <option key={j} value={j}>{j}</option>)}
-                </select>
+                </Dropdown>
               </Field>
               <Field label="Kapasitas"><input className="input" type="number" min="0" value={ruangBaru.kapasitas}
                 onChange={e => setRuangBaru(v => ({ ...v, kapasitas: e.target.value }))} /></Field>
@@ -638,16 +639,16 @@ function TambahBeban({ kelas, mapel, guru, beban, onTambah }) {
     <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-2.5" data-tambah-beban>
       <p className="mb-1.5 text-[11.5px] font-bold text-slate-700">Tambah Baris Beban</p>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_90px_1fr_auto]">
-        <select className="input !py-1" value={kelasId} onChange={e => setKelasId(e.target.value)} data-beban-kelas-baru>
+        <Dropdown className="input !py-1" value={kelasId} onChange={e => setKelasId(e.target.value)} data-beban-kelas-baru>
           {kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-        </select>
-        <select className="input !py-1" value={mapelId} onChange={e => setMapelId(e.target.value)} data-beban-mapel-baru>
+        </Dropdown>
+        <Dropdown className="input !py-1" value={mapelId} onChange={e => setMapelId(e.target.value)} data-beban-mapel-baru>
           {mapel.map(m => <option key={m.id} value={m.id}>{m.nama}</option>)}
-        </select>
-        <select className="input !py-1" value={guruId} onChange={e => setGuruId(e.target.value)}>
+        </Dropdown>
+        <Dropdown className="input !py-1" value={guruId} onChange={e => setGuruId(e.target.value)}>
           <option value="">(guru otomatis)</option>
           {guru.map(g => <option key={g.guru_id} value={g.guru_id}>{g.nama}</option>)}
-        </select>
+        </Dropdown>
         <input className="input !py-1 text-center" type="number" min="0" max="40" value={jam}
           onChange={e => setJam(e.target.value)} title="Jam per pekan" />
         <input className="input !py-1" value={ruang} placeholder="Ruang (opsional)" onChange={e => setRuang(e.target.value)} />
