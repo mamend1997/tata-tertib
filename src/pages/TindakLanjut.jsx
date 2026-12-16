@@ -1,5 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
+import TimePicker from '../components/TimePicker';
+import ExportMenu from '../components/ExportMenu';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock, CheckCircle2, ClipboardList, Download, HeartHandshake, Loader2, Plus, Printer, Search,
@@ -78,18 +80,23 @@ export default function TindakLanjut({ ctx }) {
   }, [data]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-page="tindak-lanjut">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Catatan Tindak Lanjut &amp; Pendekatan Siswa</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost btn-sm" onClick={() => openDoc('/api/tindak-lanjut/cetak')} data-cetak-tl>
-            <Printer size={14} /> Cetak / Simpan PDF
-          </button>
-          <a className="btn-ghost btn-sm" href={docUrl('/api/tindak-lanjut/word')} data-word-tl>
-            <Download size={14} /> Word (.docx)
-          </a>
+          <ExportMenu data-export-menu="tindak-lanjut" items={[
+            {
+              key: 'pdf', label: 'PDF / Cetak', icon: Printer,
+              onSelect: () => openDoc('/api/tindak-lanjut/cetak'),
+              attributes: { 'data-cetak-tl': '' }
+            },
+            {
+              key: 'word', label: 'Word (.docx)', icon: Download, download: true,
+              href: docUrl('/api/tindak-lanjut/word'), attributes: { 'data-word-tl': '' }
+            }
+          ]} />
         </div>
       </div>
 
@@ -104,10 +111,20 @@ export default function TindakLanjut({ ctx }) {
         <Card title="Catat Hasil Pendekatan" subtitle="Tanggal & jam terisi otomatis, dapat disesuaikan" className="h-fit">
           {can('tindak_lanjut', 'write') ? (
             <form onSubmit={simpan} className="space-y-3">
-              <Field label="Tanggal & Jam Tindak Lanjut" required>
-                <input type="datetime-local" className="input" value={form.tanggal} required
-                  onChange={e => setForm(v => ({ ...v, tanggal: e.target.value }))} />
-              </Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Tanggal Tindak Lanjut" required>
+                  <div data-tindak-lanjut-tanggal>
+                    <DatePicker type="date" className="input" required value={form.tanggal.slice(0, 10)}
+                      onChange={e => setForm(v => ({ ...v, tanggal: `${e.target.value}T${v.tanggal.slice(11, 16) || '00:00'}` }))} />
+                  </div>
+                </Field>
+                <Field label="Jam Tindak Lanjut" required>
+                  <div data-tindak-lanjut-jam>
+                    <TimePicker type="time" className="input" required value={form.tanggal.slice(11, 16)}
+                      onChange={e => setForm(v => ({ ...v, tanggal: `${v.tanggal.slice(0, 10)}T${e.target.value}` }))} />
+                  </div>
+                </Field>
+              </div>
               <MultiStudentPicker label="Pilih Siswa" required value={form.siswa_ids} all
                 onChange={(ids) => setForm(v => ({ ...v, siswa_ids: ids }))}
                 hint="Bisa memilih beberapa siswa sekaligus (pendekatan kelompok)." />

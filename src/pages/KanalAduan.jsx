@@ -1,8 +1,9 @@
 import Dropdown from '../components/Dropdown';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle, CheckCircle2, Copy, Download, FileSpreadsheet, HeartPulse, Link2, Loader2,
-  Printer, RefreshCw, Save, Search, Share2, Shield, ShieldAlert, ShieldCheck, Trash2, UserRound, Users
+  Printer, RefreshCw, Save, Search, Share2, Shield, ShieldAlert, ShieldCheck, Trash2, UserRound, Users, X
 } from 'lucide-react';
 import { api, docUrl, openDoc, tglPendek } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
@@ -143,6 +144,7 @@ export default function KanalAduan({ ctx }) {
 
   const counts = data?.counts || { semua: 0, baru: 0, diproses: 0, selesai: 0 };
   const rows = data?.rows || [];
+  const semuaTerpilih = rows.length > 0 && pilih.length === rows.length;
 
   return (
     <div className="space-y-4" data-page="kanal-aduan">
@@ -178,9 +180,6 @@ export default function KanalAduan({ ctx }) {
                   {busy === 'reset' ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Reset QR (QR lama tidak berlaku lagi)
                 </button>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-                Siswa memindai QR lalu mengisi nama, kelas, dan tanggal lahir. Aduan langsung masuk ke daftar di bawah.
-              </p>
             </div>
           </div>
         </Card>
@@ -222,39 +221,23 @@ export default function KanalAduan({ ctx }) {
         title="Aduan Masuk"
         subtitle="Hanya aduan yang dikirim melalui QR/tautan Anda yang tampil di sini."
         right={
-          <div className="flex flex-wrap items-center gap-2">
-            <a className="btn-ghost btn-sm" href={docUrl('/api/aduan/export')} data-export-aduan>
-              <FileSpreadsheet size={14} /> Unduh Excel
-            </a>
-            <button className="btn-ghost btn-sm" onClick={() => openDoc('/api/aduan/cetak?status=' + status + (q ? '&q=' + encodeURIComponent(q) : ''))} data-cetak-aduan>
-              <Printer size={14} /> Cetak / Simpan PDF
-            </button>
-            <a className="btn-primary btn-sm !bg-emerald-600 !border-emerald-600 hover:!brightness-95"
-              href={docUrl('/api/aduan/word?status=' + status + (q ? '&q=' + encodeURIComponent(q) : ''))} data-word-aduan>
-              <Download size={14} /> Word (.docx)
-            </a>
-          </div>
+          <ExportMenu data-export-menu="aduan" items={[
+            {
+              key: 'excel', label: 'Excel (.xlsx)', icon: FileSpreadsheet, download: true,
+              href: docUrl('/api/aduan/export'), attributes: { 'data-export-aduan': '' }
+            },
+            {
+              key: 'pdf', label: 'PDF / Cetak', icon: Printer,
+              onSelect: () => openDoc('/api/aduan/cetak?status=' + status + (q ? '&q=' + encodeURIComponent(q) : '')),
+              attributes: { 'data-cetak-aduan': '' }
+            },
+            {
+              key: 'word', label: 'Word (.docx)', icon: Download, download: true,
+              href: docUrl('/api/aduan/word?status=' + status + (q ? '&q=' + encodeURIComponent(q) : '')),
+              attributes: { 'data-word-aduan': '' }
+            }
+          ]} />
         }>
-        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2">
-          <label className="flex items-center gap-2 text-[12px] font-bold text-slate-600">
-            <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-              checked={rows.length > 0 && pilih.length === rows.length}
-              onChange={e => setPilih(e.target.checked ? rows.map(r => r.id) : [])}
-              data-aduan-all="1" />
-            Pilih Semua
-          </label>
-          <span className="text-[12px] font-semibold text-slate-500">
-            Terpilih: <b className="text-orange-700" data-aduan-count>{pilih.length}</b>
-          </span>
-          {pilih.length ? (
-            <button className="chip !py-0.5 hover:!border-orange-300" onClick={() => setPilih([])}>Bersihkan</button>
-          ) : null}
-          <button className="btn-danger btn-sm ml-auto" disabled={!pilih.length || busyHapus || readOnly}
-            onClick={() => hapusAduan(pilih)} data-aduan-hapus="1">
-            {busyHapus ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
-          </button>
-        </div>
-
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1.5">
             {TABS.map(t => (
@@ -308,6 +291,26 @@ export default function KanalAduan({ ctx }) {
           </div>
         )}
       </Card>
+
+      {pilih.length > 0 ? (
+        <div className="fixed bottom-5 left-1/2 z-[80] flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+          data-aduan-bulk-bar>
+          <span className="px-1 text-[13px] font-semibold text-slate-700">
+            Terpilih: <b className="text-orange-700" data-aduan-count>{pilih.length}</b>
+          </span>
+          <button className="btn-ghost btn-sm" disabled={readOnly}
+            onClick={() => setPilih(semuaTerpilih ? [] : rows.map(r => r.id))} data-aduan-all="1">
+            {semuaTerpilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          <button className="btn-danger btn-sm" disabled={busyHapus || readOnly}
+            onClick={() => hapusAduan(pilih)} data-aduan-hapus="1">
+            {busyHapus ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+          </button>
+          <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setPilih([])} data-aduan-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       <Modal open={!!detail} onClose={() => setDetail(null)} size="lg"
         title={detail ? `Aduan dari ${detail.nama_siswa || 'Siswa'}` : ''}

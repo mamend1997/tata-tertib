@@ -129,23 +129,23 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.click('aside nav button:has-text("Kategori Poin")');
     await page.waitForTimeout(900);
     ok('halaman Kategori Poin terbuka', (await page.locator('text=Kategori Poin').count()) > 0);
-    ok('tombol "Template Excel" tersedia', (await page.locator('a:has-text("Template Excel")').count()) > 0);
+    ok('template tidak lagi tampil sebagai tombol di halaman',
+      await page.locator('a:has-text("Template Excel")').count() === 0);
     ok('tombol "Import Kategori" tersedia', (await page.locator('button:has-text("Import Kategori")').count()) > 0);
 
-    /* unduh template lewat tautan */
-    const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
-    await page.click('a:has-text("Template Excel")');
-    const download = await dl;
-    ok('template dapat diunduh dari UI', !!download && /\.xlsx$/i.test(download.suggestedFilename() || ''),
-      download ? download.suggestedFilename() : 'tidak ada unduhan');
-
-    /* buka modal import */
+    /* template tersedia di dalam popup import */
     await page.click('button:has-text("Import Kategori")');
     await page.waitForTimeout(700);
     const modalTxt = await page.locator('body').innerText();
     ok('modal import terbuka', /Import Kategori Poin dari Excel/i.test(modalTxt), modalTxt.slice(0, 80));
     ok('modal menampilkan petunjuk import', /Cara import/i.test(modalTxt));
-    ok('modal menyediakan tombol unduh template', (await page.locator('a:has-text("Template Excel")').count()) >= 2);
+    ok('modal menyediakan tautan unduh template',
+      await page.locator('[data-modal-title="Import Kategori Poin dari Excel"] a:has-text("Template Excel")').count() === 1);
+    const dl = page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+    await page.locator('[data-modal-title="Import Kategori Poin dari Excel"] a:has-text("Template Excel")').click();
+    const download = await dl;
+    ok('template dapat diunduh dari UI', !!download && /\.xlsx$/i.test(download.suggestedFilename() || ''),
+      download ? download.suggestedFilename() : 'tidak ada unduhan');
 
     /* siapkan berkas uji & unggah */
     const rows = [

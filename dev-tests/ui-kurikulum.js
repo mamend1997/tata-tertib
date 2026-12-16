@@ -226,16 +226,32 @@ const BULAN = TODAY.slice(0, 7);
     ok('Program Layanan BK: tautan Word tersedia', /\/api\/bk\/layanan\/word/.test(wordHref || ''), wordHref);
 
     await page.goto(BASE + '/#/aduan');
-    await page.waitForSelector('[data-cetak-aduan]', { timeout: 20000 });
+    await page.waitForSelector('[data-export-trigger="aduan"]', { timeout: 20000 });
     await page.waitForTimeout(600);
-    ok('Kanal Aduan: tombol Cetak PDF tersedia', (await page.locator('[data-cetak-aduan]').count()) === 1);
-    ok('Kanal Aduan: tautan Word tersedia', /\/api\/aduan\/word/.test(await page.getAttribute('[data-word-aduan]', 'href') || ''));
+    ok('panduan pemindaian QR disembunyikan dari kartu',
+      !(await page.locator('[data-page="kanal-aduan"]').innerText()).includes('Siswa memindai QR lalu mengisi nama'));
+    ok('Kanal Aduan: satu dropdown ekspor tersedia',
+      await page.locator('[data-export-trigger="aduan"]').count() === 1
+        && await page.locator('[data-cetak-aduan]').count() === 0);
+    await page.locator('[data-export-trigger="aduan"]').click();
+    ok('Kanal Aduan: menu ekspor menyediakan Excel, PDF, dan Word',
+      await page.locator('[data-export-aduan]').count() === 1 && await page.locator('[data-cetak-aduan]').count() === 1
+        && /\/api\/aduan\/word/.test(await page.getAttribute('[data-word-aduan]', 'href') || ''));
 
     await page.goto(BASE + '/#/tindak_lanjut');
-    await page.waitForSelector('[data-cetak-tl]', { timeout: 20000 });
+    await page.waitForSelector('[data-export-trigger="tindak-lanjut"]', { timeout: 20000 });
     await page.waitForTimeout(600);
-    ok('Tindak Lanjut: tombol Cetak PDF tersedia', (await page.locator('[data-cetak-tl]').count()) === 1);
-    ok('Tindak Lanjut: tautan Word tersedia', /\/api\/tindak-lanjut\/word/.test(await page.getAttribute('[data-word-tl]', 'href') || ''));
+    ok('tanggal dan jam tindak lanjut memakai field custom terpisah',
+      await page.locator('[data-tindak-lanjut-tanggal] [data-date-picker-trigger]').count() === 1
+        && await page.locator('[data-tindak-lanjut-jam] [data-time-picker-trigger]').count() === 1
+        && await page.locator('input[type="datetime-local"]').count() === 0);
+    ok('Tindak Lanjut: satu dropdown ekspor tersedia',
+      await page.locator('[data-export-trigger="tindak-lanjut"]').count() === 1
+        && await page.locator('[data-cetak-tl]').count() === 0);
+    await page.locator('[data-export-trigger="tindak-lanjut"]').click();
+    ok('Tindak Lanjut: menu menyediakan PDF dan Word',
+      await page.locator('[data-cetak-tl]').count() === 1
+        && /\/api\/tindak-lanjut\/word/.test(await page.getAttribute('[data-word-tl]', 'href') || ''));
 
     /* ================= 7. MOBILE 390px ================= */
     console.log('\n== 7. MOBILE 390px ==');

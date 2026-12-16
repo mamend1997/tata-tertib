@@ -1,7 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckSquare, Download, Loader2, Lock, Pencil, Plus, Save, ShieldCheck, Trash2, Upload, UserCog, Users, X } from 'lucide-react';
-import { api, inisial, docUrl } from '../api';
+import { Loader2, Lock, Pencil, Plus, Save, ShieldCheck, Trash2, Upload, UserCog, Users, X } from 'lucide-react';
+import { api, inisial } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
@@ -26,8 +26,9 @@ export default function Pengguna({ ctx }) {
   useEffect(() => { setSelected([]); }, [refreshKey]);
 
   const rowsAll = data?.rows || [];
-  const semuaDipilih = rowsAll.length > 0 && selected.length === rowsAll.length;
-  const toggleAll = () => setSelected(semuaDipilih ? [] : rowsAll.map(u => u.id));
+  const selectableRows = rowsAll.filter(u => u.id !== boot.user.id);
+  const semuaDipilih = selectableRows.length > 0 && selectableRows.every(u => selected.includes(u.id));
+  const toggleAll = () => setSelected(semuaDipilih ? [] : selectableRows.map(u => u.id));
   const toggleRow = id => setSelected(list => list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
 
   async function hapusMasal() {
@@ -83,38 +84,19 @@ export default function Pengguna({ ctx }) {
           <h2 className="text-[19px] font-extrabold text-slate-800">Akun Pengguna & Hak Akses</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a className="btn-ghost" href={docUrl('/api/users-template.xlsx')} download><Download size={15} /> Template</a>
           {can('pengguna', 'write') ? (
-            <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Akun Guru</button>
+            <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Akun</button>
           ) : null}
           {can('pengguna', 'write') ? <button className="btn-primary" onClick={() => setEdit({ role: 'guru_bk', aktif: 1 })} data-guide-target="setup-user-add" data-tour-id="btn-tambah-guru"><Plus size={15} /> Tambah Akun</button> : null}
         </div>
       </div>
 
       <Card title="Daftar Akun" subtitle={`${rows.length} akun terdaftar`}>
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-          <span className="flex items-center gap-1.5 text-[12px] font-bold text-slate-600">
-            <CheckSquare size={14} className="text-orange-500" /> {selected.length} akun dipilih
-          </span>
-          {selected.length ? (
-            <button onClick={() => setSelected([])} className="chip !py-0.5 hover:!border-orange-300"><X size={11} /> Bersihkan</button>
-          ) : null}
-          <div className="ml-auto">
-            {can('pengguna', 'delete') ? (
-              <button className="btn-danger btn-sm" disabled={!selected.length || bulkBusy} onClick={hapusMasal}>
-                {bulkBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Masal
-              </button>
-            ) : null}
-          </div>
-        </div>
         {rows.length ? (
           <div className="tbl-wrap max-h-[52vh]">
-            <table className="tbl">
+            <table className="tbl" data-users-table>
               <thead><tr>
-                <th className="w-9 text-center">
-                  <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600" checked={semuaDipilih}
-                    onChange={toggleAll} title={semuaDipilih ? 'Batalkan pilih semua' : 'Pilih semua'} />
-                </th>
+                <th className="w-9 text-center"></th>
                 <th>Nama Pengguna</th><th>Jabatan</th><th>Username</th><th>Kata Sandi</th><th>Role</th><th>Status</th><th className="w-24">Aksi</th>
               </tr></thead>
               <tbody>
@@ -161,6 +143,27 @@ export default function Pengguna({ ctx }) {
           </div>
         ) : <Empty icon={Users} title="Belum ada akun" />}
       </Card>
+
+      {selected.length > 0 ? (
+        <div className="fixed bottom-5 left-1/2 z-[80] flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+          data-users-bulk-bar>
+          <span className="px-1 text-[13px] font-semibold text-slate-700">
+            Terpilih: <b className="text-orange-700" data-users-count>{selected.length}</b>
+          </span>
+          <button className="btn-ghost btn-sm" disabled={!selectableRows.length}
+            onClick={toggleAll} data-users-all="1">
+            {semuaDipilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          {can('pengguna', 'delete') ? (
+            <button className="btn-danger btn-sm" disabled={bulkBusy} onClick={hapusMasal} data-users-delete>
+              {bulkBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+            </button>
+          ) : null}
+          <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setSelected([])} data-users-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       <Card title="Matriks Hak Akses per Role" subtitle="Centang izin untuk setiap fitur. Administrator selalu memiliki akses penuh."
         right={can('pengguna', 'write') && roleTab !== 'admin' ? (

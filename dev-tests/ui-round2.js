@@ -121,16 +121,28 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== IMPORT AKUN GURU & HAPUS MASAL ==');
     await page.click('aside nav button:has-text("Akun Pengguna")');
     await page.waitForSelector('text=Daftar Akun');
-    ok('tombol Import Akun Guru', (await page.locator('button:has-text("Import Akun Guru")').count()) > 0);
-    ok('tombol Template akun guru', (await page.locator('a:has-text("Template")').count()) > 0);
-    ok('tombol Hapus Masal', (await page.locator('button:has-text("Hapus Masal")').count()) > 0);
-    const userChecks = page.locator('table.tbl tbody input[type="checkbox"]');
+    ok('tombol Import Akun tanpa template terpisah',
+      await page.locator('button:has-text("Import Akun")').count() === 1
+        && await page.locator('a:has-text("Template")').count() === 0);
+    const userChecks = page.locator('[data-users-table] tbody input[type="checkbox"]');
     ok('checkbox baris akun tersedia', (await userChecks.count()) > 5, String(await userChecks.count()));
-    await page.locator('table.tbl thead input[type="checkbox"]').check();
-    ok('pilih semua akun', /\d+ akun dipilih/.test(await page.locator('text=/\\d+ akun dipilih/').first().innerText()));
-    await page.locator('table.tbl thead input[type="checkbox"]').uncheck();
-    await page.click('button:has-text("Import Akun Guru")');
-    await page.waitForSelector('text=Import Akun Guru / Pegawai dari Excel');
+    const selectableChecks = page.locator('[data-users-table] tbody input[type="checkbox"]:not(:disabled)');
+    await selectableChecks.first().check();
+    await page.waitForSelector('[data-users-bulk-bar]');
+    ok('bar akun menampilkan pilih semua, hapus terpilih, dan close',
+      await page.locator('[data-users-all]').count() === 1
+        && await page.locator('[data-users-delete]').count() === 1
+        && await page.locator('[data-users-close]').count() === 1);
+    await page.locator('[data-users-all]').click();
+    ok('pilih semua memilih seluruh akun yang dapat dihapus',
+      await selectableChecks.evaluateAll(els => els.filter(el => el.checked).length === els.length));
+    await page.locator('[data-users-close]').click();
+    ok('close menyembunyikan bar dan membatalkan pilihan',
+      await page.locator('[data-users-bulk-bar]').count() === 0);
+    await page.click('button:has-text("Import Akun")');
+    await page.waitForSelector('text=Import Akun Pengguna / Pegawai dari Excel');
+    ok('template tersedia di dalam popup import',
+      await page.locator('[data-modal-title="Import Akun Pengguna / Pegawai dari Excel"] a:has-text("Template Excel")').count() === 1);
     await page.keyboard.press('Escape');
 
     console.log('\n== PROFIL AKUN ==');

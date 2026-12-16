@@ -1,7 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, Download, Loader2, Pencil, Plus, Trash2, TriangleAlert, Upload } from 'lucide-react';
-import { api, docUrl } from '../api';
+import { Award, Loader2, Pencil, Plus, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
+import { api } from '../api';
 import { Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
@@ -54,10 +54,7 @@ export default function Kategori({ ctx }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {can('kategori', 'view') ? (
-            <>
-              <a className="btn-ghost" href={docUrl('/api/kategori-template.xlsx')} download><Download size={15} /> Template Excel</a>
-              {can('kategori', 'write') ? <button className="btn-soft" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Kategori</button> : null}
-            </>
+            can('kategori', 'write') ? <button className="btn-soft" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Kategori</button> : null
           ) : null}
           {can('kategori', 'write') ? (
             <>
@@ -66,24 +63,6 @@ export default function Kategori({ ctx }) {
             </>
           ) : null}
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-        <label className="flex items-center gap-2 text-[12px] font-bold text-slate-600">
-          <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600" checked={semuaDipilih}
-            onChange={toggleSemua} data-kategori-all="1" />
-          Pilih Semua
-        </label>
-        <span className="text-[12px] font-semibold text-slate-500">
-          Terpilih: <b className="text-orange-700" data-kategori-count="1">{pilih.length}</b>
-        </span>
-        {pilih.length ? (
-          <button className="chip !py-0.5 hover:!border-orange-300" onClick={() => setPilih([])}>Bersihkan</button>
-        ) : null}
-        <button className="btn-danger btn-sm ml-auto" disabled={!pilih.length || busy || !can('kategori', 'delete')}
-          onClick={hapusMasal} data-kategori-hapus="1">
-          {busy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
-        </button>
       </div>
 
       {loading ? <Spinner /> : (
@@ -98,6 +77,25 @@ export default function Kategori({ ctx }) {
             onAdd={can('kategori', 'write') ? () => setEdit({ jenis: 'prestasi', poin: 10 }) : null} />
         </div>
       )}
+
+      {pilih.length > 0 ? (
+        <div className="fixed bottom-5 left-1/2 z-[80] flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+          data-kategori-bulk-bar>
+          <span className="px-1 text-[13px] font-semibold text-slate-700">
+            Terpilih: <b className="text-orange-700" data-kategori-count="1">{pilih.length}</b>
+          </span>
+          <button className="btn-ghost btn-sm" onClick={toggleSemua} data-kategori-all="1">
+            {semuaDipilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          <button className="btn-danger btn-sm" disabled={busy || !can('kategori', 'delete')}
+            onClick={hapusMasal} data-kategori-hapus="1">
+            {busy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+          </button>
+          <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setPilih([])} data-kategori-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       <FormKategori open={!!edit} row={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); bump(); }} toast={toast} />
 

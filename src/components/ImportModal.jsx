@@ -35,7 +35,7 @@ const JENIS = {
     ]
   },
   users: {
-    label: 'Akun Guru / Pegawai',
+    label: 'Akun Pengguna / Pegawai',
     template: '/api/users-template.xlsx',
     endpoint: '/api/users/import',
     cols: [

@@ -250,18 +250,22 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await page.locator('[data-tbl="riwayat"] tbody tr').count()) < totalRow);
 
     console.log('\n== KATEGORI: CEKLIS & HAPUS TERPILIH ==');
-    /* navigasi langsung (label sidebar bisa ambigu dengan "Soal & Kategori Asesmen") */
+    /* navigasi langsung */
     await page.goto(BASE + '/#/kategori', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('[data-kategori-all]', { timeout: 20000 });
-    ok('tombol Pilih Semua tersedia', (await page.locator('[data-kategori-all]').count()) === 1);
-    ok('tombol Hapus Terpilih tersedia', (await page.locator('[data-kategori-hapus]').count()) === 1);
+    await page.waitForSelector('[data-kategori-item]', { timeout: 20000 });
+    ok('bar pilihan massal tersembunyi sebelum kategori dipilih', await page.locator('[data-kategori-bulk-bar]').count() === 0);
     await page.locator('[data-kategori-item]').first().check();
     ok('penghitung terpilih berubah', (await page.locator('[data-kategori-count]').innerText()).trim() === '1');
-    await page.locator('[data-kategori-all]').check();
+    ok('bar pilihan menampilkan pilih semua, hapus, dan close',
+      await page.locator('[data-kategori-all]').count() === 1
+        && await page.locator('[data-kategori-hapus]').count() === 1
+        && await page.locator('[data-kategori-close]').count() === 1);
+    await page.locator('[data-kategori-all]').click();
     const semuaKat = await page.locator('[data-kategori-item]').count();
     ok('pilih semua mencentang semua kategori',
       (await page.locator('[data-kategori-item]:checked').count()) === semuaKat, String(semuaKat));
-    await page.locator('[data-kategori-all]').uncheck();
+    await page.locator('[data-kategori-all]').click();
+    ok('batalkan pilih semua mengosongkan pilihan', await page.locator('[data-kategori-item]:checked').count() === 0);
 
     console.log('\n== DATA SISWA: WHATSAPP MASAL & RIWAYAT ==');
     await page.click('aside nav button:has-text("Data Siswa")');

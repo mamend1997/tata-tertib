@@ -255,7 +255,15 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(1500);
     const jmlAduan = await page.locator('[data-aduan-item]').count();
     ok('setiap baris aduan punya ceklis', jmlAduan >= 2, String(jmlAduan));
-    ok('tombol Pilih Semua tersedia', await page.locator('[data-aduan-all]').count() > 0);
+    ok('bar pilihan tersembunyi sampai aduan dipilih', await page.locator('[data-aduan-bulk-bar]').count() === 0);
+    await page.locator('[data-aduan-item]').first().check();
+    await page.waitForSelector('[data-aduan-bulk-bar]');
+    ok('bar menampilkan pilih semua, hapus, dan close',
+      await page.locator('[data-aduan-all]').count() === 1 && await page.locator('[data-aduan-hapus]').count() === 1
+        && await page.locator('[data-aduan-close]').count() === 1);
+    await page.click('[data-aduan-close]');
+    ok('close menyembunyikan bar pilihan', await page.locator('[data-aduan-bulk-bar]').count() === 0);
+    await page.locator('[data-aduan-item]').first().check();
     await page.click('[data-aduan-all]');
     await page.waitForTimeout(400);
     ok('penghitung terpilih mengikuti pilihan', (await page.textContent('[data-aduan-count]'))?.trim() === String(jmlAduan),

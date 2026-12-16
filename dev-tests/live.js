@@ -64,8 +64,13 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     // Pengguna: import akun
     await p.click('aside nav button:has-text("Akun Pengguna")');
     await p.waitForSelector('text=Daftar Akun');
-    ok('import akun guru + hapus masal', (await p.locator('button:has-text("Import Akun Guru")').count()) > 0 &&
-      (await p.locator('button:has-text("Hapus Masal")').count()) > 0);
+    const userSelect = p.locator('[data-users-table] tbody input[type="checkbox"]:not(:disabled)').first();
+    await userSelect.check();
+    await p.waitForSelector('[data-users-bulk-bar]');
+    ok('import akun + bar hapus terpilih',
+      (await p.locator('button:has-text("Import Akun")').count()) > 0 &&
+      (await p.locator('[data-users-delete]').count()) === 1);
+    await p.locator('[data-users-close]').click();
     // Profil
     await p.click('[data-user-menu-toggle]');
     await p.click('[data-profile-open]');
