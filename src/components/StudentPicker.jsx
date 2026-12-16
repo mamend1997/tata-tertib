@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { api } from '../api';
 import { cx } from '../ui';
 
@@ -122,7 +122,7 @@ export default function StudentPicker({
           onKeyDown={onKeyDown}
           aria-autocomplete="list" aria-expanded={open}
         />
-        {busy ? <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-orange-500" /> : null}
+        {busy ? <span className="skeleton-shimmer absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full" role="status" aria-label="Mencari siswa" /> : null}
         {open ? (
           <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
             {showHintOnly ? (

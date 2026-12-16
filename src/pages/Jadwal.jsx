@@ -1983,7 +1983,7 @@ function ModalPublik({ open, onClose, data, onChanged }) {
               <div className="flex flex-col gap-4 sm:flex-row">
                 <div className="mx-auto grid h-[172px] w-[172px] shrink-0 place-items-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm" data-qr-jadwal>
                   {qr?.qr?.svg ? <div className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.qr.svg }} />
-                    : <Loader2 size={18} className="animate-spin text-slate-300" />}
+                    : <div className="skeleton-shimmer h-32 w-32 rounded-xl" role="status" aria-label="Memuat QR jadwal" />}
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex gap-2">

@@ -1,5 +1,6 @@
 'use strict';
 /* Uji UI ronde 21 (Playwright):
+   - Loader modul bersama memakai skeleton shimmer
    - Form slot: guru pengampu TERKUNCI (tidak ada select guru)
    - Tab Mata Pelajaran: guru pengampu, import, dan hapus massal dari bilah pilihan
    - Matriks: 3 mode tampilan (per kelas/semua kelas/per guru), hapus massal & sticky header
@@ -53,6 +54,21 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.click('button[type="submit"]');
     await page.waitForSelector('aside, nav', { timeout: 15000 });
     await page.waitForTimeout(600);
+
+    await page.route('**/api/analitik**', async route => {
+      await new Promise(resolve => setTimeout(resolve, 900));
+      await route.continue();
+    });
+    await page.goto(BASE + '/#/analitik');
+    await page.waitForSelector('[data-skeleton-loading]', { timeout: 5000 });
+    const sharedLoader = await page.locator('[data-skeleton-loading]').evaluate(el => ({
+      shimmer: el.querySelectorAll('.skeleton-shimmer').length,
+      spinner: !!el.querySelector('.animate-spin'),
+      accessible: el.getAttribute('aria-busy') === 'true' && !!el.querySelector('.sr-only')
+    }));
+    ok('loader modul bersama memakai skeleton shimmer', sharedLoader.shimmer > 0 && !sharedLoader.spinner && sharedLoader.accessible, JSON.stringify(sharedLoader));
+    await page.waitForSelector('[data-skeleton-loading]', { state: 'detached', timeout: 10000 });
+    await page.unroute('**/api/analitik**');
 
     /* ---------------- siapkan data: sesi 3 jam + slot ---------------- */
     const setup = await page.evaluate(async ({ hari, mulai, selesai, mulai2, selesai2, mulai3, selesai3 }) => {

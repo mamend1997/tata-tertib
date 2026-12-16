@@ -1,7 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Award, CalendarDays, Loader2, TriangleAlert
+  Award, CalendarDays, TriangleAlert
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
 import { Card, Empty, Spinner, StatusBadge, cx, useToast } from '../ui';
@@ -87,7 +87,7 @@ export default function Kalender({ ctx }) {
 
       <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
         <Card title="Kalender Bulanan"
-          right={loading ? <Loader2 size={14} className="animate-spin text-slate-400" /> : null}>
+          right={loading ? <span className="skeleton-shimmer block h-3 w-8 rounded" role="status" aria-label="Memuat kalender" /> : null}>
           <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] font-bold uppercase tracking-wide text-slate-400">
             {HARI.map(h => <div key={h} className="py-1">{h.slice(0, 3)}</div>)}
           </div>

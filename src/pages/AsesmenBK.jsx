@@ -146,7 +146,7 @@ export default function AsesmenBK({ ctx }) {
                   onClick={() => setQrOpen(true)}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setQrOpen(true); }}
                   dangerouslySetInnerHTML={{ __html: link.qr.svg }} />
-              ) : <Loader2 size={20} className="animate-spin text-slate-300" />}
+              ) : <div className="skeleton-shimmer h-36 w-36 rounded-xl" role="status" aria-label="Memuat QR" />}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5">

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, HeartPulse, Loader2, Send, Shield, ShieldCheck } from 'lucide-react';
 import { api } from '../api';
 import SiswaAutocomplete from '../components/SiswaAutocomplete';
+import { Spinner } from '../ui';
 
 /* Halaman publik aduan kekerasan — dibuka siswa lewat QR/tautan guru BK. */
 export default function AduanPublik({ token }) {
@@ -40,7 +41,11 @@ export default function AduanPublik({ token }) {
     finally { setBusy(false); }
   }
 
-  if (loading) return <div className="grid min-h-screen place-items-center bg-slate-50"><Loader2 size={26} className="animate-spin text-orange-500" /></div>;
+  if (loading) return (
+    <div className="min-h-screen bg-slate-50 px-4 py-8">
+      <div className="mx-auto max-w-3xl"><Spinner label="Memuat kanal aduan…" /></div>
+    </div>
+  );
   if (!data && err) {
     return (
       <div className="grid min-h-screen place-items-center bg-slate-50 px-4">

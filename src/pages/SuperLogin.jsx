@@ -116,8 +116,10 @@ export default function SuperLogin() {
 
             <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 shadow-2xl backdrop-blur">
               {cek ? (
-                <div className="flex items-center justify-center gap-2 py-8 text-[12.5px] text-slate-400">
-                  <Loader2 size={16} className="animate-spin" /> Memeriksa sesi…
+                <div className="space-y-3 py-4" role="status" aria-label="Memeriksa sesi" aria-busy="true">
+                  <div className="skeleton-shimmer mx-auto h-4 w-1/3 rounded opacity-40" aria-hidden="true" />
+                  <div className="skeleton-shimmer h-10 w-full rounded-xl opacity-40" aria-hidden="true" />
+                  <span className="sr-only">Memeriksa sesi…</span>
                 </div>
               ) : (
                 <form onSubmit={recover ? (otpRequested ? resetPassword : requestOtp) : submit} className="space-y-4">

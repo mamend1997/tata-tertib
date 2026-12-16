@@ -163,7 +163,7 @@ export default function KanalAduan({ ctx }) {
             <div className="mx-auto grid h-[188px] w-[188px] shrink-0 place-items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm" data-qr-aduan>
               {qr?.qr?.svg ? (
                 <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: qr.qr.svg }} />
-              ) : <Loader2 size={22} className="animate-spin text-slate-300" />}
+              ) : <div className="skeleton-shimmer h-36 w-36 rounded-xl" role="status" aria-label="Memuat QR aduan" />}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-bold text-slate-600">Link aduan Anda</p>

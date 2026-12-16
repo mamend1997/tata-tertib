@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardCheck, Loader2, Send, Sparkles } from 'lucide-react';
 import { api } from '../api';
 import SiswaAutocomplete from '../components/SiswaAutocomplete';
+import { Spinner } from '../ui';
 
 /* Halaman publik pengisian asesmen BK (satu kali per siswa). */
 export default function AsesmenPublik({ token }) {
@@ -57,7 +58,11 @@ export default function AsesmenPublik({ token }) {
     finally { setBusy(false); }
   }
 
-  if (loading) return <div className="grid min-h-screen place-items-center bg-slate-100"><Loader2 size={26} className="animate-spin text-blue-600" /></div>;
+  if (loading) return (
+    <div className="min-h-screen bg-slate-100 px-4 py-8">
+      <div className="mx-auto max-w-3xl"><Spinner label="Memuat asesmen…" /></div>
+    </div>
+  );
   if (!data && err) {
     return (
       <div className="grid min-h-screen place-items-center bg-slate-100 px-4">

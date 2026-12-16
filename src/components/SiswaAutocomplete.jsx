@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Loader2, Search, UserRound, X } from 'lucide-react';
+import { Check, Search, UserRound, X } from 'lucide-react';
 import { api } from '../api';
 import { cx } from '../ui';
 
@@ -98,7 +98,7 @@ export default function SiswaAutocomplete({
           data-nama-autocomplete={1}
           data-input-nama-siswa={1}
         />
-        {busy ? <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-slate-400" /> : null}
+        {busy ? <span className="skeleton-shimmer absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full" role="status" aria-label="Mencari siswa" /> : null}
       </div>
       {open && q.trim().length >= 3 ? (
         <div className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl">

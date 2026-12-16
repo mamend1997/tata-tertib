@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { inisial, statusKelas } from './api';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -244,9 +244,28 @@ export function Empty({ icon: Icon = Info, title = 'Belum ada data' }) {
 }
 
 export function Spinner({ label }) {
+  const message = label || 'Memuat data…';
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-[13px] font-medium text-slate-500">
-      <Loader2 size={18} className="animate-spin" /> {label || 'Memuat data…'}
+    <div className="w-full space-y-3 py-3" role="status" aria-label={message} aria-busy="true"
+      data-skeleton-loading>
+      <span className="sr-only">{message}</span>
+      <div className="space-y-3" aria-hidden="true">
+        <div className="flex items-center gap-3">
+          <div className="skeleton-shimmer h-8 w-8 shrink-0 rounded-xl" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="skeleton-shimmer h-4 w-1/3 max-w-56 rounded" />
+            <div className="skeleton-shimmer h-3 w-2/3 max-w-96 rounded" />
+          </div>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {[1, 2, 3].map(item => <div key={item} className="skeleton-shimmer h-9 rounded-lg" />)}
+        </div>
+        <div className="space-y-2">
+          <div className="skeleton-shimmer h-3 w-full rounded" />
+          <div className="skeleton-shimmer h-3 w-11/12 rounded" />
+          <div className="skeleton-shimmer h-3 w-4/5 rounded" />
+        </div>
+      </div>
     </div>
   );
 }

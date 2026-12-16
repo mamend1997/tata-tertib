@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Circle, Loader2, MousePointerClick, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, MousePointerClick, Sparkles, X } from 'lucide-react';
 import { api } from '../api';
 import { Card, cx, useToast } from '../ui';
 
@@ -67,7 +67,10 @@ export default function SetupChecklist({ ctx }) {
   if (dismissed || (data && total > 0 && done >= total)) return null;
 
   const status = loading
-    ? <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400"><Loader2 size={13} className="animate-spin" /> Memeriksa</span>
+    ? <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400" role="status" aria-label="Memeriksa">
+      <span className="skeleton-shimmer h-3 w-12 rounded-full" aria-hidden="true" />
+      <span className="sr-only">Memeriksa</span>
+    </span>
     : error
       ? <span className="rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-extrabold text-rose-700">Tidak tersedia</span>
       : <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
