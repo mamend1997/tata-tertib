@@ -69,6 +69,22 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.click('aside nav button:has-text("Data Siswa")');
     await page.waitForSelector('text=Daftar Siswa');
     await page.waitForTimeout(600);
+    ok('filter Data Siswa satu baris: nama, kelas, aktif, status, terapkan',
+      await page.evaluate(() => {
+        const row = document.querySelector('[data-filter-siswa]');
+        if (!row) return false;
+        const children = [...row.children];
+        const items = [
+          children[0]?.querySelector('input'),
+          ...children.slice(1, 4).map(child => child.querySelector('[data-dropdown-trigger]')),
+          children[4]?.matches('button') ? children[4] : children[4]?.querySelector('button')
+        ];
+        if (items.length !== 5 || items.some(item => !item)) return false;
+        const rects = items.map(item => item.getBoundingClientRect());
+        return rects.every((rect, index) => !index || rects[index - 1].left < rect.left)
+          && Math.max(...rects.map(rect => rect.top + rect.height / 2))
+            - Math.min(...rects.map(rect => rect.top + rect.height / 2)) < 3;
+      }));
     const checks = page.locator('table.tbl tbody input[type="checkbox"]');
     ok('checkbox per baris tersedia', (await checks.count()) > 10, String(await checks.count()));
     ok('tombol aksi masal tersedia',
@@ -138,6 +154,22 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== TINDAK LANJUT ==');
     await page.click('aside nav button:has-text("Tindak Lanjut")');
     await page.waitForSelector('text=Catat Hasil Pendekatan');
+    ok('filter Riwayat Pembinaan satu baris: pencarian, status, terapkan',
+      await page.evaluate(() => {
+        const row = document.querySelector('[data-filter-tindak-lanjut]');
+        if (!row) return false;
+        const children = [...row.children];
+        const items = [
+          children[0]?.querySelector('input'),
+          children[1]?.querySelector('[data-dropdown-trigger]'),
+          children[2]?.matches('button') ? children[2] : children[2]?.querySelector('button')
+        ];
+        if (items.some(item => !item)) return false;
+        const rects = items.map(item => item.getBoundingClientRect());
+        return rects[0].left < rects[1].left && rects[1].left < rects[2].left
+          && Math.max(...rects.map(rect => rect.top + rect.height / 2))
+            - Math.min(...rects.map(rect => rect.top + rect.height / 2)) < 3;
+      }));
     ok('form tindak lanjut lengkap', (await page.locator('text=Jenis Pendekatan / Metode').count()) > 0 &&
       (await page.locator('text=Status Penanganan').count()) > 0 &&
       (await page.locator('text=Sesi Berikutnya').count()) > 0);
@@ -156,18 +188,20 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       && (await page.locator('form[data-form="jurnal"] [data-field="jam"]').count()) === 0
       && (await page.locator('text=Lokasi Temuan').count()) > 0
       && (await page.locator('[data-go-riwayat]').count()) === 0
-      && (await page.locator('text=Temuan Hari Ini').count()) === 0);
-    /* ronde 4: siswa dipilih lewat autocomplete, bukan <select> */
-    const namaSiswa = await page.evaluate(async () => {
+      && (await page.locator('text=Temuan Hari Ini').count()) === 0
+      && (await page.locator('form[data-form="jurnal"] [data-student-select]').count()) === 1
+      && (await page.locator('form[data-form="jurnal"] [data-student-picker]').count()) === 0
+      && (await page.locator('form[data-form="jurnal"] [data-kategori-search]').count()) === 0
+      && (await page.locator('form[data-form="jurnal"] [data-kategori-select]').count()) === 1);
+    /* Siswa dan kategori memakai satu dropdown seperti Input Kejadian. */
+    const siswaJurnal = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?limit=3');
       const j = await r.json();
-      return (j.rows || [])[0] ? j.rows[0].nama : '';
+      return (j.rows || [])[0] || null;
     });
-    await page.fill('form [data-student-picker]', String(namaSiswa).slice(0, 3));
-    await page.waitForTimeout(700);
-    await page.locator('form [data-pick]').first().click();
-    await page.locator('form select').nth(0).selectOption({ index: 1 }); // kategori
-    await page.locator('form select').nth(1).selectOption({ index: 1 }); // lokasi
+    await page.locator('form [data-student-select]').selectOption(String(siswaJurnal.id));
+    await page.locator('form [data-kategori-select]').selectOption({ index: 1 });
+    await page.locator('form [data-lokasi-select]').selectOption({ index: 1 });
     await page.locator('form textarea').fill('Temuan uji: atribut tidak lengkap saat gerbang');
     await page.click('button:has-text("Simpan & Teruskan ke Poin Siswa")');
     await page.waitForTimeout(1300);
@@ -278,16 +312,22 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       await page.locator('[data-tanggal-pengganti]').count() === 1
       && await page.locator('[data-hari-sebelum], [data-hari-berikut]').count() === 0
       && await page.locator('[data-page="guru-pengganti"] button:has-text("Muat Ulang")').count() === 0);
-    ok('filter slot satu baris berurutan pencarian, kelas, guru',
-      await page.evaluate(() => {
+    const filterSlotLayout = await page.evaluate(() => {
         const row = document.querySelector('[data-filter-slot-controls]');
-        if (!row) return false;
+        if (!row) return { ok: false };
         const items = [row.querySelector('[data-cari-pengganti]'), ...row.querySelectorAll('[data-dropdown-trigger]')];
-        if (items.length !== 3 || items.some(item => !item)) return false;
+        if (items.length !== 3 || items.some(item => !item)) return { ok: false, count: items.length };
         const rects = items.map(item => item.getBoundingClientRect());
-        return rects[0].left < rects[1].left && rects[1].left < rects[2].left
-          && Math.max(...rects.map(rect => rect.top)) - Math.min(...rects.map(rect => rect.top)) < 3;
-      }));
+        const centers = rects.map(rect => rect.top + rect.height / 2);
+        return {
+          ok: rects[0].left < rects[1].left && rects[1].left < rects[2].left
+            && Math.max(...centers) - Math.min(...centers) < 3,
+          rects: rects.map(rect => ({ x: Math.round(rect.left), y: Math.round(rect.top), w: Math.round(rect.width) })),
+          row: Math.round(row.getBoundingClientRect().width), scroll: row.scrollWidth
+        };
+      });
+    ok('filter slot satu baris berurutan pencarian, kelas, guru',
+      filterSlotLayout.ok, JSON.stringify(filterSlotLayout));
     if (await page.locator('[data-filter-slot-kelas]').count()) {
       await page.locator('[data-filter-slot-kelas]').locator('xpath=..').locator('[data-dropdown-trigger]').click();
       await page.waitForSelector('[data-dropdown-popover]', { timeout: 5000 });

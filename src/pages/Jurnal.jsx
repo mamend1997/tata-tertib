@@ -92,7 +92,7 @@ export default function Jurnal({ ctx }) {
         <Card title="Catat Temuan Cepat" subtitle="Bisa untuk beberapa siswa sekaligus" className="h-fit">
           {can('jurnal', 'write') ? (
             <form onSubmit={simpan} className="space-y-3" data-form="jurnal">
-              <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all
+              <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all dropdown
                 onChange={ids => set({ siswa_ids: ids })}
                 hint="Semua siswa (lintas kelas) dapat dicatat di buku penghubung." />
 
@@ -104,7 +104,7 @@ export default function Jurnal({ ctx }) {
 
               <KategoriField kategori={kategori} jenis={form.jenis} value={form.kategori_ids}
                 onChange={v => set({ kategori_ids: v })} required
-                hint="Boleh memilih beberapa kategori sekaligus — total poin dijumlahkan otomatis." />
+                multi searchable={false} />
 
               <Field label="Keterangan / Kronologi" hint={cfg.wajib_keterangan ? 'Wajib diisi sesuai pengaturan sekolah.' : 'Opsional — boleh dikosongkan.'}>
                 <textarea className="input" value={form.keterangan} data-field="keterangan"

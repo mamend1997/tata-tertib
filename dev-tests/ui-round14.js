@@ -93,13 +93,11 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(250);
     ok('dua kategori terpilih di buku penghubung',
       (await page.locator('form[data-form="jurnal"] [data-kategori-chips] button[aria-label="Hapus kategori"]').count()) === 2);
-    const nama2 = await page.evaluate(async () => {
+    const siswaJurnal = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?all=1&limit=3');
-      return ((await r.json()).rows || [])[0].nama;
+      return ((await r.json()).rows || [])[0] || null;
     });
-    await page.fill('form[data-form="jurnal"] [data-multi-input]', String(nama2).slice(0, 3));
-    await page.waitForTimeout(650);
-    await page.locator('form[data-form="jurnal"] [data-pick]').first().click();
+    await page.locator('form[data-form="jurnal"] [data-student-select]').selectOption(String(siswaJurnal.id));
     await page.click('[data-save="jurnal"]');
     await page.waitForTimeout(1600);
     ok('jurnal tersimpan dengan 2 kategori',

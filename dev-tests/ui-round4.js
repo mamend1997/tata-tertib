@@ -139,28 +139,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   /* ---------- form kejadian: autocomplete siswa + filter kategori ---------- */
   await page.click('aside nav button:has-text("Kejadian & Poin")');
   await page.waitForTimeout(700);
-  const namaSiswa = await page.evaluate(async () => {
+  const siswaKejadian = await page.evaluate(async () => {
     const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?limit=3');
     const j = await r.json();
-    return (j.rows || [])[0] ? j.rows[0].nama : '';
+    return (j.rows || [])[0] || null;
   });
-  await page.fill('form [data-student-picker]', String(namaSiswa).slice(0, 3));
-  await page.waitForTimeout(700);
-  ok('dropdown nama siswa muncul (min. 3 huruf)', (await page.locator('form [data-pick]').count()) >= 1);
-  await page.locator('form [data-pick]').first().click();
-  await page.waitForTimeout(300);
-  /* ronde 12: siswa terpilih tampil sebagai chip (nama + kelas) */
-  ok('siswa terpilih & kelas tampil', /X |XI|XII/.test(await page.locator('form [data-chip-list]').innerText()));
-  const katSebelum = await page.locator('form select').last().locator('option').count();
-  await page.fill('form [data-kategori-search]', 'zzz');
-  await page.waitForTimeout(300);
-  const katSesudah = await page.locator('form select').last().locator('option').count();
-  ok('filter pencarian kategori menyaring pilihan', katSesudah < katSebelum, `${katSebelum} → ${katSesudah}`);
+  ok('Input Kejadian memakai dropdown siswa dan kategori tunggal multi-pilih',
+    await page.locator('form[data-form="kejadian"] [data-student-select]').count() === 1
+      && await page.locator('form[data-form="kejadian"] [data-kategori-select]').count() === 1
+      && await page.locator('form[data-form="kejadian"] [data-kategori-search]').count() === 0);
+  await page.locator('form[data-form="kejadian"] [data-student-select]').selectOption(String(siswaKejadian.id));
+  await page.locator('form[data-form="kejadian"] [data-kategori-select]').selectOption({ index: 1 });
+  ok('kategori Input Kejadian muncul sebagai chip',
+    await page.locator('form[data-form="kejadian"] [data-kategori-chips] button[aria-label="Hapus kategori"]').count() === 1);
 
   /* ---------- buku penghubung: filter kategori & nama ---------- */
   await page.click('aside nav button:has-text("Buku Penghubung")');
   await page.waitForTimeout(700);
-  ok('buku penghubung punya autocomplete nama', (await page.locator('form [data-student-picker]').count()) === 1);
+  ok('buku penghubung memakai dropdown nama seperti Input Kejadian',
+    (await page.locator('form [data-student-select]').count()) === 1
+      && (await page.locator('form [data-student-picker]').count()) === 0);
   const filterKat = await page.locator('main select').count();
   ok('filter kategori & jenis tersedia pada jurnal', filterKat >= 2, String(filterKat));
 

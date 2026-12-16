@@ -147,19 +147,21 @@ export default function TindakLanjut({ ctx }) {
 
         <Card title="Riwayat Pembinaan" subtitle={`${data?.rows?.length || 0} catatan`}
           right={
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
+            <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto xl:w-auto xl:overflow-visible" data-filter-tindak-lanjut>
+              <div className="relative w-[220px] shrink-0">
                 <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input className="input !w-[180px] !py-1.5 !pl-8 text-[12px]" placeholder="Cari siswa / isi catatan…"
+                <input className="input !w-full !py-1.5 !pl-8 text-[12px]" placeholder="Cari siswa / isi catatan…"
                   value={filter.q} onChange={e => setFilter(f => ({ ...f, q: e.target.value }))}
                   onKeyDown={e => { if (e.key === 'Enter') load(); }} />
               </div>
-              <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status}
-                onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
-                <option value="all">Semua status</option>
-                {statusList.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </Dropdown>
-              <button className="btn-soft btn-sm" onClick={load}>Terapkan</button>
+              <div className="w-[170px] shrink-0">
+                <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filter.status}
+                  onChange={e => setFilter(f => ({ ...f, status: e.target.value }))} data-filter-status-pembinaan>
+                  <option value="all">Semua status</option>
+                  {statusList.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+                </Dropdown>
+              </div>
+              <button className="btn-soft btn-sm shrink-0" onClick={load}>Terapkan</button>
             </div>
           }>
           {loading ? <Spinner /> : groups.length ? (

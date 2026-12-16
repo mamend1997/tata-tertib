@@ -182,29 +182,37 @@ export default function Siswa({ ctx }) {
 
       <Card title="Daftar Siswa" subtitle={`${rows.length} siswa pada periode & filter aktif`}
         right={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+          <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto xl:w-auto xl:overflow-visible" data-filter-siswa>
+            <div className="relative w-[220px] shrink-0">
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input className="input !w-[200px] !py-1.5 !pl-8 text-[12px]" placeholder="Cari nama / NIS / NISN…"
+              <input className="input !w-full !py-1.5 !pl-8 text-[12px]" placeholder="Cari nama / NIS / NISN…"
                 value={filter.q} onChange={e => setFilter(f => ({ ...f, q: e.target.value }))}
                 onKeyDown={e => { if (e.key === 'Enter') load(); }} />
             </div>
-            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.kelas} onChange={e => setFilter(f => ({ ...f, kelas: e.target.value }))}>
-              <option value="">Semua kelas</option>
-              {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </Dropdown>
-            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status_siswa || 'aktif'}
-              data-status-siswa onChange={e => setFilter(f => ({ ...f, status_siswa: e.target.value }))}>
-              <option value="aktif">Siswa Aktif</option>
-              <option value="lulus">Siswa Lulus</option>
-              <option value="nonaktif">Siswa Nonaktif</option>
-              <option value="semua">Semua siswa</option>
-            </Dropdown>
-            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
-              <option value="all">Semua status</option>
-              {(boot.settings.status_rules || []).map(r => <option key={r.label} value={r.key || r.label.toLowerCase()}>{r.label}</option>)}
-            </Dropdown>
-            <button className="btn-soft btn-sm" onClick={load}>Terapkan</button>
+            <div className="w-[150px] shrink-0">
+              <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filter.kelas}
+                onChange={e => setFilter(f => ({ ...f, kelas: e.target.value }))} data-filter-kelas-siswa>
+                <option value="">Semua kelas</option>
+                {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
+              </Dropdown>
+            </div>
+            <div className="w-[160px] shrink-0">
+              <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filter.status_siswa || 'aktif'}
+                data-status-siswa onChange={e => setFilter(f => ({ ...f, status_siswa: e.target.value }))}>
+                <option value="aktif">Siswa Aktif</option>
+                <option value="lulus">Siswa Lulus</option>
+                <option value="nonaktif">Siswa Nonaktif</option>
+                <option value="semua">Semua siswa</option>
+              </Dropdown>
+            </div>
+            <div className="w-[160px] shrink-0">
+              <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filter.status}
+                onChange={e => setFilter(f => ({ ...f, status: e.target.value }))} data-filter-status-siswa>
+                <option value="all">Semua status</option>
+                {(boot.settings.status_rules || []).map(r => <option key={r.label} value={r.key || r.label.toLowerCase()}>{r.label}</option>)}
+              </Dropdown>
+            </div>
+            <button className="btn-soft btn-sm shrink-0" onClick={load}>Terapkan</button>
           </div>
         }>
         {/* toolbar aksi masal */}
