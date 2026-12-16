@@ -125,7 +125,7 @@ export default function TindakLanjut({ ctx }) {
                   </div>
                 </Field>
               </div>
-              <MultiStudentPicker label="Pilih Siswa" required value={form.siswa_ids} all
+              <MultiStudentPicker label="Pilih Siswa" required value={form.siswa_ids} all dropdown
                 onChange={(ids) => setForm(v => ({ ...v, siswa_ids: ids }))}
                 hint="Bisa memilih beberapa siswa sekaligus (pendekatan kelompok)." />
               <Field label="Jenis Pendekatan / Metode" required>

@@ -248,6 +248,9 @@ const BULAN = TODAY.slice(0, 7);
     await page.goto(BASE + '/#/tindak_lanjut');
     await page.waitForSelector('[data-export-trigger="tindak-lanjut"]', { timeout: 20000 });
     await page.waitForTimeout(600);
+    ok('Tindak Lanjut memakai dropdown siswa seperti Input Kejadian dan tetap multi-pilih',
+      await page.locator('[data-page="tindak-lanjut"] [data-student-select]').count() === 1
+        && await page.locator('[data-page="tindak-lanjut"] [data-multi-input]').count() === 0);
     ok('tanggal dan jam tindak lanjut memakai field custom terpisah',
       await page.locator('[data-tindak-lanjut-tanggal] [data-date-picker-trigger]').count() === 1
         && await page.locator('[data-tindak-lanjut-jam] [data-time-picker-trigger]').count() === 1

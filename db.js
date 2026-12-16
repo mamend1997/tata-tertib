@@ -950,11 +950,11 @@ const FEATURES = [
   { key: 'absensi_guru', label: 'Absensi Guru Mapel', grup: 'Akademik' },
   { key: 'absensi_siswa', label: 'Absensi Siswa', grup: 'Akademik' },
   { key: 'guru_pengganti', label: 'Guru Piket & Pengganti', grup: 'Akademik' },
+  { key: 'monitor_kbm', label: 'Monitoring KBM', grup: 'Akademik' },
   { key: 'jadwal', label: 'Jadwal Pelajaran', grup: 'Akademik' },
   { key: 'kalender_akademik', label: 'Kalender Akademik & Hari Efektif', grup: 'Akademik' },
   { key: 'rekap_absensi_guru', label: 'Rekap Absensi Guru', grup: 'Akademik' },
   { key: 'rekap_absensi_siswa', label: 'Rekap Absensi Siswa & Peringkat', grup: 'Akademik' },
-  { key: 'monitor_kbm', label: 'Monitoring KBM', grup: 'Akademik' },
   { key: 'desain_jadwal', label: 'Desain Jadwal Pelajaran', grup: 'Akademik' },
   /* ---- Bimbingan Konseling ---- */
   { key: 'bk_layanan', label: 'Program Layanan BK', grup: 'Bimbingan Konseling' },
@@ -964,7 +964,6 @@ const FEATURES = [
   { key: 'rekap_bulanan', label: 'Rekap Bulanan Kelas (Portofolio)', grup: 'Laporan' },
   { key: 'analitik', label: 'Analitik Pola & Tren', grup: 'Laporan' },
   { key: 'laporan', label: 'Laporan Poin & Surat', grup: 'Laporan' },
-  { key: 'audit', label: 'Log Aktivitas Sistem', grup: 'Laporan' },
   { key: 'siswa', label: 'Data Siswa', grup: 'Data Master' },
   { key: 'pengguna', label: 'Data Pegawai', grup: 'Data Master' },
   { key: 'kelas', label: 'Data Kelas', grup: 'Data Master' },
@@ -975,6 +974,7 @@ const FEATURES = [
   { key: 'berkas', label: 'Kelola File Terunggah', grup: 'Pengaturan' },
   { key: 'nav_mobile', label: 'Navigasi Mobile & Menu Role', grup: 'Pengaturan' },
   { key: 'feedback_admin', label: 'Masukan & Kendala User', grup: 'Pengaturan' },
+  { key: 'audit', label: 'Log Aktivitas Sistem', grup: 'Pengaturan' },
   /* menu akun & layanan (otomatis tersedia untuk semua role) */
   { key: 'langganan', label: 'Info & Layanan Langganan', grup: 'Layanan' },
   { key: 'tiket', label: 'Pusat Bantuan / Tiket Kendala', grup: 'Layanan' },

@@ -188,6 +188,7 @@ function client() {
       const aside = document.querySelector('aside');
       const asideRect = aside.getBoundingClientRect();
       const toggle = document.querySelector('[data-nav-collapse]')?.getBoundingClientRect();
+      const firstItem = aside.querySelector('nav .nav-item')?.getBoundingClientRect();
       const groupHeaders = [...aside.querySelectorAll('nav > div > button')];
       const navItems = [...aside.querySelectorAll('nav .nav-item')];
       return toggle ? {
@@ -195,6 +196,7 @@ function client() {
           && !aside.innerText.includes('NPSN')
           && !aside.innerText.includes('SMP Negeri 5 Bersih'),
         centered: Math.abs((toggle.left + toggle.width / 2) - (asideRect.left + asideRect.width / 2)) < 2,
+        compactGap: !!firstItem && firstItem.top - toggle.bottom < 20,
         noEmptyGroupRows: groupHeaders.length > 0 && groupHeaders.every(button => getComputedStyle(button).display === 'none')
           && navItems.length > 0
       } : null;
@@ -203,6 +205,8 @@ function client() {
       !!collapsedLayout && collapsedLayout.brandingRemoved, JSON.stringify(collapsedLayout));
     ok('tombol lipat tetap terlihat dan berada di tengah sidebar terlipat',
       !!collapsedLayout && collapsedLayout.centered, JSON.stringify(collapsedLayout));
+    ok('ikon menu pertama berjarak dekat dengan tombol minimize',
+      !!collapsedLayout && collapsedLayout.compactGap, JSON.stringify(collapsedLayout));
     ok('judul grup tanpa ikon hilang dan menu mengisi sidebar terlipat',
       !!collapsedLayout && collapsedLayout.noEmptyGroupRows, JSON.stringify(collapsedLayout));
     ok('kontrol buka otomatis saat hover di sidebar dihilangkan',

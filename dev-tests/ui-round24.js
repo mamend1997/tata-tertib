@@ -314,12 +314,18 @@ const ok = (name, cond, extra) => {
     await login('admin', 'admin123', { width: 1400, height: 950 });
     const navAdmin = await page.locator('aside nav button').evaluateAll(els => els.map(e => e.innerText.trim()));
     const indexAbsensiGuru = navAdmin.findIndex(label => label.includes('Absensi Guru Mapel'));
+    const indexGuruPengganti = navAdmin.findIndex(label => label.includes('Guru Piket & Pengganti'));
     ok('sidebar memakai nama baru dan menu pengganti tepat di bawah Absensi Guru',
       navAdmin.some(label => label === 'Absensi Siswa')
         && !navAdmin.some(label => /Absensi Siswa per Mapel/.test(label))
         && !navAdmin.some(label => /Monitoring KBM.*Real-Time/.test(label))
         && indexAbsensiGuru >= 0
         && navAdmin[indexAbsensiGuru + 1]?.includes('Guru Piket & Pengganti'));
+    ok('Monitoring KBM berada tepat di bawah Guru Piket & Pengganti',
+      indexGuruPengganti >= 0 && navAdmin[indexGuruPengganti + 1]?.includes('Monitoring KBM'));
+    const pengaturanItems = await page.locator('[data-nav-submenu="Pengaturan"] .nav-item').allInnerTexts();
+    ok('Log Aktivitas menjadi menu terakhir di grup Pengaturan',
+      /Log Aktivitas/.test(pengaturanItems[pengaturanItems.length - 1] || ''));
     ok('menu Navigasi Mobile dipindah menjadi submenu Pengaturan',
       await page.locator('[data-nav-key="pengaturan_nav_mobile"]').count() === 1
         && !navAdmin.some(label => /Masukan & Kendala User/.test(label)));

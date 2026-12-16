@@ -10,8 +10,7 @@ import {
 } from 'lucide-react';
 import { api, compressImage } from '../api';
 import { BackupRestore, ResetTahun } from './PengaturanExtra';
-import { TingkatJenjang, KenaikanKelas } from './PengaturanTingkat';
-import RekapAbsensiWA from './PengaturanRekap';
+import { TingkatJenjang } from './PengaturanTingkat';
 import NavMobile from './NavMobile';
 import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
 
@@ -31,8 +30,7 @@ export const PENGATURAN_TABS = [
   { key: 'lokasi', label: 'Lokasi & Sanksi', icon: MapPin },
   { key: 'kop', label: 'Kop Surat', icon: FileSignature },
   { key: 'wa', label: 'WhatsApp Gateway', icon: MessageCircle },
-  { key: 'absensi', label: 'Rekap Absensi & WA', icon: ListChecks },
-  { key: 'unggahan', label: 'Unggahan & Penyimpanan', icon: HardDrive },
+  { key: 'unggahan', label: 'Penyimpanan', icon: HardDrive },
   { key: 'backup', label: 'Backup & Restore', icon: DatabaseBackup },
   { key: 'reset', label: 'Reset Tahun Ajaran', icon: RotateCcw },
   { key: 'tingkat', label: 'Jenjang & Tingkat Kelas', icon: GraduationCap },
@@ -116,14 +114,16 @@ function SlugPortal({ readOnly, onSaved }) {
 export default function Pengaturan({ ctx }) {
   const { can, boot, refreshKey, reloadBoot, toast, filters, setFilters } = ctx;
   const [tab, setTab] = useState(() => ctx.page.startsWith('pengaturan_')
-    ? ctx.page.slice('pengaturan_'.length) : 'identitas');
+    ? ctx.page.slice('pengaturan_'.length) : 'branding');
   const readOnly = !can('pengaturan', 'write');
-  const tabs = PENGATURAN_TABS.filter(t => t.key !== 'tahun' && (t.key !== 'nav_mobile' || can('nav_mobile', 'view')));
+  const tabs = PENGATURAN_TABS.filter(t =>
+    !['identitas', 'lokasi', 'reset', 'tingkat', 'tahun'].includes(t.key)
+    && (t.key !== 'nav_mobile' || can('nav_mobile', 'view')));
   const submenuPage = ctx.page.startsWith('pengaturan_');
 
   useEffect(() => {
     if (ctx.page.startsWith('pengaturan_')) setTab(ctx.page.slice('pengaturan_'.length));
-    else setTab('identitas');
+    else setTab('branding');
   }, [ctx.page]);
 
   useEffect(() => {
@@ -134,7 +134,7 @@ export default function Pengaturan({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">
-          {submenuPage ? tabs.find(t => t.key === tab)?.label || (tab === 'tahun' ? 'Tahun Pelajaran' : 'Pengaturan') : 'Pengaturan'}
+          {submenuPage ? PENGATURAN_TABS.find(t => t.key === tab)?.label || 'Pengaturan' : 'Pengaturan'}
         </h2>
       </div>
 
@@ -160,7 +160,6 @@ export default function Pengaturan({ ctx }) {
       {tab === 'lokasi' ? <LokasiSanksi ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'kop' ? <KopSurat ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'wa' ? <WAGateway ctx={ctx} readOnly={readOnly} /> : null}
-      {tab === 'absensi' ? <RekapAbsensiWA ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'unggahan' ? <Unggahan ctx={ctx} readOnly={readOnly} /> : null}
       {tab === 'backup' ? (
         <div className="space-y-4">
@@ -169,12 +168,7 @@ export default function Pengaturan({ ctx }) {
       ) : null}
       {tab === 'reset' ? <ResetTahun ctx={ctx} /> : null}
       {tab === 'tahun' ? <TahunAjaran ctx={ctx} readOnly={readOnly} /> : null}
-      {tab === 'tingkat' ? (
-        <div className="space-y-4">
-          <TingkatJenjang ctx={ctx} readOnly={readOnly} />
-          {!readOnly ? <KenaikanKelas ctx={ctx} /> : null}
-        </div>
-      ) : null}
+      {tab === 'tingkat' ? <TingkatJenjang ctx={ctx} readOnly={readOnly} /> : null}
     </div>
   );
 }
@@ -1027,6 +1021,7 @@ function TahunAjaran({ ctx, readOnly }) {
   const [rows, setRows] = useState([]);
   const [edit, setEdit] = useState(null);
   const [hapus, setHapus] = useState(null);
+  const [resetOpen, setResetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const load = () => { setLoading(true); api('/api/tahun').then(r => setRows(r.rows)).catch(e => ctx.toast.err(e.message)).finally(() => setLoading(false)); };
   useEffect(load, [refreshKeySafe(ctx)]);
@@ -1041,8 +1036,20 @@ function TahunAjaran({ ctx, readOnly }) {
   }
 
   return (
+    <>
     <Card title="Tahun Pelajaran" subtitle="Satu tahun pelajaran penuh — dipakai sebagai filter data di seluruh aplikasi"
-      right={!readOnly ? <button className="btn-primary btn-sm" onClick={() => setEdit({ aktif: 0 })} data-guide-target="setup-year-add"><Plus size={13} /> Tambah</button> : null}>
+      right={<div className="flex flex-wrap items-center gap-2">
+        {ctx.boot.user?.role === 'admin' ? (
+          <button className="btn-ghost btn-sm" onClick={() => setResetOpen(true)} data-reset-ta-open>
+            <RotateCcw size={13} /> Reset Tahun Ajaran
+          </button>
+        ) : null}
+        {!readOnly ? (
+          <button className="btn-primary btn-sm" onClick={() => setEdit({ aktif: 0 })} data-guide-target="setup-year-add" data-ta-add>
+            <Plus size={13} /> Tambah
+          </button>
+        ) : null}
+      </div>}>
       {loading ? <Spinner /> : rows.length ? (
         <div className="tbl-wrap">
           <table className="tbl">
@@ -1077,6 +1084,10 @@ function TahunAjaran({ ctx, readOnly }) {
       <HapusTahun open={!!hapus} data={hapus} onClose={() => setHapus(null)}
         onDone={() => { setHapus(null); load(); ctx.reloadBoot(); }} toast={ctx.toast} />
     </Card>
+    <Modal open={resetOpen} onClose={() => setResetOpen(false)} title="Reset Tahun Ajaran" size="xl">
+      {resetOpen ? <ResetTahun ctx={ctx} /> : null}
+    </Modal>
+    </>
   );
 }
 const refreshKeySafe = (ctx) => ctx.refreshKey;

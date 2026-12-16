@@ -124,10 +124,14 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await page.locator('text=Pulihkan Database Sekarang').count()) > 0);
     ok('tautan audit data tersembunyi', (await page.locator('button:has-text("Buka Audit Data Tersembunyi")').count()) > 0);
 
-    await page.click('[data-nav-key="pengaturan_reset"]');
-    await page.waitForTimeout(900);
-    ok('kartu reset tahun ajaran', (await page.locator('text=Konfirmasi Reset').count()) > 0 &&
-      (await page.locator('input[placeholder="RESET"]').count()) > 0);
+    await page.click('[data-nav-key="pengaturan_tahun"]');
+    await page.waitForSelector('[data-reset-ta-open]');
+    await page.click('[data-reset-ta-open]');
+    await page.waitForSelector('[data-modal-title="Reset Tahun Ajaran"]');
+    ok('reset tahun ajaran tersedia dari halaman Tahun Pelajaran',
+      (await page.locator('[data-modal-title="Reset Tahun Ajaran"] text=Konfirmasi Reset').count()) > 0 &&
+      (await page.locator('[data-modal-title="Reset Tahun Ajaran"] input[placeholder="RESET"]').count()) > 0);
+    await page.keyboard.press('Escape');
 
     ok('tab "Data Contoh" sudah dihapus', (await page.locator('.tab:has-text("Data Contoh")').count()) === 0);
     ok('tidak ada tombol "Muat Data Contoh"', (await page.locator('button:has-text("Muat Data Contoh")').count()) === 0 &&

@@ -3,7 +3,7 @@ import DatePicker from '../components/DatePicker';
 import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CalendarRange, CheckCircle2, FileSpreadsheet, Printer, RefreshCw, Search, Trash2, Trophy, UserCheck, Users, X
+  Award, CalendarRange, CheckCircle2, FileSpreadsheet, Printer, RefreshCw, Search, Trash2, UserCheck, Users, X
 } from 'lucide-react';
 import { api, docUrl } from '../api';
 import { Alert, Card, Empty, Field, Spinner, Stat, cx } from '../ui';
@@ -15,6 +15,12 @@ const PERIODE = [
   { key: 'bulanan', label: 'Bulanan' },
   { key: 'tahun', label: 'Satu Tahun Pelajaran' },
   { key: 'custom', label: 'Rentang Tanggal' }
+];
+const RANKING_GURU = [
+  { key: 'izin', label: 'Paling Banyak Izin', field: 'I', badge: 'badge-pantau' },
+  { key: 'sakit', label: 'Paling Banyak Sakit', field: 'S', badge: 'badge-perhatian' },
+  { key: 'alpha', label: 'Paling Banyak Alpha', field: 'A', badge: 'badge-siaga' },
+  { key: 'total', label: 'Paling Banyak Tidak Hadir', field: null, badge: 'badge-waspada' }
 ];
 
 export default function RekapAbsensiGuru({ ctx }) {
@@ -56,11 +62,18 @@ export default function RekapAbsensiGuru({ ctx }) {
   const rows = data?.rows || [];
   const guru = data?.guru || [];
   const detail = useMemo(() => rows, [rows]);
-  const ranking = useMemo(() => guru
-    .map(g => ({ ...g, total_absen: Number(g.I || 0) + Number(g.S || 0) + Number(g.A || 0) }))
-    .filter(g => g.total_absen > 0)
-    .sort((a, b) => b.total_absen - a.total_absen || b.A - a.A || String(a.guru_nama).localeCompare(String(b.guru_nama)))
-    .slice(0, 10), [guru]);
+  const ranking = useMemo(() => Object.fromEntries(RANKING_GURU.map(item => {
+    const rows = guru.map(g => ({
+      ...g,
+      nilai: item.field
+        ? Number(g[item.field] || 0)
+        : Number(g.I || 0) + Number(g.S || 0) + Number(g.A || 0)
+    })).filter(g => g.nilai > 0)
+      .sort((a, b) => b.nilai - a.nilai || String(a.guru_nama).localeCompare(String(b.guru_nama)))
+      .slice(0, 10)
+      .map((g, index) => ({ ...g, peringkat: index + 1 }));
+    return [item.key, rows];
+  })), [guru]);
   const guruDapatDipilih = useMemo(() => guru
     .filter(g => detail.some(r => Number(r.guru_id) === Number(g.guru_id) && (r.absensi_id || r.status === 'alpha')))
     .map(g => Number(g.guru_id)), [guru, detail]);
@@ -276,28 +289,37 @@ export default function RekapAbsensiGuru({ ctx }) {
           )}
         </Card>
       ) : (
-        <Card className="order-4" title="Peringkat Ketidakhadiran Guru" subtitle={`10 guru teratas · periode ${data?.label || '-'}`}>
-          {!ranking.length ? <Empty icon={Trophy} title="Belum ada data ketidakhadiran" desc="Tidak ada data izin, sakit, atau alpha pada periode ini." /> : (
-            <div className="tbl-wrap" style={{ maxHeight: '62vh' }}>
-              <table className="tbl" data-ranking-guru>
-                <thead><tr><th className="w-10">#</th><th>Nama Guru</th><th className="c">Izin</th>
-                  <th className="c">Sakit</th><th className="c">Alpha</th><th className="c">Total Tidak Hadir</th>
-                  <th className="c">% Hadir</th></tr></thead>
-                <tbody>
-                  {ranking.map((g, i) => (
-                    <tr key={g.guru_id}>
-                      <td className="c font-bold text-slate-400">{i + 1}</td>
-                      <td className="font-semibold text-slate-700">{g.guru_nama}</td>
-                      <td className="c">{g.I}</td><td className="c">{g.S}</td>
-                      <td className="c text-rose-700 font-bold">{g.A}</td>
-                      <td className="c font-bold">{g.total_absen}</td><td className="c">{g.persen}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
+        <div className="order-4 grid gap-4 xl:grid-cols-2">
+          {RANKING_GURU.map(item => {
+            const rows = ranking[item.key] || [];
+            return (
+              <div key={item.key} data-ranking-guru-card={item.key}>
+                <Card title={item.label} subtitle={`10 guru teratas · ${data?.label || '-'}`}
+                  right={<span className={cx('badge', item.badge)}>{item.key.toUpperCase()}</span>}>
+                  {!rows.length ? <Empty icon={Award} title="Belum ada data"
+                    desc="Tidak ada guru dengan status ini pada periode tersebut." /> : (
+                    <div className="tbl-wrap" style={{ maxHeight: '40vh' }}>
+                      <table className="tbl" data-ranking-guru={item.key}>
+                        <thead><tr><th className="w-10">#</th><th>Nama Guru</th>
+                          <th className="c">Jumlah</th><th className="c">% Hadir</th></tr></thead>
+                        <tbody>
+                          {rows.map(g => (
+                            <tr key={g.guru_id}>
+                              <td className="c font-bold text-slate-400">{g.peringkat}</td>
+                              <td className="font-semibold text-slate-700">{g.guru_nama}</td>
+                              <td className="c"><span className={cx('badge', item.badge)}>{g.nilai}</span></td>
+                              <td className="c">{g.persen}%</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </Card>
+              </div>
+            );
+          })}
+        </div>
       )}
 
       {bolehHapus && tab === 'guru' && data?.truncated ? (

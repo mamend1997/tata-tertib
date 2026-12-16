@@ -61,9 +61,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       utama.indexOf('Buku Penghubung') === utama.indexOf('Kejadian & Poin') + 1,
       utama.join(', '));
     ok('urutan menu Akademik sesuai susunan baru',
-      akademik.slice(0, 7).join('|') === [
+      akademik.slice(0, 8).join('|') === [
         'Absensi Guru Mapel', 'Absensi Siswa', 'Guru Piket & Pengganti',
-        'Jadwal Pelajaran', 'Kalender Akademik',
+        'Monitoring KBM', 'Jadwal Pelajaran', 'Kalender Akademik',
         'Rekap Absensi Guru', 'Rekap Absensi Siswa'
       ].join('|'),
       akademik.join(', '));
@@ -71,20 +71,31 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       bk.indexOf('Tindak Lanjut') === bk.indexOf('Program Layanan BK') + 1,
       bk.join(', '));
     ok('Data Pegawai tepat setelah Data Siswa',
-      master.indexOf('Data Pegawai') === master.indexOf('Data Siswa') + 1,
+      master.indexOf('Identitas Sekolah') === 0
+        && master.indexOf('Data Pegawai') === master.indexOf('Data Siswa') + 1,
+      master.join(', '));
+    ok('Lokasi & Sanksi di Data Master setelah Kategori Poin',
+      master.indexOf('Lokasi & Sanksi') === master.indexOf('Kategori Poin') + 1,
       master.join(', '));
     ok('Soal Asesmen berada tepat di bawah Kategori Poin pada Data Master',
-      master.indexOf('Soal Asesmen') === master.indexOf('Kategori Poin') + 1
+      master.indexOf('Soal Asesmen') === master.indexOf('Lokasi & Sanksi') + 1
         && !bk.includes('Soal Asesmen'),
       `Data Master: ${master.join(', ')}; BK: ${bk.join(', ')}`);
     ok('Tahun Pelajaran menjadi menu terakhir di Data Master',
       master[master.length - 1] === 'Tahun Pelajaran'
-        && !pengaturan.includes('Tahun Pelajaran'),
+        && !pengaturan.includes('Tahun Pelajaran')
+        && !pengaturan.includes('Identitas Sekolah')
+        && !pengaturan.includes('Lokasi & Sanksi')
+        && !pengaturan.includes('Rekap Absensi & WA'),
       `Data Master: ${master.join(', ')}; Pengaturan: ${pengaturan.join(', ')}`);
-    ok('tab Pengaturan menjadi submenu tersendiri sebelum Kotak Sampah',
-      pengaturan.indexOf('Identitas Sekolah') === 0
+    ok('Log Aktivitas menjadi menu terakhir di Pengaturan',
+      /Log Aktivitas/.test(pengaturan[pengaturan.length - 1] || ''), pengaturan.join(', '));
+    ok('submenu Pengaturan berisi kontrol aplikasi tanpa menu yang dipindahkan',
+      pengaturan.indexOf('Branding Aplikasi') === 0
         && pengaturan.indexOf('WhatsApp Gateway') > 0
-        && pengaturan.includes('Kotak Sampah'),
+        && pengaturan.includes('Kotak Sampah')
+        && !pengaturan.includes('Reset Tahun Ajaran')
+        && !pengaturan.includes('Jenjang & Tingkat Kelas'),
       pengaturan.join(', '));
     const navSearch = page.locator('[data-nav-search]');
     ok('pencarian menu berada di samping kontrol lipat sidebar', await navSearch.count() === 1);
@@ -176,6 +187,14 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== DATA KELAS: AKSI PILIHAN ==');
     await page.click('[data-nav-key="kelas"]');
     await page.waitForSelector('[data-kelas-table]');
+    ok('tombol Jenjang & Tingkat Kelas berada setelah Import Excel',
+      await page.locator('[data-import-kelas]').evaluate(el =>
+        !!(el.compareDocumentPosition(document.querySelector('[data-open-tingkat]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    await page.click('[data-open-tingkat]');
+    await page.waitForSelector('[data-modal-title="Jenjang & Tingkat Kelas"] [data-tingkat-form]');
+    ok('dialog Jenjang & Tingkat memuat pengaturan dan kenaikan kelas',
+      await page.locator('[data-modal-title="Jenjang & Tingkat Kelas"] [data-kenaikan-preview]').count() === 1);
+    await page.keyboard.press('Escape');
     const kelasChecks = page.locator('[data-kelas-select]');
     ok('checkbox per kelas tersedia', await kelasChecks.count() > 0);
     await kelasChecks.first().check();
@@ -386,15 +405,21 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       !backupText.includes('Berkas berisi seluruh tabel')
         && !backupText.includes('Backup adalah arsip satu arah')
         && !backupText.includes('Membutuhkan izin Lihat'));
-    await page.click('[data-nav-key="pengaturan_reset"]');
-    await page.waitForTimeout(350);
-    ok('catatan snapshot reset disembunyikan',
-      !(await page.locator('main').innerText()).includes('Snapshot otomatis disimpan'));
-    await page.click('[data-nav-key="pengaturan_tingkat"]');
-    await page.waitForTimeout(350);
-    ok('catatan tingkat dan Dampak Perubahan disembunyikan',
-      !(await page.locator('main').innerText()).includes('Dampak Perubahan')
-        && !(await page.locator('main').innerText()).includes('Tingkat terakhir'));
+    await page.click('[data-nav-key="pengaturan_tahun"]');
+    await page.waitForSelector('[data-reset-ta-open]');
+    await page.click('[data-reset-ta-open]');
+    await page.waitForSelector('[data-modal-title="Reset Tahun Ajaran"]');
+    await page.waitForFunction(() =>
+      document.querySelector('[data-modal-title="Reset Tahun Ajaran"]')?.innerText.includes('Konfirmasi Reset'));
+    ok('Reset Tahun Ajaran dibuka dari halaman Tahun Pelajaran',
+      await page.locator('[data-modal-title="Reset Tahun Ajaran"]').locator('text=Konfirmasi Reset').count() === 1);
+    await page.keyboard.press('Escape');
+    await page.click('[data-nav-key="kelas"]');
+    await page.click('[data-open-tingkat]');
+    await page.waitForSelector('[data-modal-title="Jenjang & Tingkat Kelas"] [data-tingkat-form]');
+    ok('pengaturan jenjang dan tingkat dibuka dari Data Kelas',
+      await page.locator('[data-modal-title="Jenjang & Tingkat Kelas"] [data-kenaikan-preview]').count() === 1);
+    await page.keyboard.press('Escape');
     await page.click('[data-nav-key="pengaturan_lokasi"]');
     await page.waitForTimeout(500);
     ok('editor daftar lokasi', (await page.locator('text=Daftar Lokasi Kejadian').count()) > 0);

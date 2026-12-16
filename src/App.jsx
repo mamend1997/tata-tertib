@@ -428,14 +428,27 @@ function AdminApp({ daftarAwal = false }) {
       if (!map.has(f.grup)) map.set(f.grup, []);
       if (f.key === 'pengaturan') {
         map.get(f.grup).push(...PENGATURAN_TABS
-          .filter(t => t.key !== 'tahun' && (t.key !== 'nav_mobile' || can('nav_mobile', 'view')))
+          .filter(t => !['identitas', 'lokasi', 'reset', 'tingkat', 'tahun'].includes(t.key)
+            && (t.key !== 'nav_mobile' || can('nav_mobile', 'view')))
           .map(t => ({ key: `pengaturan_${t.key}`, label: t.label, Icon: t.icon })));
       } else {
         map.get(f.grup).push(item);
       }
     }
-    const tahunTab = PENGATURAN_TABS.find(t => t.key === 'tahun');
     const dataMaster = map.get('Data Master');
+    const identitasTab = PENGATURAN_TABS.find(t => t.key === 'identitas');
+    const lokasiTab = PENGATURAN_TABS.find(t => t.key === 'lokasi');
+    const tahunTab = PENGATURAN_TABS.find(t => t.key === 'tahun');
+    if (dataMaster && can('pengaturan', 'view')) {
+      if (identitasTab) {
+        dataMaster.unshift({ key: 'pengaturan_identitas', label: identitasTab.label, Icon: identitasTab.icon });
+      }
+      if (lokasiTab) {
+        const kategoriIndex = dataMaster.findIndex(n => n.key === 'kategori');
+        dataMaster.splice(kategoriIndex >= 0 ? kategoriIndex + 1 : dataMaster.length, 0,
+          { key: 'pengaturan_lokasi', label: lokasiTab.label, Icon: lokasiTab.icon });
+      }
+    }
     if (tahunTab && dataMaster && can('pengaturan', 'view')) {
       dataMaster.push({ key: 'pengaturan_tahun', label: tahunTab.label, Icon: tahunTab.icon });
     }
@@ -642,8 +655,8 @@ function AdminApp({ daftarAwal = false }) {
               <Menu size={12} /> Semua Menu
             </p>
           </div>
-          <div className={cx('mt-2 mb-6 hidden items-center gap-2 lg:flex',
-            sideCollapsed ? 'lg:justify-center' : 'lg:justify-between')}
+          <div className={cx('mt-2 hidden items-center gap-2 lg:flex',
+            sideCollapsed ? 'mb-2 lg:justify-center' : 'mb-6 lg:justify-between')}
             data-sidebar-controls>
             {!sideCollapsed ? (
               <label className="relative min-w-0 flex-1">

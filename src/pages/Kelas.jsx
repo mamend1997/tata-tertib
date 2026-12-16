@@ -4,6 +4,7 @@ import { GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users, X 
 import { api } from '../api';
 import { Card, Empty, Field, Modal, Spinner, confirmDialog } from '../ui';
 import ImportModal from '../components/ImportModal';
+import { KenaikanKelas, TingkatJenjang } from './PengaturanTingkat';
 
 export default function Kelas({ ctx }) {
   const { can, refreshKey, bump, toast } = ctx;
@@ -11,6 +12,7 @@ export default function Kelas({ ctx }) {
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [tingkatOpen, setTingkatOpen] = useState(false);
   const [selected, setSelected] = useState([]);
   const [bulkBusy, setBulkBusy] = useState(false);
 
@@ -62,7 +64,12 @@ export default function Kelas({ ctx }) {
           <h2 className="text-[19px] font-extrabold text-slate-800">Data Kelas</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Excel</button>
+          <button className="btn-ghost" onClick={() => setImportOpen(true)} data-import-kelas><Upload size={15} /> Import Excel</button>
+          {can('pengaturan', 'view') ? (
+            <button className="btn-ghost" onClick={() => setTingkatOpen(true)} data-open-tingkat>
+              <GraduationCap size={15} /> Jenjang &amp; Tingkat Kelas
+            </button>
+          ) : null}
           {can('kelas', 'write') ? <button className="btn-primary" onClick={() => setEdit({ tingkat: tingkatAwal })} data-guide-target="setup-class-add" data-tour-id="btn-tambah-kelas"><Plus size={15} /> Tambah Kelas</button> : null}
         </div>
       </div>
@@ -153,6 +160,14 @@ export default function Kelas({ ctx }) {
       <FormKelas open={!!edit} row={edit} wali={data.wali} tingkatList={tingkatList} tingkatAwal={tingkatAwal}
         onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); bump(); }} toast={toast} />
       <ImportModal open={importOpen} jenis="kelas" onClose={() => setImportOpen(false)} onDone={() => { load(); bump(); }} />
+      <Modal open={tingkatOpen} onClose={() => setTingkatOpen(false)} title="Jenjang & Tingkat Kelas" size="xl">
+        {tingkatOpen ? (
+          <div className="space-y-4">
+            <TingkatJenjang ctx={ctx} readOnly={!can('pengaturan', 'write')} />
+            <KenaikanKelas ctx={ctx} readOnly={!can('pengaturan', 'write')} />
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }

@@ -115,7 +115,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   /* ---------- pengaturan: unggahan & penyimpanan ---------- */
   await page.click('[data-nav-key="pengaturan_unggahan"]');
   await page.waitForTimeout(500);
-  ok('tab Unggahan terbuka', /Batas Unggah & Kompresi Foto/i.test(await page.locator('main').innerText()));
+  ok('menu Penyimpanan terbuka', /Batas Unggah & Kompresi Foto/i.test(await page.locator('main').innerText()));
   ok('batas unggah default 2 MB ditampilkan', (await page.locator('main input').first().inputValue()) === '2048');
   ok('pemakaian penyimpanan tampil', /Pemakaian Penyimpanan/i.test(await page.locator('main').innerText()));
   await page.locator('main input').first().fill('3000');

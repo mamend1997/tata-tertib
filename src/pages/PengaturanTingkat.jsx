@@ -156,7 +156,7 @@ export function TingkatJenjang({ ctx, readOnly }) {
 /* =====================================================================
    KENAIKAN KELAS (manual / pratinjau)
    ===================================================================== */
-export function KenaikanKelas({ ctx }) {
+export function KenaikanKelas({ ctx, readOnly = false }) {
   const toast = useToast();
   const [tahun, setTahun] = useState([]);
   const [dari, setDari] = useState('');
@@ -245,9 +245,11 @@ export function KenaikanKelas({ ctx }) {
               </tbody>
             </table>
           </div>
-          <button className="btn-primary" onClick={jalankan} disabled={!!busy} data-kenaikan-jalankan>
-            {busy === 'run' ? <Loader2 size={15} className="animate-spin" /> : <GraduationCap size={15} />} Jalankan Kenaikan Kelas
-          </button>
+          {!readOnly ? (
+            <button className="btn-primary" onClick={jalankan} disabled={!!busy} data-kenaikan-jalankan>
+              {busy === 'run' ? <Loader2 size={15} className="animate-spin" /> : <GraduationCap size={15} />} Jalankan Kenaikan Kelas
+            </button>
+          ) : null}
         </div>
       )}
     </Card>

@@ -140,10 +140,9 @@ const ok = (name, cond, extra) => {
     ok('ringkasan memisahkan kolom Alpha dan Belum Dicatat',
       /Alpha/i.test(headerRekap) && /Belum Dicatat/i.test(headerRekap), headerRekap);
     await page.locator('[data-tab="peringkat"]').click();
-    await page.waitForSelector('text=Peringkat Ketidakhadiran Guru', { timeout: 5000 });
+    await page.waitForSelector('[data-ranking-guru-card]', { timeout: 5000 });
     ok('tab peringkat ketidakhadiran guru tersedia',
-      await page.locator('[data-ranking-guru]').count() === 1
-        || await page.locator('text=Belum ada data ketidakhadiran').count() === 1);
+      await page.locator('[data-ranking-guru-card]').count() === 4);
     await page.locator('[data-tab="guru"]').click();
     await page.selectOption('[data-periode]', 'tahun');
     await page.waitForTimeout(800);
