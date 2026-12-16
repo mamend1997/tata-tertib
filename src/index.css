@@ -39,7 +39,7 @@ body.app-bg {
   .muted { @apply text-[13px] text-slate-500; }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold
            focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
     --tw-ring-color: var(--ring);
   }
@@ -88,6 +88,69 @@ body.app-bg {
   .tabs { @apply flex flex-wrap gap-1.5 rounded-2xl border border-white/70 bg-white/70 p-1.5 backdrop-blur; }
   .tab { @apply rounded-xl px-3.5 py-2 text-[12.5px] font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700; }
   .tab.active { @apply bg-white text-orange-700 shadow-soft; }
+}
+
+@keyframes pageBounceIn {
+  0% { opacity: .65; transform: translate3d(0, 10px, 0); }
+  72% { opacity: 1; transform: translate3d(0, -1px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.page-motion > :first-child > * {
+  animation: pageBounceIn .42s cubic-bezier(.2, .75, .25, 1) both;
+}
+.page-motion > :first-child > :nth-child(2) { animation-delay: 30ms; }
+.page-motion > :first-child > :nth-child(3) { animation-delay: 60ms; }
+.page-motion > :first-child > :nth-child(4) { animation-delay: 90ms; }
+.page-motion > :first-child > :nth-child(5) { animation-delay: 120ms; }
+.page-motion > :first-child > :nth-child(6) { animation-delay: 150ms; }
+.page-motion > :first-child > :nth-child(7) { animation-delay: 180ms; }
+.page-motion > :first-child > :nth-child(8) { animation-delay: 210ms; }
+.page-motion > :first-child > :nth-child(9) { animation-delay: 240ms; }
+.page-motion > :first-child > :nth-child(10) { animation-delay: 270ms; }
+.page-motion > :first-child > .grid > * {
+  animation: pageBounceIn .42s cubic-bezier(.2, .75, .25, 1) both;
+}
+.page-motion > :first-child > .grid > :nth-child(2) { animation-delay: 30ms; }
+.page-motion > :first-child > .grid > :nth-child(3) { animation-delay: 60ms; }
+.page-motion > :first-child > .grid > :nth-child(4) { animation-delay: 90ms; }
+
+.chart-tooltip {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+}
+.chart-bar:hover .chart-tooltip, .chart-bar:focus .chart-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.chart-bar-start .chart-tooltip, .chart-bar-start:hover .chart-tooltip, .chart-bar-start:focus .chart-tooltip {
+  left: 0;
+  transform: translate(0, 4px);
+}
+.chart-bar-start:hover .chart-tooltip, .chart-bar-start:focus .chart-tooltip {
+  transform: translate(0, 0);
+}
+.chart-bar-end .chart-tooltip, .chart-bar-end:hover .chart-tooltip, .chart-bar-end:focus .chart-tooltip {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.chart-bar-end:hover .chart-tooltip, .chart-bar-end:focus .chart-tooltip {
+  transform: translate(0, 0);
+}
+
+button:not(:disabled), .btn:not(:disabled), [role="button"] {
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover, .btn:not(:disabled):hover, [role="button"]:hover {
+    transform: translateY(-2px);
+  }
+}
+button:not(:disabled):active, .btn:not(:disabled):active, [role="button"]:active {
+  transform: translateY(0) scale(.97);
 }
 
 /* tabel & kartu tidak boleh membuat halaman melebar */

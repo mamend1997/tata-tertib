@@ -686,7 +686,9 @@ function AdminApp({ daftarAwal = false }) {
 
         {/* ================= CONTENT ================= */}
         <main className="min-w-0 flex-1">
-          <PageComp key={page} ctx={ctx} />
+          <div className="page-motion">
+            <PageComp key={page} ctx={ctx} />
+          </div>
         </main>
       </div>
 

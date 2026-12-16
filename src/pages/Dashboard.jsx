@@ -347,45 +347,55 @@ export default function Dashboard({ ctx }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Card title="Pola Hari Rawan" subtitle="Kejadian pelanggaran per hari">
+        <Card title="Pola Hari Rawan">
           {data.pola?.byDay?.some(d => d.jml) ? (
             <div className="flex h-[150px] items-end gap-1.5">
-              {data.pola.byDay.map(d => {
+              {data.pola.byDay.map((d, i) => {
                 const max = Math.max(1, ...data.pola.byDay.map(x => x.jml));
+                const tinggi = Math.max(3, (d.jml / max) * 108);
                 return (
                   <div key={d.label} className="flex flex-1 flex-col items-center gap-1">
-                    <div className="w-full rounded-t-md bg-gradient-to-t from-orange-600 to-amber-400"
-                      style={{ height: Math.max(3, (d.jml / max) * 108) + 'px' }} title={`${d.label}: ${d.jml} kejadian`} />
+                    <div className={cx('chart-bar group relative w-full', i === 0 && 'chart-bar-start', i === data.pola.byDay.length - 1 && 'chart-bar-end')}
+                      style={{ height: tinggi + 'px' }}
+                      data-chart-total={d.jml}
+                      tabIndex={0} aria-label={`${d.label}: ${d.jml} kejadian`}>
+                      <div className="h-full w-full rounded-t-md bg-gradient-to-t from-orange-600 to-amber-400 transition-[filter] group-hover:brightness-110" />
+                      <span data-chart-tooltip className="chart-tooltip pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 whitespace-nowrap rounded-lg bg-slate-900 px-2 py-1 text-[10px] font-semibold text-white shadow-lg">
+                        Total: {d.jml} kejadian
+                      </span>
+                    </div>
                     <span className="text-[9.5px] font-semibold text-slate-400">{d.label.slice(0, 3)}</span>
                   </div>
                 );
               })}
             </div>
           ) : <Empty icon={CalendarClock} title="Belum ada data" />}
-          <p className="mt-2 text-[11px] text-slate-500">
-            Teratas: <b>{(data.pola?.hariRawan?.[0] || {}).label || '-'}</b> · {(data.pola?.hariRawan?.[0] || {}).jml || 0} kejadian
-          </p>
         </Card>
 
-        <Card title="Jam Rawan" subtitle="Distribusi pelanggaran per jam (06–18)">
+        <Card title="Jam Rawan">
           {data.pola?.byHour?.some(d => d.jml) ? (
             <div className="flex h-[150px] items-end gap-[3px]">
-              {data.pola.byHour.map(d => {
+              {data.pola.byHour.map((d, i) => {
                 const max = Math.max(1, ...data.pola.byHour.map(x => x.jml));
+                const tinggi = Math.max(3, (d.jml / max) * 108);
+                const jam = String(d.hour).padStart(2, '0');
                 return (
                   <div key={d.hour} className="flex flex-1 flex-col items-center gap-1">
-                    <div className="w-full rounded-t-sm bg-gradient-to-t from-rose-600 to-orange-400"
-                      style={{ height: Math.max(3, (d.jml / max) * 108) + 'px' }} title={`${String(d.hour).padStart(2, '0')}:00 — ${d.jml}`} />
-                    <span className="text-[8.5px] font-semibold text-slate-400">{String(d.hour).padStart(2, '0')}</span>
+                    <div className={cx('chart-bar group relative w-full', i === 0 && 'chart-bar-start', i === data.pola.byHour.length - 1 && 'chart-bar-end')}
+                      style={{ height: tinggi + 'px' }}
+                      data-chart-total={d.jml}
+                      tabIndex={0} aria-label={`${jam}:00 — ${d.jml} kejadian`}>
+                      <div className="h-full w-full rounded-t-sm bg-gradient-to-t from-rose-600 to-orange-400 transition-[filter] group-hover:brightness-110" />
+                      <span data-chart-tooltip className="chart-tooltip pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 whitespace-nowrap rounded-lg bg-slate-900 px-2 py-1 text-[10px] font-semibold text-white shadow-lg">
+                        Total: {d.jml} kejadian
+                      </span>
+                    </div>
+                    <span className="text-[8.5px] font-semibold text-slate-400">{jam}</span>
                   </div>
                 );
               })}
             </div>
           ) : <Empty icon={Clock} title="Belum ada data jam" />}
-          <p className="mt-2 text-[11px] text-slate-500">
-            Puncak: <b>{data.pola?.jamRawan?.[0] ? String(data.pola.jamRawan[0].hour).padStart(2, '0') + ':00' : '-'}</b>
-            {data.pola?.jamRawan?.[0] ? ` · ${data.pola.jamRawan[0].jml} kejadian` : ''}
-          </p>
         </Card>
 
         <Card title="Lokasi Rawan" subtitle="Tempat kejadian paling sering"

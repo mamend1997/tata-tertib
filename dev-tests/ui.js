@@ -61,7 +61,11 @@ const ok = (name, cond, extra) => {
       'Siswa per tingkat sanksi berdasarkan akumulasi poin pelanggaran',
       'Catatan dari Input Kejadian & Buku Penghubung',
       'Catatan otomatis tampil pada kartu siswa & riwayat pembinaan.',
-      'Tindak lanjut yang sudah dicatat guru BK / kesiswaan'
+      'Tindak lanjut yang sudah dicatat guru BK / kesiswaan',
+      'Kejadian pelanggaran per hari',
+      'Distribusi pelanggaran per jam (06–18)',
+      'Teratas:',
+      'Puncak:'
     ];
     ok('teks informasi dashboard dihilangkan', removedDashboardCopy.every(text => !dashboardText.includes(text)));
     // tutup pop-up peringatan Siaga/Kritis bila muncul (fitur notifikasi real-time)
@@ -69,6 +73,21 @@ const ok = (name, cond, extra) => {
     if (await page.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
+    }
+    const firstChartBar = page.locator('main [data-chart-total]').first();
+    if (await firstChartBar.count()) {
+      await firstChartBar.hover();
+      await page.waitForFunction(() => {
+        const tooltip = document.querySelector('.chart-bar:hover [data-chart-tooltip]');
+        return tooltip && getComputedStyle(tooltip).opacity === '1';
+      });
+      const tooltipState = await firstChartBar.evaluate(el => ({
+        hovered: el.matches(':hover'),
+        opacity: getComputedStyle(el.querySelector('[data-chart-tooltip]')).opacity
+      }));
+      ok('tooltip batang menampilkan total saat diarahkan', tooltipState.hovered && tooltipState.opacity === '1', JSON.stringify(tooltipState));
+    } else {
+      ok('tooltip batang menampilkan total saat diarahkan', false, 'batang grafik belum tersedia');
     }
     ok('menu sidebar tampil untuk admin', (await page.locator('aside nav button').count()) >= 10, String(await page.locator('aside nav button').count()));
 
