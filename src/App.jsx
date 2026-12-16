@@ -1,7 +1,7 @@
 import Dropdown from './components/Dropdown';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, Bell, BookOpen, CalendarDays, CalendarRange, ChartPie, ChevronDown, ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap,
+  AlertTriangle, Bell, BookOpen, CalendarDays, CalendarRange, ChartPie, ChevronDown, ClipboardCheck, ClipboardList, CreditCard, FileText,
   HeartHandshake, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, NotebookPen, Scale, School,
   ScrollText, Server, Settings, ShieldAlert, ShieldCheck, Trash2, UserCheck, UserCircle, UserCog, Users, X, FolderOpen,
   Inbox, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, FileSignature, Table2,
@@ -611,15 +611,12 @@ function AdminApp({ daftarAwal = false }) {
             'lg:z-0 lg:overflow-visible',
             sideCollapsed ? 'lg:w-[78px]' : 'lg:w-[236px]')}>
           <div className="min-w-0">
-          {/* header laci (ponsel): logo sekolah · profil pengguna · tombol tutup */}
+          {/* header laci (ponsel): profil pengguna · tombol tutup */}
           <div className="mb-3 lg:hidden" data-drawer-head>
             <div className="flex items-center gap-2.5 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 px-3 py-2.5 text-white">
-              {schoolLogo ? (
-                <img src={schoolLogo} alt="" width="34" height="34" className="h-[34px] w-[34px] shrink-0 rounded-xl bg-white/90 object-contain p-1" />
-              ) : <div className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-xl bg-white/20 ring-1 ring-white/30"><GraduationCap size={18} /></div>}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-extrabold leading-tight">{boot.user.nama}</p>
-                <p className="truncate text-[10.5px] text-white/85">{boot.user.role_label} · {settings.sekolah_nama}</p>
+                <p className="truncate text-[10.5px] text-white/85">{boot.user.role_label}</p>
               </div>
               <button onClick={() => setNavOpen(false)} aria-label="Tutup menu"
                 className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/20 hover:bg-white/30">
@@ -630,22 +627,17 @@ function AdminApp({ daftarAwal = false }) {
               <Menu size={12} /> Semua Menu
             </p>
           </div>
-          <div className={cx('mb-2 hidden rounded-xl bg-orange-50/80 px-2.5 py-2 lg:flex',
-            sideCollapsed ? 'lg:flex-col lg:items-center lg:gap-2' : 'items-center gap-2')}>
-            {schoolLogo ? <img data-sidebar-logo src={schoolLogo} alt="" width="28" height="28" loading="lazy" className="h-7 w-7 shrink-0 rounded-lg bg-white object-contain p-0.5" /> : <div data-sidebar-logo className="grid h-7 w-7 shrink-0 place-items-center"><GraduationCap size={18} className="text-orange-500" /></div>}
-            <div className={cx('min-w-0 flex-1', sideCollapsed && 'lg:hidden')}>
-              <p className="truncate text-[11.5px] font-bold text-slate-700">{settings.sekolah_nama}</p>
-              <p className="text-[10.5px] text-slate-600">NPSN {settings.sekolah_npsn || '-'}</p>
-            </div>
+          <div className={cx('mb-1 hidden justify-end lg:flex', sideCollapsed && 'lg:justify-center')}
+            data-sidebar-controls>
             <button type="button" onClick={() => setSideCollapsed(v => !v)}
               title={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
               aria-label={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
-              className="hidden shrink-0 rounded-lg p-1 text-slate-600 transition hover:bg-white hover:text-orange-600 lg:grid lg:place-items-center"
+              className="hidden h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 transition hover:bg-orange-50 hover:text-orange-600 lg:grid"
               data-nav-collapse>
               {sideCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
             </button>
           </div>
-          <nav className="space-y-1.5">
+          <nav className="space-y-0.5">
             {groups.map(([grup, items]) => {
               const isOpen = openGroups === null ? true : openGroups.includes(grup);
               /* saat menu dilipat (ikon saja) sub-menu selalu ditampilkan */
@@ -659,7 +651,7 @@ function AdminApp({ daftarAwal = false }) {
                 <div key={grup} className="min-w-0">
                   <button type="button" onClick={toggleGroup} aria-expanded={showItems}
                     title={grup}
-                    className={cx('mb-1 flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 transition hover:bg-slate-50 hover:text-slate-700',
+                    className={cx('flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-700',
                       sideCollapsed && 'lg:justify-center lg:px-0')}
                     data-tour-id={grup === 'Akademik' ? 'menu-akademik' : undefined}>
                     <span className={cx('min-w-0 flex-1 truncate text-left', sideCollapsed && 'lg:hidden')}>{grup}</span>
@@ -668,7 +660,7 @@ function AdminApp({ daftarAwal = false }) {
                   <div className={cx('grid transition-[grid-template-rows,opacity] duration-300 ease-in-out',
                     showItems ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] pointer-events-none opacity-0')}
                     aria-hidden={!showItems} data-nav-submenu={grup}>
-                    <div className="min-h-0 overflow-hidden space-y-0.5">
+                    <div className="min-h-0 overflow-hidden space-y-0">
                       {items.map(n => (
                         <button key={n.key} tabIndex={showItems ? 0 : -1}
                           onClick={() => { setPage(n.key); setNavOpen(false); }}

@@ -134,6 +134,14 @@ function client() {
 
     const groupBtns = page.locator('aside nav button[aria-expanded]');
     ok('setiap grup menu memakai tombol akordeon (aria-expanded)', (await groupBtns.count()) >= 4, 'n=' + await groupBtns.count());
+    const groupStyle = await groupBtns.first().evaluate(el => ({
+      fontSize: getComputedStyle(el).fontSize,
+      letterSpacing: getComputedStyle(el).letterSpacing,
+      groupGap: getComputedStyle(el.parentElement.nextElementSibling).marginTop
+    }));
+    ok('judul grup sidebar berukuran 13px dengan jarak huruf normal',
+      groupStyle.fontSize === '13px' && groupStyle.letterSpacing === 'normal'
+        && groupStyle.groupGap === '2px', JSON.stringify(groupStyle));
 
     // bawaan: seluruh grup terbuka agar semua menu langsung terlihat
     const nGroup = await groupBtns.count();
@@ -177,15 +185,20 @@ function client() {
       sidebarMotion.properties.includes('width') && sidebarMotion.duration >= 0.3, JSON.stringify(sidebarMotion));
 
     const collapsedLayout = await page.evaluate(() => {
-      const logo = document.querySelector('[data-sidebar-logo]')?.getBoundingClientRect();
+      const aside = document.querySelector('aside');
+      const asideRect = aside.getBoundingClientRect();
       const toggle = document.querySelector('[data-nav-collapse]')?.getBoundingClientRect();
-      return logo && toggle ? {
-        below: toggle.top >= logo.bottom,
-        centered: Math.abs((toggle.left + toggle.width / 2) - (logo.left + logo.width / 2)) < 2
+      return toggle ? {
+        brandingRemoved: !aside.querySelector('[data-sidebar-logo]')
+          && !aside.innerText.includes('NPSN')
+          && !aside.innerText.includes('SMP Negeri 5 Bersih'),
+        centered: Math.abs((toggle.left + toggle.width / 2) - (asideRect.left + asideRect.width / 2)) < 2
       } : null;
     });
-    ok('ikon tampilkan menu berada di bawah logo saat sidebar dilipat',
-      !!collapsedLayout && collapsedLayout.below && collapsedLayout.centered, JSON.stringify(collapsedLayout));
+    ok('logo, nama sekolah, dan NPSN tidak tampil di sidebar',
+      !!collapsedLayout && collapsedLayout.brandingRemoved, JSON.stringify(collapsedLayout));
+    ok('tombol lipat tetap terlihat dan berada di tengah sidebar terlipat',
+      !!collapsedLayout && collapsedLayout.centered, JSON.stringify(collapsedLayout));
     ok('kontrol buka otomatis saat hover di sidebar dihilangkan',
       (await page.locator('aside input[type=checkbox]').count()) === 0 &&
       !(await page.locator('aside').innerText()).includes('Buka otomatis saat kursor mendekat'));
