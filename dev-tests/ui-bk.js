@@ -194,8 +194,15 @@ const ok = (name, cond, extra) => {
     }
     await page.click('[data-tab="kelas"]');
     await page.waitForTimeout(500);
+    ok('filter pencarian kelas memakai label Cari / Pilih Siswa',
+      await page.locator('.label').filter({ hasText: 'Cari / Pilih Siswa' }).count() === 1);
     await page.click('[data-tab="peringkat"]');
     await page.waitForTimeout(1000);
+    const rankingLabels = await Promise.all(['Hadir', 'Sakit', 'Izin', 'Alpha', 'Bolos']
+      .map(label => page.locator('[data-rekap-status-stats="peringkat"]').getByText(label, { exact: true }).count()));
+    ok('tab peringkat memakai lima kartu status absensi yang sama',
+      await page.locator('[data-rekap-status-stats="peringkat"] .kpi').count() === 5
+        && rankingLabels.every(count => count > 0));
     ok('peringkat memuat 4 tabel kategori',
       await page.locator('[data-ranking]').count() === 4, String(await page.locator('[data-ranking]').count()));
     await page.click('[data-tab="whatsapp"]');

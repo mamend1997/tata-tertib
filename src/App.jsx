@@ -10,7 +10,7 @@ import {
 import { api } from './api';
 import { applyTheme } from './theme';
 import { setFavicon } from './branding';
-import { Avatar, Modal, Spinner, StatusBadge, ToastProvider, cx, useToast } from './ui';
+import { Avatar, Modal, Spinner, StatusBadge, ToastProvider, confirmDialog, cx, useToast } from './ui';
 import GuideHighlight from './components/GuideHighlight';
 import HelpChatWidget from './components/HelpChatWidget';
 import Portal from './pages/Portal';
@@ -174,6 +174,7 @@ function SuperArea() {
   useEffect(() => { load(); }, [load]);
 
   async function logout() {
+    if (!await confirmDialog('Apakah Anda yakin ingin keluar dari Panel Super Admin?')) return;
     await api('/api/logout', { method: 'POST' }).catch(() => {});
     setBoot(null);
     window.location.hash = '';
@@ -373,6 +374,7 @@ function AdminApp({ daftarAwal = false }) {
   }, [boot, page, can, navItems]);
 
   async function logout() {
+    if (!await confirmDialog('Apakah Anda yakin ingin keluar dari akun sekolah?')) return;
     await api('/api/logout', { method: 'POST' }).catch(() => {});
     setBoot(null);
     setUserOpen(false);

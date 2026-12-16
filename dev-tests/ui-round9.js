@@ -78,7 +78,9 @@ function apiClient() {
       /Sistem Manajemen Kedisiplinan/i.test(body));
     ok('hak cipta bawah form tersedia', /©/.test(body));
     ok('label Kode Sekolah wajib tampil', (await page.locator('label:has-text("Kode Sekolah")').count()) > 0);
-    ok('tautan "Daftarkan sekolah Anda" tersedia', (await page.locator('a[data-daftar-link]').count()) > 0);
+    ok('teks promosi dan tautan pendaftaran dihapus dari halaman login',
+      (await page.locator('a[data-daftar-link]').count()) === 0
+        && !/Daftarkan sekolah Anda|Coba gratis/i.test(await page.locator('body').innerText()));
 
     /* kode wajib: submit tanpa kode → pesan kesalahan, tidak login */
     await page.fill('input[autocomplete="username"]', 'admin');
@@ -107,7 +109,7 @@ function apiClient() {
     page = await ctx.newPage();
     page.on('pageerror', e => errors.push('PAGEERROR2: ' + e.message));
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.click('a[data-daftar-link]');
+    await page.goto(BASE + '/daftar', { waitUntil: 'networkidle' });
     await page.waitForTimeout(600);
     ok('form pendaftaran terbuka', (await page.locator('text=Form Pendaftaran Sekolah').count()) > 0);
     const honeypot = page.locator('input[name="website"]');

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, GraduationCap, Loader2, Lock, ShieldCheck, TrendingUp, User, UserPlus, Users } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap, Loader2, Lock, ShieldCheck, TrendingUp, User, Users } from 'lucide-react';
 import { api } from '../api';
 import { applyTheme } from '../theme';
 import { applyBrandingHead, watchBranding } from '../branding';
@@ -40,13 +40,6 @@ export default function Login({ onDone, initialMode = 'login' }) {
     return stop;
   }, []);
 
-  /* buka/formulir pendaftaran: URL asli <base>/daftar (bisa dibagikan) */
-  const daftarPath = (window.__BASE__ || '') + '/daftar';
-  function bukaDaftar() {
-    try { window.history.replaceState({}, '', daftarPath); } catch (e) { /* abaikan */ }
-    setMode('daftar');
-    window.scrollTo({ top: 0 });
-  }
   function tutupDaftar() {
     try { window.history.replaceState({}, '', (window.__BASE__ || '') + '/'); } catch (e) { /* abaikan */ }
     setMode('login');
@@ -155,9 +148,6 @@ export default function Login({ onDone, initialMode = 'login' }) {
                     required autoComplete="off" placeholder="4 digit kode sekolah"
                     onChange={e => setForm(f => ({ ...f, kode: e.target.value.replace(/\D/g, '').slice(0, 4) }))} />
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">
-                  Kode 4 digit diberikan administrator sekolah saat pendaftaran.
-                </p>
               </div>
               <div>
                 <label className="label">Username</label>
@@ -186,34 +176,6 @@ export default function Login({ onDone, initialMode = 'login' }) {
               </button>
             </form>
 
-            {P.pendaftaran_aktif !== false ? (
-              <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50/70 p-3">
-                <a href={(window.__BASE__ || '') + '/daftar'} data-daftar-link
-                  onClick={e => { e.preventDefault(); bukaDaftar(); }}
-                  className="group flex items-start gap-2 text-[12.5px] font-bold leading-relaxed text-orange-900 hover:text-orange-700">
-                  <UserPlus size={15} className="mt-0.5 shrink-0 text-orange-600" />
-                  <span>
-                    Belum punya akun sekolah?{' '}
-                    <span className="underline decoration-orange-400 decoration-2 underline-offset-2 group-hover:decoration-orange-600">
-                      Daftarkan sekolah Anda
-                    </span>
-                  </span>
-                </a>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-orange-800">
-                  Coba gratis {P.trial_hari || 7} hari — formulir pendaftaran sekolah baru terbuka langsung.
-                </p>
-                <a href={(window.__BASE__ || '') + '/daftar'} onClick={e => { e.preventDefault(); bukaDaftar(); }}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 text-[12.5px] font-bold text-orange-700 ring-1 ring-orange-200 hover:bg-orange-100">
-                  <UserPlus size={14} /> Daftarkan Sekolah
-                </a>
-              </div>
-            ) : null}
-
-            <div className="mt-5 border-t border-slate-100 pt-4 text-center">
-              <p className="text-[11px] leading-relaxed text-slate-400">
-                Lupa kata sandi? Hubungi Administrator sekolah untuk pengaturan ulang akun.
-              </p>
-            </div>
           </div>
           <p className="mt-5 text-center text-[11.5px] text-slate-400">{copyright}</p>
         </div>

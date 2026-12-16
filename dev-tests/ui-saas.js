@@ -66,12 +66,12 @@ function apiClient() {
     page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    ok('tautan "Belum punya akun sekolah? Daftarkan sekolah Anda" tampil',
-      (await page.locator('a[data-daftar-link]').count()) > 0 &&
-      /Belum punya akun sekolah\?/i.test(await page.locator('body').innerText()));
+    ok('tautan promosi pendaftaran tidak tampil pada halaman login',
+      (await page.locator('a[data-daftar-link]').count()) === 0 &&
+      !/Belum punya akun sekolah\?|Coba gratis/i.test(await page.locator('body').innerText()));
     ok('field kode sekolah tersedia pada form login',
       (await page.locator('input[placeholder*="kode sekolah"]').count()) > 0);
-    await page.click('a[data-daftar-link]');
+    await page.goto(BASE + '/daftar', { waitUntil: 'networkidle' });
     await page.waitForTimeout(700);
     ok('form pendaftaran terbuka', (await page.locator('text=Form Pendaftaran Sekolah').count()) > 0);
     for (const label of ['Nama Sekolah', 'Jenjang Pendidikan', 'Alamat Sekolah', 'Nama Admin', 'Email Admin', 'No WhatsApp', 'Password Admin', 'Ulangi Password']) {

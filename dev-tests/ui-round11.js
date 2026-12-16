@@ -1,7 +1,7 @@
 'use strict';
 /* Uji UI ronde 11 (Playwright):
-   - halaman login: TANPA tautan "Cek Poin Siswa tanpa login", ADA tautan
-     "Belum punya akun sekolah? Daftarkan sekolah Anda" → form pendaftaran
+   - halaman login: tanpa teks promosi pendaftaran / panduan yang dihilangkan
+     dan form pendaftaran tetap dapat dibuka melalui URL langsung
    - portal publik per sekolah: /<slug>/portal-siswa bekerja, /portal → 404
    - tautan Portal Siswa di dashboard & sidebar mengikuti slug sekolah
    - slug diubah admin sekolah → tautan & portal ikut berubah, slug lama 404
@@ -55,23 +55,17 @@ const ok = (n, c, x) => {
 
     ok('tautan "Cek Poin Siswa tanpa login" DIHAPUS dari halaman login',
       !/Cek Poin Siswa tanpa login/i.test(txt) && (await page.locator('a:has-text("Cek Poin")').count()) === 0);
-    ok('ada kalimat "Belum punya akun sekolah? Daftarkan sekolah Anda"',
-      /Belum punya akun sekolah\?/i.test(txt) && /Daftarkan sekolah Anda/i.test(txt));
-    const daftarLink = page.locator('a[data-daftar-link]');
-    ok('kalimat tersebut berupa tautan interaktif', (await daftarLink.count()) === 1);
-    ok('tautan mengarah ke halaman pendaftaran', /\/daftar$/.test(await daftarLink.first().getAttribute('href') || ''),
-      await daftarLink.first().getAttribute('href'));
-
-    await daftarLink.first().click();
-    await page.waitForTimeout(700);
-    ok('tautan membuka formulir pendaftaran sekolah',
-      /Form Pendaftaran Sekolah/i.test(await page.locator('body').innerText()));
-    ok('URL berubah menjadi /daftar', /\/daftar$/.test(new URL(page.url()).pathname), page.url());
+    ok('teks panduan, lupa sandi, dan promosi pendaftaran dihapus dari login',
+      !/Kode 4 digit diberikan|Lupa kata sandi\?|Coba gratis|Daftarkan sekolah Anda/i.test(txt)
+        && await page.locator('a[data-daftar-link]').count() === 0);
 
     /* URL /daftar dapat dibuka langsung (deep link) */
     await page.goto(BASE + '/daftar', { waitUntil: 'networkidle' });
     await page.waitForTimeout(800);
     ok('URL /daftar dibuka langsung menampilkan formulir', /Form Pendaftaran Sekolah/i.test(await page.locator('body').innerText()));
+    ok('panduan nama sekolah awal dan disclaimer anti-bot disembunyikan',
+      !/Langkah berikutnya: Isi nama sekolah|Dengan membuat akun|Formulir ini dilindungi verifikasi anti-bot/i.test(
+        await page.locator('body').innerText()));
     await page.click('button:has-text("Kembali")');
     await page.waitForTimeout(700);
     ok('tombol kembali mengembalikan ke form login',
@@ -86,6 +80,14 @@ const ok = (n, c, x) => {
     await page.waitForSelector('text=Distribusi Status Disiplin', { timeout: 20000 });
     await page.waitForTimeout(900);
     if (await page.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) await page.keyboard.press('Escape');
+    await page.click('[data-user-menu-toggle]');
+    await page.click('button:has-text("Keluar")');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    ok('logout sekolah meminta konfirmasi terlebih dahulu',
+      /Apakah Anda yakin ingin keluar dari akun sekolah/i.test(await page.locator('[data-modal-title="Konfirmasi"]').innerText()));
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Batal")').click();
+    await page.waitForSelector('aside nav button');
+    ok('membatalkan konfirmasi logout mempertahankan sesi', await page.locator('aside nav button').count() > 0);
 
     const dashPortal = page.locator('a:has-text("Portal Siswa")').first();
     ok('tombol "Portal Siswa" ada di dashboard', (await dashPortal.count()) > 0);

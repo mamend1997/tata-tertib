@@ -529,14 +529,11 @@ export default function Daftar({ cfg, onBatal }) {
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
                 Buat Akun &amp; Mulai Uji Coba
               </button>
-              {submitBlockers.length ? (
+              {submitBlockers.length && !submitBlockers[0].startsWith('Isi nama sekolah') ? (
                 <p className="text-center text-[11.5px] leading-relaxed text-slate-500" data-daftar-blockers>
-                  Langkah berikutnya: {submitBlockers[0]}
+                  {submitBlockers[0]}
                 </p>
               ) : null}
-              <p className="text-center text-[11.5px] text-slate-400">
-                Dengan membuat akun, Anda menyetujui Syarat &amp; Ketentuan di atas. Formulir ini dilindungi verifikasi anti-bot.
-              </p>
             </form>
           </div>
           <p className="mt-4 text-center text-[11.5px] text-slate-400">{copyright}</p>

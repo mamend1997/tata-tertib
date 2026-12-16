@@ -82,6 +82,8 @@ export default function RekapAbsensiSiswa({ ctx }) {
   }, [data, siswaQ]);
 
   const total = data?.total || {};
+  const statusTotal = tab === 'peringkat' ? (ranking?.total || {}) : total;
+  const tampilkanStatusTotal = tab !== 'whatsapp' && (tab !== 'peringkat' || !!ranking);
   const persenHadir = total.total ? Math.round((total.H / total.total) * 1000) / 10 : 0;
   const siswaTerpilih = pilih.filter(x => x.startsWith('s:')).map(x => Number(x.slice(2)));
   const barisTerpilih = pilih.filter(x => x.startsWith('r:')).map(x => Number(x.slice(2)));
@@ -152,22 +154,16 @@ export default function RekapAbsensiSiswa({ ctx }) {
         ) : null}
       </div>
 
-      {tab === 'whatsapp' ? null : tab === 'peringkat' ? (
-        ranking ? (
-          <div className="order-1 grid gap-3 sm:grid-cols-2">
-            <Stat label="Siswa Dengan Catatan" value={ranking.jumlah_siswa} sub={`periode ${ranking.label}`} icon={Users} tone="sky" />
-            <Stat label="Total Catatan Presensi" value={ranking.total.total || 0} sub="seluruh status" icon={CalendarRange} tone="emerald" />
-          </div>
-        ) : null
-      ) : (
-        <div className="order-1 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Stat label="Hadir" value={total.H || 0} sub={`${persenHadir}% kehadiran`} icon={Users} tone="emerald" />
-          <Stat label="Sakit" value={total.S || 0} sub="dengan surat/keterangan" icon={Users} tone="orange" />
-          <Stat label="Izin" value={total.I || 0} sub="dengan keterangan" icon={Users} tone="sky" />
-          <Stat label="Alpha" value={total.A || 0} sub="tanpa keterangan" icon={Users} tone="rose" />
-          <Stat label="Bolos" value={total.B || 0} sub="keluar kelas tanpa izin" icon={Users} tone="slate" />
+      {tampilkanStatusTotal ? (
+        <div className="order-1 grid gap-3 sm:grid-cols-2 xl:grid-cols-5"
+          data-rekap-status-stats={tab === 'peringkat' ? 'peringkat' : 'rekap'}>
+          <Stat label="Hadir" value={statusTotal.H || 0} icon={Users} tone="emerald" />
+          <Stat label="Sakit" value={statusTotal.S || 0} icon={Users} tone="orange" />
+          <Stat label="Izin" value={statusTotal.I || 0} icon={Users} tone="sky" />
+          <Stat label="Alpha" value={statusTotal.A || 0} icon={Users} tone="rose" />
+          <Stat label="Bolos" value={statusTotal.B || 0} icon={Users} tone="slate" />
         </div>
-      )}
+      ) : null}
 
       <div className="tabs order-2">
         <button className={cx('tab flex items-center gap-1.5', tab === 'kelas' && 'active')} onClick={() => { setTab('kelas'); setMode('kelas'); }} data-tab="kelas">
@@ -246,7 +242,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
                 </div>
               </Field>
             ) : (
-              <Field label="Cari Nama / NISN">
+              <Field label="Cari / Pilih Siswa">
                 <input className="input" placeholder="Cari di dalam kelas…" value={f.q} onChange={e => setF(s => ({ ...s, q: e.target.value }))} />
               </Field>
             )}

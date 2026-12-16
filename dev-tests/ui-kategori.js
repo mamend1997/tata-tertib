@@ -103,6 +103,11 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
 
     /* keluar → panel tanpa sesi mengarahkan ke portal eksklusif */
     await page.click('button[title="Keluar"]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    ok('logout Super Admin meminta konfirmasi terlebih dahulu',
+      /Apakah Anda yakin ingin keluar dari Panel Super Admin/i.test(
+        await page.locator('[data-modal-title="Konfirmasi"]').innerText()));
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(2400);
     await page.goto(BASE + '/#/saas/dashboard', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1200);
