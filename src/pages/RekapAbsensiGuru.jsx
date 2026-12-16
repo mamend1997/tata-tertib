@@ -1,10 +1,11 @@
 import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CalendarRange, Download, FileSpreadsheet, Loader2, Printer, RefreshCw, Search, Trash2, UserCheck, Users
+  CalendarRange, FileSpreadsheet, Loader2, Printer, RefreshCw, Search, Trash2, UserCheck, Users
 } from 'lucide-react';
-import { api, docUrl, openDoc } from '../api';
+import { api, docUrl } from '../api';
 import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
 import HapusKonfirmasi from '../components/HapusKonfirmasi';
 
@@ -63,14 +64,24 @@ export default function RekapAbsensiGuru({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Guru</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a className="btn-ghost" href={docUrl('/api/rekap/absensi-guru/export?' + qs())} data-export-guru>
-            <FileSpreadsheet size={15} /> Excel (.xlsx)
-          </a>
-          <button className="btn-soft" onClick={() => openDoc('/api/rekap/absensi-guru/cetak?' + qs())} data-cetak-guru>
-            <Printer size={15} /> PDF / Cetak
-          </button>
-        </div>
+        <ExportMenu data-export-menu="rekap-absensi-guru" items={[
+          {
+            key: 'excel',
+            label: 'Excel (.xlsx)',
+            icon: FileSpreadsheet,
+            href: docUrl('/api/rekap/absensi-guru/export?' + qs()),
+            attributes: { 'data-export-guru': '' }
+          },
+          {
+            key: 'pdf',
+            label: 'PDF / Cetak',
+            icon: Printer,
+            href: docUrl('/api/rekap/absensi-guru/cetak?' + qs()),
+            target: '_blank',
+            rel: 'noreferrer',
+            attributes: { 'data-cetak-guru': '' }
+          }
+        ]} />
       </div>
 
       <Card>
@@ -157,7 +168,7 @@ export default function RekapAbsensiGuru({ ctx }) {
                     <tr key={g.guru_id}>
                       <td className="c">{i + 1}</td>
                       <td className="font-semibold text-slate-700">{g.guru_nama}</td>
-                      <td className="text-[11.5px] text-slate-500">{g.mapel_kosong ? '' : (g.mapel.join(', ') || '-')}</td>
+                      <td className="text-[13px] text-slate-500" data-rekap-mapel>{g.mapel_kosong ? '' : (g.mapel.join(', ') || '-')}</td>
                       <td className="c text-emerald-700 font-bold">{g.H}</td>
                       <td className="c">{g.I}</td>
                       <td className="c">{g.S}</td>
@@ -198,7 +209,7 @@ export default function RekapAbsensiGuru({ ctx }) {
                       <td className="whitespace-nowrap">{r.tanggal}</td>
                       <td>{r.hari_label}</td>
                       <td className="font-semibold text-slate-700">{r.guru_nama}</td>
-                      <td>{r.mapel_nama}</td>
+                      <td className="text-[13px]" data-rekap-mapel>{r.mapel_nama}</td>
                       <td className="whitespace-nowrap text-[11.5px]">
                         {r.label_sesi ? <b className="mr-1">{r.label_sesi}</b> : null}{r.jam}
                       </td>

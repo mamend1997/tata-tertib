@@ -86,7 +86,13 @@ const ok = (name, cond, extra) => {
     ok('filter periode & tanggal tersedia', await page.locator('[data-periode]').count() > 0);
     ok('filter guru & mapel tersedia',
       await page.locator('[data-filter-guru]').count() > 0 && await page.locator('[data-filter-mapel]').count() > 0);
-    ok('tombol ekspor Excel & cetak PDF', await page.locator('[data-export-guru]').count() > 0 && await page.locator('[data-cetak-guru]').count() > 0);
+    ok('satu tombol Export membuka pilihan Excel & PDF', await page.locator('[data-export-trigger="rekap-absensi-guru"]').count() === 1);
+    await page.locator('[data-export-trigger="rekap-absensi-guru"]').click();
+    ok('menu Export menyediakan Excel & PDF/Cetak',
+      await page.locator('[data-export-guru]').count() === 1 && await page.locator('[data-cetak-guru]').count() === 1);
+    const mapelCell = page.locator('[data-rekap-mapel]').first();
+    ok('font kolom Mata Pelajaran berukuran 13px',
+      await mapelCell.count() === 0 || await mapelCell.evaluate(el => getComputedStyle(el).fontSize === '13px'));
     const rekapHariIni = await page.evaluate(async () =>
       (await fetch('/api/rekap/absensi-guru?periode=harian').then(r => r.json())));
     const barisBelum = (rekapHariIni.rows || []).find(r => Number(r.jadwal_id) === Number(setup.jadwalId));

@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  CalendarClock, CheckCircle2, Copy, Download, ExternalLink, Loader2, Lock, QrCode, RefreshCw, Search, Users, X
+  CalendarClock, CheckCircle2, Copy, Download, ExternalLink, Loader2, Lock, QrCode, Search, Users, X
 } from 'lucide-react';
 import { api, hariIni } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
@@ -81,10 +81,11 @@ export default function AbsensiSiswa({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-absensi-siswa">Absensi Siswa per Mata Pelajaran</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DatePicker type="date" className="input !w-auto" value={tanggal} max={hariIni()}
-            onChange={e => { setTanggal(e.target.value); setDetail(null); }} data-tanggal-presensi />
-          <button className="btn-ghost" onClick={() => { load(); if (tab === 'rekap') loadRekap(); }}><RefreshCw size={14} /> Muat Ulang</button>
+        <div className="flex items-center justify-end">
+          <div className="w-[150px] shrink-0">
+            <DatePicker type="date" className="input !w-full" value={tanggal} max={hariIni()}
+              onChange={e => { setTanggal(e.target.value); setDetail(null); }} data-tanggal-presensi />
+          </div>
         </div>
       </div>
 

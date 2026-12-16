@@ -3,7 +3,7 @@ import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, ArrowLeft, CalendarClock, CalendarDays, CalendarRange, Camera, CheckCircle2, Circle, Clock, Loader2, Lock, RefreshCw, Repeat,
-  Send, ShieldCheck, Stethoscope, Timer, UserCheck, UserRoundX, Users, XCircle
+  ShieldCheck, Stethoscope, Timer, UserCheck, UserRoundX, Users, XCircle
 } from 'lucide-react';
 import { api, compressImage, hariIni } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
@@ -36,13 +36,9 @@ export default function AbsensiGuru({ ctx }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tanggal, setTanggal] = useState(() => hariIni());
-  const [guruId, setGuruId] = useState('');
   const [jurnal, setJurnal] = useState(null);     // slot untuk modal jurnal & foto
   const [alasan, setAlasan] = useState(null);     // { slot, status }
   const [busyId, setBusyId] = useState(0);
-  const [waOpen, setWaOpen] = useState(false);
-  const [waBusy, setWaBusy] = useState(false);
-  const [waInfo, setWaInfo] = useState(null);
   const [tukarSlot, setTukarSlot] = useState(null);   // slot untuk modal tukar jadwal
   const [tukarMapelSlot, setTukarMapelSlot] = useState(null);
   const [tukarBusy, setTukarBusy] = useState(0);
@@ -54,23 +50,21 @@ export default function AbsensiGuru({ ctx }) {
   const load = useCallback(() => {
     setLoading(true);
     const qs = new URLSearchParams({ tanggal });
-    if (guruId) qs.set('guru', guruId);
     if (filters?.ta) qs.set('ta', String(filters.ta));
     api('/api/absensi-guru?' + qs.toString())
       .then(setData).catch(e => toast.err(e.message)).finally(() => setLoading(false));
-  }, [tanggal, guruId, filters?.ta]);
+  }, [tanggal, filters?.ta]);
   useEffect(load, [load]);
 
   const loadAgenda = useCallback(() => {
     setAgendaLoad(true);
     const qs = new URLSearchParams({ hari: '7' });
-    if (guruId) qs.set('guru', guruId);
     if (filters?.ta) qs.set('ta', String(filters.ta));
     api('/api/absensi-guru/jadwal-mengajar?' + qs.toString())
       .then(r => setAgenda({ ...r, dimuat: Date.now() }))
       .catch(() => setAgenda(null))
       .finally(() => setAgendaLoad(false));
-  }, [guruId, filters?.ta]);
+  }, [filters?.ta]);
   useEffect(loadAgenda, [loadAgenda]);
   /* ticker 1 detik untuk hitung mundur buka/tutup sesi */
   useEffect(() => {
@@ -126,12 +120,6 @@ export default function AbsensiGuru({ ctx }) {
     finally { setBusyId(0); }
   }
 
-  async function bukaWa() {
-    setWaOpen(true); setWaBusy(true); setWaInfo(null);
-    try { setWaInfo(await api(`/api/absensi-guru/rekap-wa/preview?tanggal=${tanggal}`)); }
-    catch (e) { toast.err(e.message); }
-    finally { setWaBusy(false); }
-  }
   async function putusTukar(row, aksi) {
     setTukarBusy(row.id);
     try {
@@ -151,27 +139,19 @@ export default function AbsensiGuru({ ctx }) {
     } catch (e) { toast.err(e.message); }
     finally { setTukarBusy(0); }
   }
-  async function kirimWa() {
-    setWaBusy(true);
-    try {
-      const r = await api('/api/absensi-guru/rekap-wa', { method: 'POST', body: { tanggal } });
-      toast.ok(`Rekap dikirim ke ${r.nomor.length} nomor (${r.hasil.map(h => h.status).join(', ')}).`);
-      setWaInfo(v => ({ ...(v || {}), pesan: r.pesan, hasil: r.hasil, tautan: r.tautan }));
-      load();
-    } catch (e) { toast.err(e.message); } finally { setWaBusy(false); }
-  }
-
   if (loading && !data) return <Spinner label="Memuat absensi guru…" />;
 
   return (
-    <div className="space-y-4" data-page="absensi-guru">
+    <div className="flex flex-col gap-4" data-page="absensi-guru">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-jurnal-mengajar">Absensi Guru Mengajar</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <DatePicker type="date" className="input !w-auto" value={tanggal} max={hariIni()}
-            onChange={e => setTanggal(e.target.value)} data-tanggal-absensi />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="w-[150px] shrink-0">
+            <DatePicker type="date" className="input !w-full" value={tanggal} max={hariIni()}
+              onChange={e => setTanggal(e.target.value)} data-tanggal-absensi />
+          </div>
           {jadwalPublikUrl ? (
             <a className="btn-ghost" href={jadwalPublikUrl} target="_blank" rel="noreferrer"
               data-jadwal-pelajaran-publik>
@@ -184,15 +164,6 @@ export default function AbsensiGuru({ ctx }) {
               <CalendarRange size={15} /> Jadwal Pelajaran
             </button>
           )}
-          {data?.lihat_semua ? (
-            <Dropdown className="input !w-auto min-w-[190px]" value={guruId} onChange={e => setGuruId(e.target.value)}>
-              <option value="">Semua guru (rekap)</option>
-              {data.guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </Dropdown>
-          ) : null}
-          {can('absensi_guru', 'write') ? (
-            <button className="btn-ghost" onClick={bukaWa} data-rekap-wa><Send size={15} /> Rekap WA</button>
-          ) : null}
         </div>
       </div>
 
@@ -207,13 +178,13 @@ export default function AbsensiGuru({ ctx }) {
 
       {data?.config && !data.config.gateway_aktif ? (
         <Alert tone="warn" title="Gateway WhatsApp belum aktif">
-          Rekap akan tercatat sebagai riwayat dan dapat dibuka lewat tautan wa.me. Aktifkan gateway di
-          <b> Pengaturan → WhatsApp Gateway</b> agar terkirim otomatis ke Kepala Sekolah &amp; Wakasek Kurikulum.
+          Notifikasi otomatis WhatsApp tidak akan terkirim. Aktifkan gateway di
+          <b> Pengaturan → WhatsApp Gateway</b> untuk mengaktifkan notifikasi.
         </Alert>
       ) : null}
 
       {/* ============ JADWAL MENGAJAR (HARI INI & HARI BERIKUTNYA) ============ */}
-      <Card title={agendaSemua
+      <Card className="order-2" title={agendaSemua
         ? 'Jadwal Mengajar Seluruh Guru — Hari Ini & Hari Berikutnya'
         : 'Jadwal Mengajar Saya — Hari Ini & Hari Berikutnya'}
         right={<div className="flex items-center gap-2">
@@ -312,7 +283,7 @@ export default function AbsensiGuru({ ctx }) {
         )}
       </Card>
 
-      <Card title={`Jadwal Mengajar — ${data?.tanggal_label || ''}`}>
+      <Card className="order-1" title={`Jadwal Mengajar — ${data?.tanggal_label || ''}`}>
         {!jadwal.length ? (
           <Empty icon={CalendarClock} title="Tidak ada jadwal mengajar" desc={data?.lihat_semua ? 'Belum ada slot jadwal pada tanggal ini.' : 'Belum ada slot jadwal untuk Anda pada tanggal ini. Hubungi Wakasek Kurikulum bila jadwal belum diatur.'} />
         ) : (
@@ -444,7 +415,7 @@ export default function AbsensiGuru({ ctx }) {
       </Card>
 
       {/* permintaan tukar jadwal: masuk (butuh jawaban) & riwayat pengajuan saya */}
-      <Card title="Permintaan Tukar Jadwal Masuk"
+      <Card className="order-3" title="Permintaan Tukar Jadwal Masuk"
         right={<span className="chip" data-tukar-jumlah>{(data?.tukar_masuk || []).length} permintaan</span>}>
         {!(data?.tukar_masuk || []).length ? (
           <p className="text-[12.5px] text-slate-500" data-tukar-kosong>Tidak ada permintaan tukar jadwal yang menunggu jawaban.</p>
@@ -546,7 +517,7 @@ export default function AbsensiGuru({ ctx }) {
       </Card>
 
       {rekap?.rows?.length ? (
-        <Card title="Rekap Kehadiran Guru Hari Ini">
+        <Card className="order-4" title="Rekap Kehadiran Guru Hari Ini">
           <div className="tbl-wrap max-h-[420px]">
             <table className="tbl">
               <thead><tr><th>Guru</th><th className="text-center">Mapel/Hari</th><th className="text-center">Hadir</th><th className="text-center">Izin</th><th className="text-center">Sakit</th><th className="text-center">Alpha</th><th>Status Hari Ini</th></tr></thead>
@@ -582,35 +553,6 @@ export default function AbsensiGuru({ ctx }) {
         tanggal={tukarMapelSlot?.tanggal || tanggal}
         onClose={() => setTukarMapelSlot(null)}
         onSaved={() => { setTukarMapelSlot(null); load(); loadAgenda(); }} />
-
-      <Modal open={waOpen} onClose={() => setWaOpen(false)} title="Rekap Absensi Guru via WhatsApp" size="md"
-        subtitle={waInfo ? 'Pratinjau pesan yang akan dikirim ke Kepala Sekolah & Wakasek Kurikulum.' : ''}
-        footer={<>
-          <button className="btn-ghost" onClick={() => setWaOpen(false)}>Tutup</button>
-          {can('absensi_guru', 'write') ? <button className="btn-primary" disabled={waBusy} onClick={kirimWa} data-kirim-wa>{waBusy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />} Kirim Sekarang</button> : null}
-        </>}>
-        {waBusy && !waInfo ? <Spinner label="Menyiapkan rekap…" /> : waInfo ? (
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-2 text-[12px]">
-              <span className="chip">Kepala Sekolah: {waInfo.nomor.kepsek || 'belum diisi'}</span>
-              <span className="chip">Wakasek Kurikulum: {waInfo.nomor.wakasek || 'belum diisi'}</span>
-              <span className={cx('chip', waInfo.gateway_aktif ? '!border-emerald-200 !bg-emerald-50 !text-emerald-700' : '!border-amber-200 !bg-amber-50 !text-amber-700')}>
-                {waInfo.gateway_aktif ? 'Gateway aktif' : 'Gateway belum aktif'}
-              </span>
-            </div>
-            <pre className="max-h-[320px] overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-[12px] leading-relaxed text-slate-700">{waInfo.pesan}</pre>
-            {waInfo.tautan?.length ? (
-              <div className="space-y-1">
-                {waInfo.tautan.map(t => (
-                  <a key={t.phone} href={t.url} target="_blank" rel="noreferrer" className="block truncate text-[12px] font-semibold text-emerald-700 hover:underline">
-                    Buka WhatsApp → {t.phone}
-                  </a>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </Modal>
     </div>
   );
 }

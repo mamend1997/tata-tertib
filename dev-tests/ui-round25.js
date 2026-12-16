@@ -132,6 +132,22 @@ const ok = (name, cond, extra) => {
         && urlJadwalAwal.includes(`/jadwal-publik/${setup.tokenJadwal}`)
         && await page.getAttribute('[data-jadwal-pelajaran-publik]', 'target') === '_blank',
       urlJadwalAwal || 'tautan tidak tersedia');
+    ok('kontrol Rekap WA dan filter semua guru tidak ditampilkan',
+      await page.locator('[data-rekap-wa]').count() === 0
+        && !(await page.locator('[data-page="absensi-guru"]').innerText()).includes('Semua guru (rekap)'));
+    const tataLetakGuru = await page.evaluate(() => {
+      const date = document.querySelector('[data-date-picker-trigger]')?.getBoundingClientRect();
+      const schedule = document.querySelector('[data-jadwal-pelajaran-publik]')?.getBoundingClientRect();
+      const headings = [...document.querySelectorAll('[data-page="absensi-guru"] section.card h2.section-title')];
+      const top = starts => headings.find(h => h.textContent.trim().startsWith(starts))?.getBoundingClientRect().top ?? Infinity;
+      return {
+        satuBaris: !!date && !!schedule && Math.abs(date.top - schedule.top) < 2,
+        urutan: top('Jadwal Mengajar —') < top('Jadwal Mengajar Saya')
+          && top('Jadwal Mengajar Saya') < top('Permintaan Tukar Jadwal Masuk')
+      };
+    });
+    ok('tanggal dan Jadwal Pelajaran sejajar', tataLetakGuru.satuBaris);
+    ok('jadwal harian, agenda, lalu permintaan tukar', tataLetakGuru.urutan);
     const agendaSlot = await page.locator('[data-agenda-slot]').count();
     ok('rentang sesi berurutan tampil sebagai satu kartu, ditambah jadwal besok', agendaSlot === 2, String(agendaSlot));
     ok('check-in rentang tersedia satu kali pada kartu gabungan',

@@ -185,6 +185,14 @@ const ok = (name, cond, extra) => {
     await login('gurua', 'guru123', { width: 1400, height: 950 });
     await page.goto(BASE + '/#/absensi_siswa', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1600);
+    ok('tombol Muat Ulang dihilangkan dari Absensi Siswa',
+      await page.locator('[data-page="absensi-siswa"] button:has-text("Muat Ulang")').count() === 0);
+    ok('pemilih tanggal berada di sisi kanan header',
+      await page.evaluate(() => {
+        const title = document.querySelector('h2[data-tour-id="btn-absensi-siswa"]')?.getBoundingClientRect();
+        const date = document.querySelector('[data-date-picker-trigger]')?.getBoundingClientRect();
+        return !!title && !!date && date.left > title.left;
+      }));
     const buka = ke('[data-buka-presensi]').first();
     if (await buka.count()) { await buka.click(); }
     else { await ke('[data-buat-sesi]').first().click(); }
