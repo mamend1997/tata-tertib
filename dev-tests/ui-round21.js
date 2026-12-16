@@ -1,7 +1,7 @@
 'use strict';
 /* Uji UI ronde 21 (Playwright):
    - Form slot: guru pengampu TERKUNCI (tidak ada select guru)
-   - Tab Mata Pelajaran: guru pengampu tampil, tombol Import + template
+   - Tab Mata Pelajaran: guru pengampu, import, dan hapus massal dari bilah pilihan
    - Matriks: 3 mode tampilan (per kelas/semua kelas/per guru), hapus massal & sticky header
    - Pengaturan: editor sesi jam khusus per hari (mis. Upacara)
    - Cetak/ekspor jadwal tidak menampilkan pesan "belum ada kelas atau slot"
@@ -78,6 +78,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       });
       const mapel = await post('/api/mapel/save', { nama: 'Matematika', kode: 'MTK', guru_ids: [guru.id] });
       const mapel2 = await post('/api/mapel/save', { nama: 'Bahasa Indonesia', kode: 'BIN', guru_ids: [guru2.id] });
+      const mapelBulk = await post('/api/mapel/save', {
+        nama: 'Mapel Uji Hapus Massal', kode: `B${Date.now().toString().slice(-8)}`, guru_ids: [guru.id]
+      });
       const jadwal = await get('/api/jadwal');
       const kelas = jadwal.kelas || [];
       const slot = await post('/api/jadwal/slot', { hari, sesi: 1, mapel_id: mapel.id, kelas_ids: [kelas[0].id], abaikan: 1 });
@@ -86,7 +89,8 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       return {
         guruId: guru.id, guruNama: guru.nama, guru2Id: guru2.id, guru2Nama: guru2.nama,
         tuNama,
-        mapelId: mapel.id, mapel2Id: mapel2.id, slotId: slot.id, slotSemuaKelasId: slotSemuaKelas.id,
+        mapelId: mapel.id, mapel2Id: mapel2.id, mapelBulkId: mapelBulk.id,
+        slotId: slot.id, slotSemuaKelasId: slotSemuaKelas.id,
         kelasNama: kelas[0].nama, kelas2Nama: kelas[1].nama,
         jumlahKelas: kelas.length
       };
@@ -172,8 +176,41 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.locator('[data-dropdown-option]').filter({ hasText: setup.guru2Nama }).first().click();
     ok('dropdown guru menyimpan beberapa pilihan',
       await page.locator('[data-mapel-guru] option:checked').count() === 2);
+    await page.locator('[data-mapel-guru-dropdown] [data-dropdown-trigger]').click();
+    const guruList = page.locator('[data-mapel-guru-list]');
+    ok('nama guru terpilih muncul sebagai daftar di bawah field',
+      await guruList.locator('[data-mapel-guru-item]').count() === 2
+      && (await guruList.innerText()).includes(setup.guruNama)
+      && (await guruList.innerText()).includes(setup.guru2Nama));
+    await guruList.locator('[data-mapel-guru-remove]').first().click();
+    ok('tombol hapus mengeluarkan guru dari daftar dan pilihan',
+      await guruList.locator('[data-mapel-guru-item]').count() === 1
+      && await page.locator('[data-mapel-guru] option:checked').count() === 1);
     await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
+
+    const kolomMapel = (await page.locator('[data-tbl-mapel] thead th').allTextContents()).map(x => x.trim());
+    ok('kolom mapel tersusun: checkbox, nomor, kode, nama, kelompok, maks jam, guru, ruangan, slot, aksi',
+      kolomMapel.join('|') === '|No|Kode|Nama Mata Pelajaran|Kelompok|Maks Jam/Hari|Guru Pengampu|Ruangan|Slot|Aksi',
+      kolomMapel.join('|'));
+    await page.locator(`[data-mapel-item="${setup.mapelBulkId}"]`).check();
+    ok('memilih mapel menampilkan bar aksi melayang dan jumlah pilihan',
+      await page.locator('[data-mapel-selection-bar]').innerText().then(t => /1 mapel dipilih/.test(t))
+      && await page.locator('[data-pilih-semua-mapel]').count() === 1
+      && await page.locator('[data-hapus-terpilih-mapel]').isEnabled()
+      && await page.locator('[data-batal-pilih-mapel]').count() === 1);
+    await page.locator('[data-pilih-semua-mapel]').click();
+    ok('tombol Pilih Semua memilih seluruh baris mapel',
+      await page.locator('[data-mapel-item]:checked').count() === await page.locator('[data-mapel-item]').count());
+    await page.locator('[data-batal-pilih-mapel]').click();
+    ok('tombol tutup membatalkan semua ceklis mapel',
+      await page.locator('[data-mapel-selection-bar]').count() === 0
+      && await page.locator('[data-mapel-item]:checked').count() === 0);
+    await page.locator(`[data-mapel-item="${setup.mapelBulkId}"]`).check();
+    await page.locator('[data-hapus-terpilih-mapel]').click();
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
+    await page.waitForFunction(id => !document.querySelector(`[data-mapel-item="${id}"]`), setup.mapelBulkId);
+    ok('Hapus Terpilih menghapus mapel terpilih dan membersihkan bar pilihan',
+      await page.locator('[data-mapel-selection-bar]').count() === 0);
 
     await page.locator('.tab', { hasText: 'Pemetaan Jam Guru' }).first().click();
     await page.waitForSelector('[data-tab-target]', { timeout: 15000 });
@@ -209,12 +246,19 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       const tabs = document.querySelector('.tabs');
       const row = document.querySelector('[data-filter-guru-row]');
       const selects = [...row.querySelectorAll('[data-pilih-kelas], [data-pilih-guru]')];
-      const trigger = el => el.closest('[data-custom-dropdown]')?.querySelector('[data-dropdown-trigger]')?.getBoundingClientRect();
-      const fields = selects.map(el => trigger(el));
-      return { belowTabs: row.getBoundingClientRect().top >= tabs.getBoundingClientRect().bottom, fields: fields.map(x => ({ left: x.left, top: x.top })) };
+      const triggers = selects.map(el => el.closest('[data-custom-dropdown]')?.querySelector('[data-dropdown-trigger]'));
+      const fields = triggers.map(el => el?.getBoundingClientRect());
+      return {
+        belowTabs: row.getBoundingClientRect().top >= tabs.getBoundingClientRect().bottom,
+        defaultSemuaKelas: selects[0].value === '__all__' && triggers[0]?.innerText?.trim() === 'Semua kelas',
+        fields: fields.map(x => ({ left: x.left, top: x.top, width: x.width }))
+      };
     });
     ok('filter kelas lalu guru berada di bawah tab dan sejajar satu baris',
       bounds.belowTabs && bounds.fields.length === 2 && bounds.fields[0].top === bounds.fields[1].top && bounds.fields[0].left < bounds.fields[1].left,
+      JSON.stringify(bounds));
+    ok('filter Per Guru berukuran standar dan default semua kelas',
+      bounds.defaultSemuaKelas && bounds.fields[0].width <= 220 && bounds.fields[1].width <= 260,
       JSON.stringify(bounds));
     await page.click('[data-view="kelas"]');
     ok('kartu slot menampilkan kode mapel', (await page.locator('[data-slot]').first().innerText()).includes('MTK'),
@@ -304,6 +348,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     ok('filter kelas berada di kiri filter guru dalam satu baris',
       !!posisiFilterGuru && Math.abs(posisiFilterGuru.kelasTop - posisiFilterGuru.guruTop) <= 2
       && posisiFilterGuru.kelasLeft < posisiFilterGuru.guruLeft, JSON.stringify(posisiFilterGuru));
+    const kelasGuruUji = await page.locator('[data-pilih-kelas]').evaluate((el, nama) =>
+      Array.from(el.options).find(option => option.textContent.trim() === nama)?.value || '', setup.kelasNama);
+    await page.selectOption('[data-pilih-kelas]', kelasGuruUji);
     await page.selectOption('[data-pilih-guru]', String(setup.guruId));
     await page.waitForTimeout(800);
     ok('tampilan per guru merender grid jadwal guru', await page.locator('[data-grid-jadwal]').count() === 1);

@@ -278,7 +278,7 @@ function Matriks({
   const [slotTerpilih, setSlotTerpilih] = useState([]);
   const [hapusBusy, setHapusBusy] = useState(false);
   const [guruSemuaId, setGuruSemuaId] = useState('');
-  const [kelasGuruId, setKelasGuruId] = useState('');
+  const [kelasGuruId, setKelasGuruId] = useState('__all__');
   const headerScrollRef = useRef(null);
   const bodyScrollRef = useRef(null);
   const k = kelas.find(x => String(x.id) === String(kelasId));
@@ -667,17 +667,21 @@ function Matriks({
             </Dropdown>
           ) : null}
           {view === 'guru' ? (
-            <div className="grid w-full gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(190px,1fr)]" data-filter-guru-row>
-              <Dropdown className="input !w-full" value={kelasGuruId || kelasId}
-                onChange={e => { setSlotTerpilih([]); setKelasGuruId(e.target.value); }} data-pilih-kelas>
-                <option value="__all__">Semua kelas untuk guru</option>
-                {kelas.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}
-              </Dropdown>
-              <Dropdown className="input !w-full" value={guruId}
-                onChange={e => { setSlotTerpilih([]); setGuruId(e.target.value); }} data-pilih-guru>
-                <option value="">— pilih guru —</option>
-                {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-              </Dropdown>
+            <div className="flex w-fit max-w-full flex-wrap gap-2" data-filter-guru-row>
+              <div className="w-[210px] max-w-full">
+                <Dropdown className="input !w-full" value={kelasGuruId || '__all__'}
+                  onChange={e => { setSlotTerpilih([]); setKelasGuruId(e.target.value); }} data-pilih-kelas>
+                  <option value="__all__">Semua kelas</option>
+                  {kelas.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}
+                </Dropdown>
+              </div>
+              <div className="w-[250px] max-w-full">
+                <Dropdown className="input !w-full" value={guruId}
+                  onChange={e => { setSlotTerpilih([]); setGuruId(e.target.value); }} data-pilih-guru>
+                  <option value="">— pilih guru —</option>
+                  {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+                </Dropdown>
+              </div>
             </div>
           ) : null}
           {view === 'semua' ? (
@@ -1120,9 +1124,29 @@ function MapelTab({ ctx, data, onLoad }) {
   const [ruang, setRuang] = useState(data?.ruang || []);
   const [edit, setEdit] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [pilih, setPilih] = useState([]);
+  const [hapusBusy, setHapusBusy] = useState(false);
   const ta = filters?.ta || '';
   const load = () => api('/api/mapel?ta=' + encodeURIComponent(ta))
-    .then(r => { setRows(r.rows); setGuru(r.guru); setRuang(r.ruang || []); }).catch(e => toast.err(e.message));
+    .then(r => {
+      const nextRows = r.rows || [];
+      setRows(nextRows);
+      setPilih(current => current.filter(id => nextRows.some(row => Number(row.id) === Number(id))));
+      setGuru(r.guru || []);
+      setRuang(r.ruang || []);
+    }).catch(e => toast.err(e.message));
+  const semuaTerpilih = rows.length > 0 && rows.every(m => pilih.includes(Number(m.id)));
+  function toggleSemua(checked) {
+    const visibleIds = rows.map(m => Number(m.id));
+    setPilih(current => checked
+      ? [...new Set([...current, ...visibleIds])]
+      : current.filter(id => !visibleIds.includes(Number(id))));
+  }
+  function toggleMapel(id, checked) {
+    setPilih(current => checked
+      ? [...new Set([...current, Number(id)])]
+      : current.filter(value => Number(value) !== Number(id)));
+  }
   function editMapel(m) {
     const guruIds = new Set(guruPengampu.map(g => Number(g.id)));
     setEdit({
@@ -1148,8 +1172,68 @@ function MapelTab({ ctx, data, onLoad }) {
     try {
       const r = await api('/api/mapel/' + m.id, { method: 'DELETE' });
       toast.ok(r.pesan || 'Mata pelajaran dihapus.');
+      setPilih(current => current.filter(id => Number(id) !== Number(m.id)));
       load(); onLoad();
     } catch (e) { toast.err(e.message); }
+  }
+  async function hapusTerpilih() {
+    const selectedRows = rows.filter(m => pilih.includes(Number(m.id)));
+    if (!selectedRows.length || hapusBusy) return;
+    let previews;
+    try {
+      previews = await Promise.all(selectedRows.map(async m => ({
+        mapel: m,
+        dampak: (await api('/api/mapel/' + m.id + '?dry=1', { method: 'DELETE' })).dampak
+      })));
+    } catch (e) {
+      toast.err(`Pratinjau hapus mapel gagal: ${e.message}`);
+      return;
+    }
+    const total = previews.reduce((sum, item) => {
+      for (const key of ['slot', 'sesi', 'absensi_siswa', 'absensi_guru', 'poin_otomatis']) {
+        sum[key] += Number(item.dampak?.[key]) || 0;
+      }
+      return sum;
+    }, { slot: 0, sesi: 0, absensi_siswa: 0, absensi_guru: 0, poin_otomatis: 0 });
+    const daftarMapel = previews.map(item => `• ${item.mapel.kode || '-'} — ${item.mapel.nama}`).join('\n');
+    const rincian = [
+      `${total.slot} slot jadwal`,
+      `${total.sesi} sesi absensi`,
+      `${total.absensi_siswa} catatan absensi siswa`,
+      `${total.absensi_guru} absensi guru`,
+      `${total.poin_otomatis} catatan poin otomatis`
+    ].join('\n• ');
+    if (!await confirmDialog(
+      `Hapus ${selectedRows.length} mata pelajaran berikut?\n${daftarMapel}\n\n` +
+      `Seluruh relasi berikut juga akan dihapus:\n• ${rincian}\n\nLanjutkan?`
+    )) return;
+
+    setHapusBusy(true);
+    const berhasil = [];
+    const gagal = [];
+    try {
+      for (const m of selectedRows) {
+        try {
+          await api('/api/mapel/' + m.id, { method: 'DELETE' });
+          berhasil.push(Number(m.id));
+        } catch (e) {
+          gagal.push({ id: Number(m.id), nama: m.nama, pesan: e.message });
+        }
+      }
+      if (berhasil.length) {
+        setRows(current => current.filter(m => !berhasil.includes(Number(m.id))));
+        onLoad();
+      }
+      setPilih(gagal.map(item => item.id));
+      if (gagal.length) {
+        toast.err(`${berhasil.length} mapel dihapus; ${gagal.length} gagal: ${gagal.map(item => `${item.nama} (${item.pesan})`).join('; ')}`);
+      } else {
+        toast.ok(`${berhasil.length} mata pelajaran berhasil dihapus.`);
+      }
+      load();
+    } finally {
+      setHapusBusy(false);
+    }
   }
   return (
     <Card title="Daftar Mata Pelajaran"
@@ -1164,11 +1248,27 @@ function MapelTab({ ctx, data, onLoad }) {
         ) : null}
       </div>}>
       <div className="tbl-wrap">
-        <table className="tbl">
-          <thead><tr><th>Kode</th><th>Nama Mata Pelajaran</th><th>Kelompok</th><th className="text-center">Maks Jam/Hari</th><th>Guru Pengampu</th><th>Ruangan</th><th className="text-center">Slot</th><th className="w-24">Aksi</th></tr></thead>
+        <table className="tbl" data-tbl-mapel>
+          <thead><tr>
+            <th className="w-9 text-center">
+              <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                checked={semuaTerpilih} disabled={!can('jadwal', 'delete') || hapusBusy || !rows.length}
+                onChange={e => toggleSemua(e.target.checked)} aria-label="Pilih semua mata pelajaran" data-mapel-all />
+            </th>
+            <th className="w-12 text-center">No</th><th>Kode</th><th>Nama Mata Pelajaran</th><th>Kelompok</th>
+            <th className="text-center">Maks Jam/Hari</th><th>Guru Pengampu</th><th>Ruangan</th>
+            <th className="text-center">Slot</th><th className="w-24">Aksi</th>
+          </tr></thead>
           <tbody>
-            {rows.map(m => (
+            {rows.map((m, index) => (
               <tr key={m.id}>
+                <td className="text-center">
+                  <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                    checked={pilih.includes(Number(m.id))} disabled={!can('jadwal', 'delete') || hapusBusy}
+                    onChange={e => toggleMapel(m.id, e.target.checked)} aria-label={`Pilih ${m.nama}`}
+                    data-mapel-item={m.id} />
+                </td>
+                <td className="text-center text-slate-500">{index + 1}</td>
                 <td className="font-mono text-[12px] font-bold">{m.kode}</td>
                 <td className="font-semibold">{m.nama}</td>
                 <td className="text-slate-500">{m.kelompok || '-'}</td>
@@ -1195,7 +1295,7 @@ function MapelTab({ ctx, data, onLoad }) {
                 </td>
               </tr>
             ))}
-            {!rows.length ? <tr><td colSpan={8} className="py-8 text-center text-slate-400">Belum ada mata pelajaran. Tambahkan minimal satu sebelum menyusun jadwal.</td></tr> : null}
+            {!rows.length ? <tr><td colSpan={10} className="py-8 text-center text-slate-400">Belum ada mata pelajaran. Tambahkan minimal satu sebelum menyusun jadwal.</td></tr> : null}
           </tbody>
         </table>
       </div>
@@ -1203,6 +1303,30 @@ function MapelTab({ ctx, data, onLoad }) {
         onSaved={() => { setEdit(null); load(); onLoad(); }} />
       <ModalImportMapel open={importOpen} onClose={() => setImportOpen(false)}
         onDone={() => { setImportOpen(false); load(); onLoad(); }} />
+      {can('jadwal', 'delete') && pilih.length ? createPortal(
+        <div className="fixed inset-x-3 bottom-24 z-[60] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-white/95 p-3 shadow-2xl backdrop-blur sm:inset-x-auto sm:left-1/2 sm:w-auto sm:-translate-x-1/2 lg:bottom-4"
+          data-mapel-selection-bar role="status" aria-live="polite">
+          <span className="whitespace-nowrap text-[12px] font-semibold text-slate-700">
+            {pilih.length} mapel dipilih
+          </span>
+          <button type="button" className="btn-ghost btn-sm shrink-0 text-slate-700"
+            disabled={!rows.length || hapusBusy}
+            onClick={() => toggleSemua(!semuaTerpilih)} data-pilih-semua-mapel>
+            <CheckCircle2 size={14} /> {semuaTerpilih ? 'Batalkan pilih semua' : 'Pilih semua'}
+          </button>
+          <button type="button" className="btn-danger btn-sm shrink-0" disabled={!pilih.length || hapusBusy}
+            onClick={hapusTerpilih} data-hapus-terpilih-mapel>
+            {hapusBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+            Hapus Terpilih
+          </button>
+          <button type="button" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            onClick={() => setPilih([])} aria-label="Batalkan pilihan mata pelajaran" title="Batalkan pilihan"
+            disabled={hapusBusy} data-batal-pilih-mapel>
+            <X size={16} />
+          </button>
+        </div>,
+        document.body
+      ) : null}
     </Card>
   );
 }
@@ -1298,6 +1422,7 @@ function ModalMapel({ open, row, guru, ruang, onClose, onSaved }) {
   const toast = useToast();
   const [f, setF] = useState({});
   const [busy, setBusy] = useState(false);
+  const guruTerpilih = (guru || []).filter(g => (f.guru_ids || []).includes(Number(g.id)));
   useEffect(() => {
     if (!open) return;
     const kelompok = String(row?.kelompok || '').trim();
@@ -1350,6 +1475,20 @@ function ModalMapel({ open, row, guru, ruang, onClose, onSaved }) {
                 onChange={e => setF(v => ({ ...v, guru_ids: (Array.isArray(e.target.value) ? e.target.value : []).map(Number) }))}>
                 {guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
               </Dropdown>
+              <div className="mt-2 space-y-1.5" data-mapel-guru-list>
+                {guruTerpilih.length ? guruTerpilih.map(g => (
+                  <div key={g.id} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5"
+                    data-mapel-guru-item={g.id}>
+                    <span className="min-w-0 truncate text-[12.5px] font-medium text-slate-700">{g.nama}</span>
+                    <button type="button" className="btn-ghost btn-sm !px-2 !py-1 !text-rose-600"
+                      aria-label={`Hapus ${g.nama} dari guru pengampu`} title="Hapus guru pengampu"
+                      onClick={() => setF(v => ({ ...v, guru_ids: (v.guru_ids || []).filter(id => Number(id) !== Number(g.id)) }))}
+                      data-mapel-guru-remove={g.id}>
+                      <Trash2 size={13} /> <span className="sr-only">Hapus</span>
+                    </button>
+                  </div>
+                )) : <p className="text-[11.5px] text-slate-500" data-mapel-guru-empty>Belum ada guru pengampu dipilih.</p>}
+              </div>
               {!guru.length ? <p className="mt-1 text-[11px] text-slate-500">Belum ada akun dengan peran guru.</p> : null}
             </div>
           </Field>
