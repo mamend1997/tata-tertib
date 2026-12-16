@@ -3,7 +3,7 @@ import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity, AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Clock, Eye, Image as ImageIcon, Loader2,
-  Repeat, UserCheck, UserX, Users
+  Repeat, UserCheck, UserX, Users, X
 } from 'lucide-react';
 import { api, hariIni, tgl } from '../api';
 import { Alert, Card, Empty, Modal, Spinner, Stat, cx, useToast } from '../ui';
@@ -286,30 +286,6 @@ export default function MonitorKBM({ ctx }) {
             <span className="min-w-7 text-[13px] text-slate-500">{auto ? 'On' : 'Off'}</span>
           </label>
         </div>}>
-        {dapatPilihNonaktif ? (
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2"
-            data-monitor-nonaktif-masal>
-            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] font-semibold text-amber-900">
-              <input type="checkbox" className="h-4 w-4 accent-amber-600"
-                checked={semuaSlotTerpilih}
-                disabled={!slotNonaktifMendatang.length}
-                onChange={e => setNonaktifTerpilih(e.target.checked
-                  ? slotNonaktifMendatang.map(x => Number(x.jadwal_id)) : [])}
-                data-monitor-nonaktif-semua />
-              Pilih semua slot mapel yang akan datang
-            </label>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-amber-800" data-monitor-nonaktif-count>
-                {selectedIds.size} dipilih · {slotNonaktifMendatang.length} tersedia
-              </span>
-              <button type="button" className="btn-sm bg-amber-600 text-white hover:bg-amber-700"
-                disabled={!selectedIds.size || nonaktifBusy}
-                onClick={bukaNonaktifkanMasal} data-monitor-nonaktif-masal-buka>
-                <UserX size={13} /> Nonaktifkan Terpilih
-              </button>
-            </div>
-          </div>
-        ) : null}
         {!barisGrid.length || !kolomKelas.length ? (
           <Empty icon={CalendarClock} title="Tidak ada jadwal untuk filter ini" />
         ) : (
@@ -362,17 +338,6 @@ export default function MonitorKBM({ ctx }) {
                                       Alasan: {x.nonaktif_alasan || 'KBM reguler tidak berlaku pada tanggal ini.'}
                                     </p>
                                   ) : null}
-                                  {bolehPilihNonaktif ? (
-                                    <label className="mt-2 flex cursor-pointer items-center justify-center gap-1.5 text-[10.5px] font-semibold text-amber-800">
-                                      <input type="checkbox" className="h-4 w-4 accent-amber-600"
-                                        checked={selectedIds.has(Number(x.jadwal_id))}
-                                        onChange={e => setNonaktifTerpilih(previous => e.target.checked
-                                          ? [...new Set([...previous, Number(x.jadwal_id)])]
-                                          : previous.filter(id => Number(id) !== Number(x.jadwal_id)))}
-                                        data-monitor-nonaktif-pilih={x.jadwal_id} />
-                                      Pilih untuk nonaktif massal
-                                    </label>
-                                  ) : null}
                                   {x.pengganti?.jenis === 'tukar' ? (
                                     <p className="mt-1 text-[10px] font-semibold text-violet-700"
                                       data-monitor-tukar={x.jadwal_id}>
@@ -381,12 +346,20 @@ export default function MonitorKBM({ ctx }) {
                                   ) : x.pengganti ? (
                                     <p className="mt-1 text-[10px] font-semibold text-violet-700">Guru piket/pengganti</p>
                                   ) : null}
-                                  {d?.boleh_nonaktifkan && !x.nonaktif && x.preview_primary && x.fase === 'belum'
-                                    && Number((x.kelas_ids || [])[0]) === Number(k.id) ? (
-                                    <button type="button" className="btn-ghost btn-sm mt-2 text-amber-800"
-                                      onClick={() => bukaNonaktifkan(x)} data-monitor-nonaktif={x.jadwal_id}>
-                                      <UserX size={13} /> Nonaktifkan KBM
-                                    </button>
+                                  {bolehPilihNonaktif ? (
+                                    <div className="mt-2 flex items-center justify-center gap-1">
+                                      <input type="checkbox" className="h-4 w-4 shrink-0 cursor-pointer accent-amber-600"
+                                        checked={selectedIds.has(Number(x.jadwal_id))}
+                                        onChange={e => setNonaktifTerpilih(previous => e.target.checked
+                                          ? [...new Set([...previous, Number(x.jadwal_id)])]
+                                          : previous.filter(id => Number(id) !== Number(x.jadwal_id)))}
+                                        aria-label={`Pilih ${x.mapel_nama} untuk dinonaktifkan`}
+                                        data-monitor-nonaktif-pilih={x.jadwal_id} />
+                                      <button type="button" className="btn-ghost btn-sm text-amber-800"
+                                        onClick={() => bukaNonaktifkan(x)} data-monitor-nonaktif={x.jadwal_id}>
+                                        <UserX size={13} /> Nonaktifkan KBM
+                                      </button>
+                                    </div>
                                   ) : null}
                                   {x.alur_selesai && x.preview_primary && !x.nonaktif ? (
                                     <button type="button" className="btn-ghost btn-sm mt-2"
@@ -653,6 +626,27 @@ export default function MonitorKBM({ ctx }) {
           </label>
         </div>
       </Modal>
+      {dapatPilihNonaktif && selectedIds.size ? (
+        <div className="fixed bottom-24 left-1/2 z-[90] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-amber-200 bg-white/95 p-2.5 shadow-xl backdrop-blur lg:bottom-5"
+          data-monitor-nonaktif-bar>
+          <button type="button" className="btn-ghost btn-sm whitespace-nowrap"
+            disabled={semuaSlotTerpilih || nonaktifBusy}
+            onClick={() => setNonaktifTerpilih(slotNonaktifMendatang.map(x => Number(x.jadwal_id)))}
+            data-monitor-nonaktif-all>
+            <CheckCircle2 size={14} /> Pilih Semua
+          </button>
+          <button type="button" className="btn-sm bg-amber-600 text-white hover:bg-amber-700"
+            disabled={!selectedIds.size || nonaktifBusy}
+            onClick={bukaNonaktifkanMasal} data-monitor-nonaktif-masal-buka>
+            <UserX size={13} /> Nonaktifkan Terpilih
+          </button>
+          <button type="button" className="btn-ghost btn-sm !px-2.5" aria-label="Tutup pilihan"
+            title="Tutup pilihan" disabled={nonaktifBusy}
+            onClick={() => setNonaktifTerpilih([])} data-monitor-nonaktif-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

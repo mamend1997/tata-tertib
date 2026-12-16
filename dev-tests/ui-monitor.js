@@ -57,7 +57,7 @@ const PEKAN_DEPAN = `${PEKAN_DEPAN_DATE.getFullYear()}-${pad(PEKAN_DEPAN_DATE.ge
 const HARI = wib.getDay();
 const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((((m % 1440) + 1440) % 1440) % 60)}`;
 const cur = wib.getHours() * 60 + wib.getMinutes();
-const S1 = Math.max(1, Math.min(cur - 10, 1400));
+const S1 = Math.max(1, Math.min(cur - 10, 1300));
 
 (async () => {
   const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
@@ -306,8 +306,25 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
       await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).count() === 1
         && await page.locator(`[data-monitor-nonaktif-pilih="${setup.s4id}"]`).count() === 1
         && await page.locator(`[data-monitor-nonaktif-pilih="${setup.s1id}"]`).count() === 0);
-    await page.locator('[data-monitor-nonaktif-semua]').check();
-    ok('Pilih semua menandai slot mendatang yang tersedia',
+    await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).check();
+    ok('checkbox sejajar dengan tombol Nonaktifkan KBM dan menghilangkan teks lama',
+      await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).evaluate(el =>
+        el.parentElement?.querySelector('[data-monitor-nonaktif]')?.textContent.includes('Nonaktifkan KBM'))
+        && !(await page.locator('body').innerText()).includes('Pilih untuk nonaktif massal')
+        && !(await page.locator('body').innerText()).includes('Pilih semua slot mapel yang akan datang')
+        && await page.locator('[data-monitor-nonaktif-count]').count() === 0);
+    ok('bar melayang muncul setelah memilih checkbox',
+      await page.locator('[data-monitor-nonaktif-bar]').count() === 1
+        && await page.locator('[data-monitor-nonaktif-all]').count() === 1
+        && await page.locator('[data-monitor-nonaktif-masal-buka]').count() === 1
+        && await page.locator('[data-monitor-nonaktif-close]').count() === 1);
+    await page.locator('[data-monitor-nonaktif-close]').click();
+    ok('ikon close mengosongkan pilihan dan menutup bar melayang',
+      await page.locator('[data-monitor-nonaktif-bar]').count() === 0
+        && !(await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).isChecked()));
+    await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).check();
+    await page.locator('[data-monitor-nonaktif-all]').click();
+    ok('tombol Pilih Semua menandai slot mendatang yang tersedia',
       await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).isChecked()
         && await page.locator(`[data-monitor-nonaktif-pilih="${setup.s4id}"]`).isChecked());
     await page.locator('[data-monitor-nonaktif-masal-buka]').click();
