@@ -1,9 +1,10 @@
 import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarClock, CalendarOff, CalendarRange, CheckCircle2, ClipboardList, Download, FileSpreadsheet,
-  Loader2, Palette, Plus, Printer, RefreshCw, Save, Settings2, Trash2, Upload, X
+  Loader2, Palette, Plus, Printer, Save, Settings2, Trash2, Upload, X
 } from 'lucide-react';
 import { api, docUrl, openDoc, tgl, hariIni } from '../api';
 import { Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
@@ -202,7 +203,6 @@ export default function KalenderAkademik({ ctx }) {
           </h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost btn-sm" onClick={load}><RefreshCw size={14} /> Muat Ulang</button>
           <button className={cx('btn-ghost btn-sm', !daftar && 'btn-active')} onClick={() => setDaftar(false)} data-mode-grid>
             <CalendarRange size={14} /> Grid
           </button>
@@ -217,18 +217,23 @@ export default function KalenderAkademik({ ctx }) {
               <Upload size={14} /> Tandai Massal
             </button>
           ) : null}
-          {/* EKSPOR & CETAK (kop + 3 tanda tangan, dipisah per semester) */}
-          <span className="mx-1 hidden h-5 w-px bg-slate-300 sm:block" />
-          {/* CETAK: pilih cakupan (satu tahun / per semester) & orientasi kertas */}
-          <button className="btn-ghost btn-sm" onClick={() => setCetakOpen(true)} data-kal-cetak data-tour-id="btn-cetak-kalender">
-            <Printer size={14} /> Cetak / Simpan PDF
-          </button>
-          <a className="btn-ghost btn-sm" href={docUrl('/api/kalender-akademik/export?ta=' + encodeURIComponent(ta))} data-kal-excel>
-            <FileSpreadsheet size={14} /> Export Excel
-          </a>
-          <a className="btn-ghost btn-sm" href={docUrl('/api/kalender-akademik/word?ta=' + encodeURIComponent(ta))} data-kal-word>
-            <Download size={14} /> Export Word
-          </a>
+          <ExportMenu data-export-menu="kalender" items={[
+            {
+              key: 'pdf', label: 'Cetak / Simpan PDF', icon: Printer,
+              onSelect: () => setCetakOpen(true),
+              attributes: { 'data-kal-cetak': '', 'data-tour-id': 'btn-cetak-kalender' }
+            },
+            {
+              key: 'excel', label: 'Export Excel', icon: FileSpreadsheet,
+              href: docUrl('/api/kalender-akademik/export?ta=' + encodeURIComponent(ta)),
+              attributes: { 'data-kal-excel': '' }
+            },
+            {
+              key: 'word', label: 'Export Word', icon: Download,
+              href: docUrl('/api/kalender-akademik/word?ta=' + encodeURIComponent(ta)),
+              attributes: { 'data-kal-word': '' }
+            }
+          ]} />
           {bolehUbah ? (
             <button className="btn-soft btn-sm" onClick={() => setWarnaOpen(true)} data-kal-pengaturan>
               <Settings2 size={14} /> Semester &amp; Warna

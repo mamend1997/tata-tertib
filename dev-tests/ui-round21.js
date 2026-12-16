@@ -61,6 +61,8 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       const users = await get('/api/users');
       const guru = (users.rows || []).find(u => u.username === 'guru');
       const guru2 = (users.rows || []).find(u => u.username === 'guruumum');
+      const tuNama = `Tenaga Uji ${Date.now()}`;
+      await post('/api/users/save', { nama: tuNama, username: 'tuui21', password: 'tuui21123', role: 'tu', aktif: 1 });
       await post('/api/jadwal/pengaturan', {
         hari: [hari], max_jam: 8,
         sesi: [
@@ -70,6 +72,7 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
           { label: 'Jam ke-3', mulai: mulai3, selesai: selesai3, istirahat: 0 }
         ],
         max_mapel_jam: 2, max_guru_jam: 8,
+        target_jam: { aktif: 1, minggu: 40 },
         absensi: { buka_menit: 30, tutup_menit: 60, jurnal_min: 10, foto_wajib: 0, foto_hari: 30, siswa_aktif: 1, siswa_tutup_menit: 120 },
         wa: { aktif: 0, jam: '15:00' }
       });
@@ -82,6 +85,7 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       const slotSemuaKelas = await post('/api/jadwal/slot', { hari, sesi: 4, mapel_id: mapel.id, kelas_ids: [kelas[1].id], abaikan: 1 });
       return {
         guruId: guru.id, guruNama: guru.nama, guru2Id: guru2.id, guru2Nama: guru2.nama,
+        tuNama,
         mapelId: mapel.id, mapel2Id: mapel2.id, slotId: slot.id, slotSemuaKelasId: slotSemuaKelas.id,
         kelasNama: kelas[0].nama, kelas2Nama: kelas[1].nama,
         jumlahKelas: kelas.length
@@ -109,6 +113,8 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     const teksJadwal = await page.locator('main').innerText();
     ok('teks panduan matriks jadwal disembunyikan',
       !/Susun jadwal per kelas|sistem otomatis mendeteksi bentrok|Tarik kartu pelajaran/i.test(teksJadwal));
+    ok('tombol Template jadwal tidak tampil di toolbar',
+      await page.locator('a[href*="/api/jadwal/template.xlsx"]').count() === 0);
     await page.waitForTimeout(900);
     await page.locator('[data-slot-kosong]').first().click();
     await page.waitForSelector('[data-mapel-slot]', { timeout: 8000 });
@@ -145,7 +151,28 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     ok('modal import mapel terbuka (unggah berkas)', await page.locator('[data-file-mapel]').count() === 1);
     ok('template Excel tersedia di modal import',
       await page.locator('[data-modal] a[href*="/api/mapel/template.xlsx"]').count() === 1);
-    ok('modal menyebut kolom wajib template', /GURU PENGAMPU/.test(await page.locator('[data-modal]').innerText()));
+    ok('modal menyediakan unggah berkas dan tautan template',
+      await page.locator('[data-file-mapel]').count() === 1
+      && await page.locator('[data-modal] a[href*="/api/mapel/template.xlsx"]').count() === 1);
+    await page.keyboard.press('Escape');
+    await page.click('[data-open-mapel]');
+    await page.waitForSelector('[data-mapel-form]', { timeout: 8000 });
+    const labelMapel = (await page.locator('[data-mapel-form] label').allTextContents()).map(x => x.trim());
+    ok('form mapel berurutan: nama, kode, kelompok, maks jam, ruangan, guru',
+      labelMapel.map(x => x.replace(/\s*\*$/, '')).join('|').startsWith('Nama Mapel|Kode Mapel|Kelompok|Maks Jam per Hari|Ruangan|Guru Pengampu'),
+      labelMapel.join(' | '));
+    const opsiPengampu = await page.locator('[data-mapel-guru] option').allTextContents();
+    ok('dropdown pengampu multi-pilih hanya memuat nama guru, bukan tenaga usaha',
+      opsiPengampu.includes(setup.guruNama) && !opsiPengampu.includes(setup.tuNama),
+      opsiPengampu.join(', '));
+    await page.locator('[data-mapel-guru-dropdown] [data-dropdown-trigger]').click();
+    ok('dropdown guru pengampu bisa dibuka untuk memilih lebih dari satu',
+      await page.locator('[data-dropdown-options][aria-multiselectable="true"]').count() === 1);
+    await page.locator('[data-dropdown-option]').filter({ hasText: setup.guruNama }).first().click();
+    await page.locator('[data-dropdown-option]').filter({ hasText: setup.guru2Nama }).first().click();
+    ok('dropdown guru menyimpan beberapa pilihan',
+      await page.locator('[data-mapel-guru] option:checked').count() === 2);
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
 
     await page.locator('.tab', { hasText: 'Pemetaan Jam Guru' }).first().click();
@@ -153,6 +180,13 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     const teksTarget = await page.locator('[data-tab-target]').innerText();
     ok('petunjuk pemetaan jam guru disembunyikan',
       !/Dihitung dari seluruh slot|Cara membaca status|Jam per bulan dikira-kira|Target 0 berarti/i.test(teksTarget));
+    ok('nama dan bulan tampil sebagai field sebelum aksi target',
+      await page.locator('[data-target-cari]').count() === 1
+      && await page.locator('[data-target-bulan] [data-month-picker-trigger]').count() === 1
+      && /Nama Guru[\s\S]*Bulan[\s\S]*Isi = Jam Terpasang[\s\S]*Simpan Target/.test(teksTarget));
+    const headerTarget = (await page.locator('[data-tbl="guru-target"] thead').innerText()).toLowerCase();
+    ok('tabel target tidak lagi memuat catatan atau kolom bulanan',
+      !/catatan|perkiraan jam\/bulan|target\/bulan/.test(headerTarget), headerTarget);
 
     /* ---------------- 3. MULTI-TAMPILAN MATRIKS ---------------- */
     console.log('\n== 3. MULTI-TAMPILAN MATRIKS ==');
@@ -162,6 +196,27 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       await page.locator('[data-view]').count() === 3
       && (await page.locator('[data-view]').allTextContents()).map(x => x.trim()).join('|').includes('Per Kelas|Semua Kelas|Per Guru'));
     ok('tampilan default per kelas', await page.locator('[data-grid-jadwal]').count() === 1);
+    ok('hari aktif dan jam per hari tidak lagi tampil; bentrok sejajar dengan target',
+      !/hari aktif|jam\/hari/i.test(await page.locator('[data-ringkasan-matriks]').innerText())
+      && await page.locator('[data-chip-bentrok] + [data-chip-target]').count() === 1);
+    for (const mode of ['kelas', 'semua', 'guru']) {
+      await page.click(`[data-view="${mode}"]`);
+      const warnaAktif = await page.locator(`[data-view="${mode}"]`).evaluate(el => getComputedStyle(el).backgroundColor);
+      ok(`tab ${mode} memiliki warna tema saat aktif`, warnaAktif !== 'rgba(0, 0, 0, 0)' && warnaAktif !== 'rgb(255, 255, 255)', warnaAktif);
+    }
+    await page.click('[data-view="guru"]');
+    const bounds = await page.evaluate(() => {
+      const tabs = document.querySelector('.tabs');
+      const row = document.querySelector('[data-filter-guru-row]');
+      const selects = [...row.querySelectorAll('[data-pilih-kelas], [data-pilih-guru]')];
+      const trigger = el => el.closest('[data-custom-dropdown]')?.querySelector('[data-dropdown-trigger]')?.getBoundingClientRect();
+      const fields = selects.map(el => trigger(el));
+      return { belowTabs: row.getBoundingClientRect().top >= tabs.getBoundingClientRect().bottom, fields: fields.map(x => ({ left: x.left, top: x.top })) };
+    });
+    ok('filter kelas lalu guru berada di bawah tab dan sejajar satu baris',
+      bounds.belowTabs && bounds.fields.length === 2 && bounds.fields[0].top === bounds.fields[1].top && bounds.fields[0].left < bounds.fields[1].left,
+      JSON.stringify(bounds));
+    await page.click('[data-view="kelas"]');
     ok('kartu slot menampilkan kode mapel', (await page.locator('[data-slot]').first().innerText()).includes('MTK'),
       await page.locator('[data-slot]').first().innerText());
     ok('kontrol pilih semua dan reset tampil untuk pengguna berizin',
@@ -322,6 +377,7 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
         await page.selectOption('[data-pilih-guru]', String(setup.guruId));
         await page.waitForTimeout(400);
       }
+      await page.click('[data-export-trigger="jadwal"]');
       const href = await page.getAttribute('[data-cetak-jadwal]', 'href');
       const res = await page.evaluate(async (u) => {
         const r = await fetch(u, { credentials: 'same-origin' });

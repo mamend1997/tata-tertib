@@ -1,4 +1,6 @@
 import Dropdown from '../components/Dropdown';
+import MonthPicker from '../components/MonthPicker';
+import ExportMenu from '../components/ExportMenu';
 import TimePicker from '../components/TimePicker';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,6 +13,9 @@ import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, use
 import GeneratorJadwal from './GeneratorJadwal';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const ROLE_GURU_PENGAMPU = new Set(['guru', 'guru_umum', 'guru_bk', 'wali_kelas', 'kesiswaan']);
+const isGuruPengampu = user => (Array.isArray(user?.roles) ? user.roles : [user?.role])
+  .some(role => ROLE_GURU_PENGAMPU.has(String(role || '')));
 const TABS = [
   { key: 'matriks', label: 'Matriks Jadwal' },
   { key: 'target', label: 'Pemetaan Jam Guru' },
@@ -157,16 +162,21 @@ export default function Jadwal({ ctx }) {
           <h2 className="text-[19px] font-extrabold text-slate-800">Jadwal Pelajaran</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a className="btn-ghost" href={(window.__BASE__ || '') + '/api/jadwal/template.xlsx'} download><Download size={15} /> Template</a>
           {can('jadwal', 'write') ? <button className="btn-ghost" onClick={() => setImportOpen(true)} data-open-import><Upload size={15} /> Impor Jadwal</button> : null}
-          <a className="btn-ghost"
-            href={(window.__BASE__ || '') + '/api/jadwal/export.xlsx?ta=' + encodeURIComponent(ta)
-              + '&mode=' + view + (view === 'kelas' && kelasId ? '&kelas=' + kelasId : '') + (guruId ? '&guru=' + guruId : '')}
-            download data-export-jadwal><FileSpreadsheet size={15} /> Export Excel</a>
-          <a className="btn-ghost"
-            href={(window.__BASE__ || '') + '/api/jadwal/cetak?ta=' + encodeURIComponent(ta)
-              + '&mode=' + view + (view === 'kelas' && kelasId ? '&kelas=' + kelasId : '') + (guruId ? '&guru=' + guruId : '')}
-            target="_blank" rel="noreferrer" data-cetak-jadwal data-tour-id="btn-cetak-jadwal"><Printer size={15} /> Cetak / PDF</a>
+          <ExportMenu data-export-menu="jadwal" items={[
+            {
+              key: 'excel', label: 'Export Excel', icon: FileSpreadsheet, download: true,
+              href: (window.__BASE__ || '') + '/api/jadwal/export.xlsx?ta=' + encodeURIComponent(ta)
+                + '&mode=' + view + (view === 'kelas' && kelasId ? '&kelas=' + kelasId : '') + (guruId ? '&guru=' + guruId : ''),
+              attributes: { 'data-export-jadwal': '' }
+            },
+            {
+              key: 'pdf', label: 'Cetak / PDF', icon: Printer, target: '_blank', rel: 'noreferrer',
+              href: (window.__BASE__ || '') + '/api/jadwal/cetak?ta=' + encodeURIComponent(ta)
+                + '&mode=' + view + (view === 'kelas' && kelasId ? '&kelas=' + kelasId : '') + (guruId ? '&guru=' + guruId : ''),
+              attributes: { 'data-cetak-jadwal': '', 'data-tour-id': 'btn-cetak-jadwal' }
+            }
+          ]} />
           <button className="btn-primary" onClick={() => setPubOpen(true)} data-open-publik><Link2 size={15} /> Link Publik</button>
         </div>
       </div>
@@ -284,7 +294,6 @@ function Matriks({
   const rowOf = (hari, sesiIdx, kelasTerpilih) => rows.find(r => Number(r.hari) === Number(hari)
     && Number(r.sesi) === Number(sesiIdx) && kelasTerpilih && r.kelas_ids.includes(Number(kelasTerpilih.id))
     && (!guruFilterId || Number(r.guru_id) === Number(guruFilterId)));
-  const jumlahJam = (sesi || []).filter(s => !s.istirahat).length;
   const slotTerlihatIds = useMemo(() => [...new Set(rows.filter(r => {
     if (!hariAktif.includes(Number(r.hari))) return false;
     const sesiHariIni = sesiUntuk(r.hari).find(s => Number(s.idx) === Number(r.sesi));
@@ -630,74 +639,74 @@ function Matriks({
   return (
     <>
     <div className="space-y-3">
-      <div className="card flex flex-wrap items-center gap-2 p-3">
-        <div className="tabs !p-1">
+      <div className="card space-y-3 p-3">
+        <div className="tabs w-fit max-w-full !p-1">
           {VIEWS.map(v => {
             const Ikon = v.icon;
+            const tone = v.key === 'kelas' ? '!border-orange-200 !bg-orange-50 !text-orange-700'
+              : v.key === 'semua' ? '!border-sky-200 !bg-sky-50 !text-sky-700'
+                : '!border-violet-200 !bg-violet-50 !text-violet-700';
             return (
               <button key={v.key} onClick={() => { setSlotTerpilih([]); setView(v.key); }}
-                className={cx('tab flex items-center gap-1.5 !py-1.5', view === v.key && 'active')} data-view={v.key}>
+                className={cx('tab flex items-center gap-1.5 !py-1.5', view === v.key && `active ${tone}`)} data-view={v.key}>
                 <Ikon size={13} /> {v.label}
               </button>
             );
           })}
         </div>
-        {view === 'kelas' ? (
-          <Dropdown className="input !w-auto min-w-[180px]" value={kelasId}
-            onChange={e => { setSlotTerpilih([]); setKelasId(e.target.value); }} data-pilih-kelas>
-            {kelas.length ? kelas.map(x => (
-              <option key={x.id} value={x.id}>
-                {x.nama}{x.status_target === 'kurang' ? ` — kurang ${x.terisi}/${x.target} jam`
-                  : x.status_target === 'lebih' ? ` — lebih ${x.terisi}/${x.target} jam` : ''}
-              </option>
-            )) : <option value="">Belum ada kelas</option>}
-          </Dropdown>
-        ) : null}
-        {view === 'guru' ? (
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap" data-filter-guru-row>
-            <div className="w-full sm:w-[180px]">
+        <div className="flex flex-wrap items-center gap-2">
+          {view === 'kelas' ? (
+            <Dropdown className="input !w-full min-w-[180px] sm:!w-auto" value={kelasId}
+              onChange={e => { setSlotTerpilih([]); setKelasId(e.target.value); }} data-pilih-kelas>
+              {kelas.length ? kelas.map(x => (
+                <option key={x.id} value={x.id}>
+                  {x.nama}{x.status_target === 'kurang' ? ` — kurang ${x.terisi}/${x.target} jam`
+                    : x.status_target === 'lebih' ? ` — lebih ${x.terisi}/${x.target} jam` : ''}
+                </option>
+              )) : <option value="">Belum ada kelas</option>}
+            </Dropdown>
+          ) : null}
+          {view === 'guru' ? (
+            <div className="grid w-full gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(190px,1fr)]" data-filter-guru-row>
               <Dropdown className="input !w-full" value={kelasGuruId || kelasId}
                 onChange={e => { setSlotTerpilih([]); setKelasGuruId(e.target.value); }} data-pilih-kelas>
                 <option value="__all__">Semua kelas untuk guru</option>
                 {kelas.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}
               </Dropdown>
-            </div>
-            <div className="w-full sm:w-[190px]">
               <Dropdown className="input !w-full" value={guruId}
                 onChange={e => { setSlotTerpilih([]); setGuruId(e.target.value); }} data-pilih-guru>
                 <option value="">— pilih guru —</option>
                 {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
               </Dropdown>
             </div>
-          </div>
-        ) : null}
-        {view === 'semua' ? (
-          <Dropdown className="input !w-auto min-w-[190px]" value={guruSemuaId}
-            onChange={e => { setSlotTerpilih([]); setGuruSemuaId(e.target.value); }} data-filter-guru-semua>
-            <option value="">Semua guru</option>
-            {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-          </Dropdown>
-        ) : null}
-        <span className="chip"><CalendarDays size={12} /> {hariAktif.length} hari aktif</span>
-        <span className="chip"><Repeat size={12} /> {jumlahJam} jam/hari</span>
-        <span className={cx('chip', data.ringkas?.bentrok ? '!border-rose-200 !bg-rose-50 !text-rose-700' : '')}>
-          {data.ringkas?.bentrok ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />} {data.ringkas?.bentrok || 0} bentrok
-        </span>
-        {data.target?.aktif ? (
-          <span className={cx('chip', (data.target.rows || []).some(t => t.status === 'kurang')
-            ? '!border-amber-300 !bg-amber-50 !text-amber-800' : '')} data-chip-target>
-            <AlertTriangle size={12} /> target {(data.target.minggu || 0)} jam/pekan ·
-            {' '}{(data.target.rows || []).filter(t => t.status === 'kurang').length} kelas kurang
+          ) : null}
+          {view === 'semua' ? (
+            <Dropdown className="input !w-full min-w-[190px] sm:!w-auto" value={guruSemuaId}
+              onChange={e => { setSlotTerpilih([]); setGuruSemuaId(e.target.value); }} data-filter-guru-semua>
+              <option value="">Semua guru</option>
+              {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+            </Dropdown>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2" data-ringkasan-matriks>
+          <span className={cx('chip', data.ringkas?.bentrok ? '!border-rose-200 !bg-rose-50 !text-rose-700' : '')}
+            data-chip-bentrok>
+            {data.ringkas?.bentrok ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />} {data.ringkas?.bentrok || 0} bentrok
           </span>
-        ) : null}
-        {ctx.can('jadwal', 'delete') ? (
-          <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-2" data-kontrol-hapus-matriks>
+          {data.target?.aktif ? (
+            <span className={cx('chip', (data.target.rows || []).some(t => t.status === 'kurang')
+              ? '!border-amber-300 !bg-amber-50 !text-amber-800' : '')} data-chip-target>
+              <AlertTriangle size={12} /> target {(data.target.minggu || 0)} jam/pekan ·
+              {' '}{(data.target.rows || []).filter(t => t.status === 'kurang').length} kelas kurang
+            </span>
+          ) : null}
+          {ctx.can('jadwal', 'delete') ? (
             <button type="button" className="btn-ghost btn-sm text-rose-700" disabled={!rows.length}
               onClick={resetMatriksPilih} data-reset-matriks>
               <RefreshCw size={13} /> Reset Matriks TA Dipilih
             </button>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
       {/* VALIDASI TARGET JAM: peringatan per kelas (kurang / lebih dari target) */}
@@ -1030,34 +1039,35 @@ function GuruTargetTab({ ctx, data, ta, onLoad }) {
         <Stat label="Total Jam Terpasang" value={rk.total_jam || 0} icon={CalendarDays} tone="violet" />
       </div>
 
-      <Card title="Pemetaan Batas Jam Mengajar Guru"
-        right={<div className="flex flex-wrap items-center gap-2">
-          <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={bulan} onChange={e => setBulan(e.target.value)} data-target-bulan>
-            {(d?.bulan_list || []).map(b => <option key={b} value={b}>{b}</option>)}
-          </Dropdown>
-          <div className="relative">
-            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input className="input !w-[190px] !py-1.5 !pl-8 text-[12px]" value={cari}
-              onChange={e => setCari(e.target.value)} placeholder="Cari guru / mapel…" data-target-cari />
-          </div>
+      <Card title="Pemetaan Batas Jam Mengajar Guru">
+        <div className="mb-4 grid items-end gap-3 md:grid-cols-[minmax(220px,1fr)_220px_auto]">
+          <Field label="Nama Guru">
+            <div className="relative">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input className="input !pl-9" value={cari}
+                onChange={e => setCari(e.target.value)} placeholder="Cari guru / mapel..." data-target-cari />
+            </div>
+          </Field>
+          <Field label="Bulan">
+            <MonthPicker value={bulan} onChange={setBulan} data-target-bulan />
+          </Field>
           {bolehUbah ? (
-            <>
+            <div className="flex flex-wrap gap-2 md:pb-0.5">
               <button className="btn-ghost btn-sm" onClick={samakanTarget} data-target-samakan>
                 <Copy size={13} /> Isi = Jam Terpasang
               </button>
               <button className="btn-primary btn-sm" onClick={simpanSemua} disabled={busy} data-target-simpan>
                 {busy ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />} Simpan Target
               </button>
-            </>
+            </div>
           ) : null}
-        </div>}>
+        </div>
         <div className="tbl-wrap max-h-[60vh] overflow-auto" data-target-wrap>
           <table className="tbl" data-tbl="guru-target">
             <thead><tr>
               <th className="w-8 c">No</th><th className="sticky-col">Nama Guru</th><th>Mata Pelajaran</th>
-              <th className="c">Jam Terpasang/Pekan</th><th className="c">Perkiraan Jam/Bulan</th>
-              <th className="c w-[110px]">Target/Pekan</th><th className="c w-[110px]">Target/Bulan</th>
-              <th className="c">Status</th><th>Catatan</th>
+              <th className="c">Jam Terpasang/Pekan</th><th className="c w-[110px]">Target/Pekan</th>
+              <th className="c">Status</th>
             </tr></thead>
             <tbody>
               {rows.map((g, i) => {
@@ -1073,18 +1083,11 @@ function GuruTargetTab({ ctx, data, ta, onLoad }) {
                     </td>
                     <td className="text-[11.5px]">{(g.mapel || []).join(', ') || <span className="text-slate-400">belum ada jam</span>}</td>
                     <td className="c font-bold">{g.jam_minggu}</td>
-                    <td className="c">{g.jam_bulan}</td>
                     <td className="c">
                       <input type="number" min="0" max="80" className="input !w-[86px] !py-1 text-center text-[12px]"
                         disabled={!bolehUbah} value={edit[g.guru_id]?.target_minggu ?? ''}
                         data-target-minggu={g.guru_id}
                         onChange={e => setEdit(v => ({ ...v, [g.guru_id]: { ...v[g.guru_id], target_minggu: e.target.value } }))} />
-                    </td>
-                    <td className="c">
-                      <input type="number" min="0" max="400" className="input !w-[86px] !py-1 text-center text-[12px]"
-                        disabled={!bolehUbah} value={edit[g.guru_id]?.target_bulan ?? ''}
-                        data-target-bulan-guru={g.guru_id}
-                        onChange={e => setEdit(v => ({ ...v, [g.guru_id]: { ...v[g.guru_id], target_bulan: e.target.value } }))} />
                     </td>
                     <td className="c">
                       {st === 'belum' ? <span className="text-[11px] text-slate-400">belum dipetakan</span> : (
@@ -1094,17 +1097,10 @@ function GuruTargetTab({ ctx, data, ta, onLoad }) {
                         </span>
                       )}
                     </td>
-                    <td>
-                      <input className="input !py-1 text-[11.5px]" disabled={!bolehUbah}
-                        placeholder="mis. juga wali kelas XI AKL"
-                        value={edit[g.guru_id]?.catatan ?? ''}
-                        data-target-catatan={g.guru_id}
-                        onChange={e => setEdit(v => ({ ...v, [g.guru_id]: { ...v[g.guru_id], catatan: e.target.value } }))} />
-                    </td>
                   </tr>
                 );
               })}
-              {!rows.length ? <tr><td colSpan={9} className="c text-slate-400">Tidak ada guru yang cocok.</td></tr> : null}
+              {!rows.length ? <tr><td colSpan={6} className="c text-slate-400">Tidak ada guru yang cocok.</td></tr> : null}
             </tbody>
           </table>
         </div>
@@ -1120,12 +1116,21 @@ function MapelTab({ ctx, data, onLoad }) {
   const { can, toast, filters } = ctx;
   const [rows, setRows] = useState(data?.mapel || []);
   const [guru, setGuru] = useState(data?.guru || []);
+  const guruPengampu = guru.filter(isGuruPengampu);
   const [ruang, setRuang] = useState(data?.ruang || []);
   const [edit, setEdit] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
   const ta = filters?.ta || '';
   const load = () => api('/api/mapel?ta=' + encodeURIComponent(ta))
     .then(r => { setRows(r.rows); setGuru(r.guru); setRuang(r.ruang || []); }).catch(e => toast.err(e.message));
+  function editMapel(m) {
+    const guruIds = new Set(guruPengampu.map(g => Number(g.id)));
+    setEdit({
+      ...m,
+      guru: (m.guru || []).filter(isGuruPengampu),
+      guru_ids: (m.guru_ids || []).filter(id => guruIds.has(Number(id)))
+    });
+  }
   useEffect(() => { load(); }, [ta]);
   async function hapus(m) {
     /* tampilkan dampak relasi (slot lintas tahun pelajaran + riwayat absensi) sebelum menghapus */
@@ -1154,13 +1159,13 @@ function MapelTab({ ctx, data, onLoad }) {
             <button className="btn-soft btn-sm" onClick={() => setImportOpen(true)} data-import-mapel>
               <Upload size={13} /> Import Mata Pelajaran
             </button>
-            <button className="btn-primary btn-sm" onClick={() => setEdit({})}><Plus size={14} /> Tambah Mapel</button>
+            <button className="btn-primary btn-sm" onClick={() => setEdit({})} data-open-mapel><Plus size={14} /> Tambah Mapel</button>
           </>
         ) : null}
       </div>}>
       <div className="tbl-wrap">
         <table className="tbl">
-          <thead><tr><th>Kode</th><th>Nama Mata Pelajaran</th><th>Kelompok</th><th className="text-center">Maks Jam/Hari</th><th>Guru Pengampu</th><th>Ruang Wajib</th><th className="text-center">Slot</th><th className="w-24">Aksi</th></tr></thead>
+          <thead><tr><th>Kode</th><th>Nama Mata Pelajaran</th><th>Kelompok</th><th className="text-center">Maks Jam/Hari</th><th>Guru Pengampu</th><th>Ruangan</th><th className="text-center">Slot</th><th className="w-24">Aksi</th></tr></thead>
           <tbody>
             {rows.map(m => (
               <tr key={m.id}>
@@ -1169,12 +1174,12 @@ function MapelTab({ ctx, data, onLoad }) {
                 <td className="text-slate-500">{m.kelompok || '-'}</td>
                 <td className="text-center">{m.max_jam_hari || '-'}</td>
                 <td className="text-[12px]">
-                  {(m.guru || []).length ? (
+                  {(m.guru || []).filter(isGuruPengampu).length ? (
                     <span className="flex flex-wrap items-center gap-1">
-                      {(m.guru || []).map(g => <span key={g.id} className="chip !py-0.5">{g.nama}</span>)}
-                      {(m.guru || []).length === 1
+                      {(m.guru || []).filter(isGuruPengampu).map(g => <span key={g.id} className="chip !py-0.5">{g.nama}</span>)}
+                      {(m.guru || []).filter(isGuruPengampu).length === 1
                         ? <span className="badge badge-aman !py-0.5">terkunci</span>
-                        : <span className="badge badge-pantau !py-0.5">{(m.guru || []).length} pengampu</span>}
+                        : <span className="badge badge-pantau !py-0.5">{(m.guru || []).filter(isGuruPengampu).length} pengampu</span>}
                     </span>
                   ) : <span className="font-semibold text-rose-600">belum diatur</span>}
                 </td>
@@ -1183,7 +1188,7 @@ function MapelTab({ ctx, data, onLoad }) {
                 <td>
                   {can('jadwal', 'write') ? (
                     <div className="flex gap-1">
-                      <button type="button" data-edit-mapel={m.id} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => setEdit(m)}><Pencil size={14} /></button>
+                      <button type="button" data-edit-mapel={m.id} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => editMapel(m)}><Pencil size={14} /></button>
                       <button type="button" data-hapus-mapel={m.id} className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600" onClick={() => hapus(m)}><Trash2 size={14} /></button>
                     </div>
                   ) : null}
@@ -1194,7 +1199,7 @@ function MapelTab({ ctx, data, onLoad }) {
           </tbody>
         </table>
       </div>
-      <ModalMapel open={!!edit} row={edit} guru={guru} ruang={ruang} onClose={() => setEdit(null)}
+      <ModalMapel open={!!edit} row={edit} guru={guruPengampu} ruang={ruang} onClose={() => setEdit(null)}
         onSaved={() => { setEdit(null); load(); onLoad(); }} />
       <ModalImportMapel open={importOpen} onClose={() => setImportOpen(false)}
         onDone={() => { setImportOpen(false); load(); onLoad(); }} />
@@ -1295,12 +1300,16 @@ function ModalMapel({ open, row, guru, ruang, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!open) return;
+    const kelompok = String(row?.kelompok || '').trim();
+    const kelompokCanonical = ['Umum', 'Produktif', 'Muatan Lokal'].find(x => x.toLowerCase() === kelompok.toLowerCase()) || kelompok;
+    const guruIds = new Set((guru || []).map(g => Number(g.id)));
     setF({
-      id: row?.id || '', kode: row?.kode || '', nama: row?.nama || '', kelompok: row?.kelompok || '',
-      max_jam_hari: row?.max_jam_hari || '', guru_ids: row?.guru_ids || [], ruang_id: row?.ruang_id || ''
+      id: row?.id || '', kode: row?.kode || '', nama: row?.nama || '', kelompok: kelompokCanonical,
+      max_jam_hari: row?.max_jam_hari || '',
+      guru_ids: (row?.guru_ids || []).filter(id => guruIds.has(Number(id))).map(Number),
+      ruang_id: row?.ruang_id || ''
     });
-  }, [open, row]);
-  const toggle = (id) => setF(v => ({ ...v, guru_ids: (v.guru_ids || []).includes(id) ? v.guru_ids.filter(x => x !== id) : [...(v.guru_ids || []), id] }));
+  }, [open, row, guru]);
   async function submit(e) {
     e.preventDefault(); setBusy(true);
     try { await api('/api/mapel/save', { method: 'POST', body: f }); toast.ok('Mata pelajaran disimpan.'); onSaved?.(); }
@@ -1309,14 +1318,24 @@ function ModalMapel({ open, row, guru, ruang, onClose, onSaved }) {
   return (
     <Modal open={open} onClose={onClose} title={f.id ? 'Ubah Mata Pelajaran' : 'Tambah Mata Pelajaran'} size="md"
       footer={<><button className="btn-ghost" onClick={onClose}>Batal</button><button className="btn-primary" form="fMapel" disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : null} Simpan</button></>}>
-      <form id="fMapel" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <Field label="Kode Mapel" required><input className="input uppercase" value={f.kode} required placeholder="MTK" onChange={e => setF(v => ({ ...v, kode: e.target.value.toUpperCase() }))} /></Field>
+      <form id="fMapel" onSubmit={submit} className="grid gap-3 sm:grid-cols-2" data-mapel-form>
         <Field label="Nama Mapel" required><input className="input" value={f.nama} required onChange={e => setF(v => ({ ...v, nama: e.target.value }))} /></Field>
-        <Field label="Kelompok"><input className="input" value={f.kelompok} placeholder="Umum / Produktif / Muatan Lokal" onChange={e => setF(v => ({ ...v, kelompok: e.target.value }))} /></Field>
+        <Field label="Kode Mapel" required><input className="input uppercase" value={f.kode} required placeholder="MTK" onChange={e => setF(v => ({ ...v, kode: e.target.value.toUpperCase() }))} /></Field>
+        <Field label="Kelompok">
+          <Dropdown className="input" value={f.kelompok || ''} data-mapel-kelompok
+            onChange={e => setF(v => ({ ...v, kelompok: e.target.value }))}>
+            <option value="">Pilih kelompok</option>
+            <option value="Umum">Umum</option>
+            <option value="Produktif">Produktif</option>
+            <option value="Muatan Lokal">Muatan Lokal</option>
+            {f.kelompok && !['Umum', 'Produktif', 'Muatan Lokal'].includes(f.kelompok)
+              ? <option value={f.kelompok}>{f.kelompok}</option> : null}
+          </Dropdown>
+        </Field>
         <Field label="Maks Jam per Hari" hint="0 / kosong = ikut batas umum di pengaturan.">
           <input type="number" min="0" max="12" className="input" value={f.max_jam_hari} onChange={e => setF(v => ({ ...v, max_jam_hari: e.target.value }))} />
         </Field>
-        <Field label="Ruangan Wajib" hint="Kosong = dialokasikan otomatis ke ruangan aktif yang tersedia.">
+        <Field label="Ruangan" hint="Kosong = dialokasikan otomatis ke ruangan aktif yang tersedia.">
           <Dropdown className="input" value={f.ruang_id || ''} data-mapel-ruang-wajib
             onChange={e => setF(v => ({ ...v, ruang_id: e.target.value ? Number(e.target.value) : '' }))}>
             <option value="">Alokasi otomatis</option>
@@ -1326,14 +1345,12 @@ function ModalMapel({ open, row, guru, ruang, onClose, onSaved }) {
         </Field>
         <div className="sm:col-span-2">
           <Field label="Guru Pengampu" hint="Guru yang dipilih di sini otomatis tersedia saat menyusun slot mapel ini.">
-            <div className="grid max-h-[160px] gap-1.5 overflow-y-auto rounded-xl border border-slate-200 p-2 sm:grid-cols-2">
-              {guru.map(g => (
-                <label key={g.id} className={cx('flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px]',
-                  f.guru_ids?.includes(g.id) ? 'bg-orange-50 font-semibold text-orange-800' : 'hover:bg-slate-50')}>
-                  <input type="checkbox" className="h-4 w-4 accent-orange-600" checked={(f.guru_ids || []).includes(g.id)} onChange={() => toggle(g.id)} />
-                  {g.nama}
-                </label>
-              ))}
+            <div data-mapel-guru-dropdown>
+              <Dropdown className="input" multiple value={(f.guru_ids || []).map(String)} data-mapel-guru
+                onChange={e => setF(v => ({ ...v, guru_ids: (Array.isArray(e.target.value) ? e.target.value : []).map(Number) }))}>
+                {guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+              </Dropdown>
+              {!guru.length ? <p className="mt-1 text-[11px] text-slate-500">Belum ada akun dengan peran guru.</p> : null}
             </div>
           </Field>
         </div>

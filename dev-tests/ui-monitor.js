@@ -375,8 +375,14 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     await page.goto(BASE + '/#/kalender_akademik');
     await page.waitForSelector('[data-page="kalender-akademik"]', { timeout: 20000 });
     await page.waitForTimeout(900);
-    ok('tombol Cetak/PDF tersedia (membuka modal opsi cetak)',
-      (await page.locator('[data-kal-cetak]').count()) === 1);
+    ok('tombol Muat Ulang dihilangkan dan satu menu Export tersedia',
+      (await page.locator('[data-page="kalender-akademik"] button:has-text("Muat Ulang")').count()) === 0
+      && (await page.locator('[data-export-trigger="kalender"]').count()) === 1);
+    await page.click('[data-export-trigger="kalender"]');
+    ok('menu Export memuat PDF, Excel, dan Word',
+      (await page.locator('[data-export-options] [data-kal-cetak]').count()) === 1
+      && (await page.locator('[data-kal-excel]').count()) === 1
+      && (await page.locator('[data-kal-word]').count()) === 1);
     await page.click('[data-kal-cetak]');
     await page.waitForSelector('[data-kal-cetak-proses]', { timeout: 10000 });
     ok('modal cetak menyediakan pilihan cakupan (tahun/semester) & orientasi',
@@ -384,6 +390,7 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
       && (await page.locator('[data-kal-orient]').count()) === 2);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
+    await page.click('[data-export-trigger="kalender"]');
     ok('tombol Export Excel tersedia', /\/api\/kalender-akademik\/export/.test(await page.getAttribute('[data-kal-excel]', 'href') || ''));
     ok('tombol Export Word tersedia', /\/api\/kalender-akademik\/word/.test(await page.getAttribute('[data-kal-word]', 'href') || ''));
     ok('tombol pengaturan Semester & Warna tersedia', (await page.locator('[data-kal-pengaturan]').count()) === 1);

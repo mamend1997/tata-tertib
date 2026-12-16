@@ -100,6 +100,12 @@ const BULAN = TODAY.slice(0, 7);
     await page.waitForSelector('[data-tbl="guru-target"]', { timeout: 20000 });
     await page.waitForTimeout(600);
     ok('tabel pemetaan jam guru tampil', (await page.locator('[data-tbl="guru-target"]').count()) === 1);
+    const headerTarget = (await page.locator('[data-tbl="guru-target"] thead').innerText()).toLowerCase();
+    ok('kolom catatan dan jam bulanan dihilangkan',
+      !/catatan|perkiraan jam\/bulan|target\/bulan/.test(headerTarget), headerTarget);
+    ok('field Nama Guru dan pemilih bulan berada sebelum tabel',
+      await page.locator('[data-target-cari]').count() === 1
+      && await page.locator('[data-target-bulan] [data-month-picker-trigger]').count() === 1);
     const barisGuru = await page.locator('[data-guru-target]').count();
     ok('seluruh guru terdaftar pada tabel', barisGuru >= 2, String(barisGuru));
     const guruIdA = await page.evaluate(() => {
