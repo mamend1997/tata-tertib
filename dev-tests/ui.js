@@ -97,7 +97,7 @@ const ok = (name, cond, extra) => {
     ok('4 kartu KPI tampil', kpiCount >= 4, String(kpiCount));
     ok('distribusi status 6 lencana', (await page.locator('text=Distribusi Status Disiplin').count()) > 0);
     ok('tabel peringkat pelanggaran', (await page.locator('text=Peringkat Poin Pelanggaran').count()) > 0);
-    ok('panel deteksi dini', (await page.locator('text=Deteksi Dini 14 Hari').count()) > 0);
+    ok('panel deteksi dini tahunan', (await page.locator('text=Deteksi Dini Tahun Ajaran').count()) > 0);
     ok('grafik tren dirender', (await page.locator('.h-\\[210px\\]').count()) > 0);
     const badges = await page.locator('.badge').count();
     ok('lencana status dinamis tampil', badges > 3, String(badges));

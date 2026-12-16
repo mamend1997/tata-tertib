@@ -863,9 +863,9 @@ function PoinConfig({ ctx, readOnly }) {
         </div>
       </Card>
       <div className="space-y-4">
-        <Card title="Deteksi Dini" subtitle="Peringatan otomatis siswa berisiko">
+        <Card title="Deteksi Dini" subtitle="Pemantauan akumulasi poin selama tahun ajaran aktif">
           <div className="space-y-3">
-            <Field label="Rentang hari pemantauan"><input type="number" min="1" max="90" className="input" value={dini.hari || 14} disabled={readOnly} onChange={e => setDini(v => ({ ...v, hari: e.target.value }))} /></Field>
+            <p className="text-[12px] leading-relaxed text-slate-500">Poin pelanggaran dihitung sejak awal tahun ajaran aktif dan tidak hilang hanya karena kejadian sudah lebih dari 14 hari.</p>
             <Field label="Ambang SIAGA (poin)"><input type="number" min="1" className="input" value={dini.siaga || 20} disabled={readOnly} onChange={e => setDini(v => ({ ...v, siaga: e.target.value }))} /></Field>
             <Field label="Ambang WASPADA (poin)"><input type="number" min="2" className="input" value={dini.waspada || 40} disabled={readOnly} onChange={e => setDini(v => ({ ...v, waspada: e.target.value }))} /></Field>
             <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2">

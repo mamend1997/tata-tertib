@@ -24,6 +24,7 @@ export default function Deteksi({ ctx }) {
   if (loading && !data) return <Spinner label="Menganalisis peringatan dini…" />;
   const list = data?.list || [];
   const siaga = list.filter(s => s.level === 'siaga');
+  const kritis = list.filter(s => s.level === 'kritis');
   const waspada = list.filter(s => s.level === 'waspada');
 
   return (
@@ -32,10 +33,14 @@ export default function Deteksi({ ctx }) {
         <h2 className="text-[19px] font-extrabold text-slate-800">Deteksi Dini Kedisiplinan</h2>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="card flex items-center gap-3 p-4">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 text-white"><ShieldAlert size={18} /></div>
           <div><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status SIAGA</p><p className="text-[19px] font-extrabold text-slate-800">{siaga.length} siswa</p></div>
+        </div>
+        <div className="card flex items-center gap-3 p-4">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-red-600 text-white"><TriangleAlert size={18} /></div>
+          <div><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status KRITIS</p><p className="text-[19px] font-extrabold text-slate-800">{kritis.length} siswa</p></div>
         </div>
         <div className="card flex items-center gap-3 p-4">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-red-600 to-rose-500 text-white"><TriangleAlert size={18} /></div>
@@ -51,7 +56,7 @@ export default function Deteksi({ ctx }) {
         {list.length ? (
           <div className="tbl-wrap max-h-[54vh]">
             <table className="tbl">
-              <thead><tr><th>Nama</th><th>Kelas</th><th className="text-center">Poin 14 Hari</th><th className="text-center">Kejadian</th><th>Terakhir</th><th className="text-center">Status Disiplin</th><th>Peringatan</th><th className="w-16">Aksi</th></tr></thead>
+              <thead><tr><th>Nama</th><th>Kelas</th><th className="text-center">Poin Tahun Ajaran</th><th className="text-center">Kejadian TA</th><th>Terakhir</th><th className="text-center">Status Disiplin</th><th>Peringatan</th><th className="w-16">Aksi</th></tr></thead>
               <tbody>
                 {list.map(s => (
                   <tr key={s.id} className="cursor-pointer transition hover:bg-orange-50/70"
@@ -59,13 +64,13 @@ export default function Deteksi({ ctx }) {
                     title="Buka Kartu Siswa">
                     <td className="font-semibold text-slate-700">{s.nama}</td>
                     <td className="whitespace-nowrap">{s.kelas_nama || '-'}</td>
-                    <td className="text-center font-extrabold text-rose-600">{s.poin14}</td>
-                    <td className="text-center">{s.jml14}×</td>
+                    <td className="text-center font-extrabold text-rose-600">{s.poinTa}</td>
+                    <td className="text-center">{s.jmlTa}×</td>
                     <td className="whitespace-nowrap text-[12px]">{tglPendek(s.terakhir)}</td>
                     <td className="text-center"><StatusBadge label={s.status.label} size="sm" /></td>
                     <td>
-                      <span className={cx('badge', s.level === 'waspada' ? 'badge-waspada' : 'badge-siaga')}>
-                        <ShieldAlert size={11} /> {s.level === 'waspada' ? 'WASPADA' : 'SIAGA'}
+                      <span className={cx('badge', s.level === 'waspada' ? 'badge-waspada' : s.level === 'kritis' ? 'badge-kritis' : 'badge-siaga')}>
+                        <ShieldAlert size={11} /> {s.level.toUpperCase()}
                       </span>
                     </td>
                     <td>

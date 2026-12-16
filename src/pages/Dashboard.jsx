@@ -292,23 +292,23 @@ export default function Dashboard({ ctx }) {
         </Card>
 
         {/* deteksi dini */}
-        <Card title="Deteksi Dini 14 Hari"
+        <Card title="Deteksi Dini Tahun Ajaran"
           right={<button onClick={() => setPage('deteksi')} className="text-[12px] font-bold text-orange-600 hover:text-orange-700">Detail <ArrowUpRight size={12} className="inline" /></button>}>
           {early.length ? (
             <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
               {early.slice(0, 8).map(e => (
                 <li key={e.id} className={cx('rounded-xl border px-3 py-2',
-                  e.level === 'waspada' ? 'border-red-200 bg-red-50/70' : 'border-rose-200 bg-rose-50/60')}>
+                  e.level === 'waspada' ? 'border-red-200 bg-red-50/70' : e.level === 'kritis' ? 'border-orange-200 bg-orange-50/70' : 'border-rose-200 bg-rose-50/60')}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-[12.5px] font-bold text-slate-800">{e.nama}</p>
-                      <p className="text-[11px] text-slate-500">{e.kelas} · {e.jml} kejadian · terakhir {tglPendek(e.terakhir)}</p>
+                      <p className="text-[11px] text-slate-500">{e.kelas} · {e.jmlTa} kejadian · terakhir {tglPendek(e.terakhir)}</p>
                     </div>
                     <div className="text-right">
-                      <span className={cx('badge', e.level === 'waspada' ? 'badge-waspada' : 'badge-siaga')}>
-                        <ShieldAlert size={11} /> {e.level === 'waspada' ? 'WASPADA' : 'SIAGA'}
+                      <span className={cx('badge', e.level === 'waspada' ? 'badge-waspada' : e.level === 'kritis' ? 'badge-kritis' : 'badge-siaga')}>
+                        <ShieldAlert size={11} /> {e.level.toUpperCase()}
                       </span>
-                      <p className="mt-1 text-[11px] font-bold text-slate-600">{e.poin14} poin</p>
+                      <p className="mt-1 text-[11px] font-bold text-slate-600">{e.poinTa} poin TA</p>
                     </div>
                   </div>
                 </li>
@@ -496,7 +496,7 @@ export default function Dashboard({ ctx }) {
       {/* pop-up notifikasi Siaga / Kritis */}
       <Modal open={showAlert && !alertDismissed} onClose={tutupAlert} size="md"
         title="Peringatan Dini — Siswa Siaga & Kritis"
-        subtitle={`${data.alerts.length} siswa perlu penanganan segera pada periode ini`}
+        subtitle={`${data.alerts.length} siswa perlu penanganan pada tahun ajaran ini`}
         footer={<>
           <button className="btn-ghost" onClick={tutupAlert}>Tutup</button>
           {ctx.can('deteksi', 'view') ? <button className="btn-primary" onClick={() => { tutupAlert(); setPage('deteksi'); }}>Buka Deteksi Dini</button> : null}

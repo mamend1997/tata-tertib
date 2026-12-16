@@ -1281,24 +1281,26 @@ get('/api/dashboard', (req, res, q) => {
   const user = guard(req, res, 'dashboard', 'view'); if (!user) return;
   const f = filters(q);
   const rows = dbm.siswaRows({ taId: f.taId, semester: f.semester, user });
+  const rowsTahun = dbm.siswaRows({ taId: f.taId, user });
   const rules = dbm.statusRules();
   const dist = rules.map(r => ({ ...r, jumlah: rows.filter(s => s.status.label === r.label).length }));
   const dini = dbm.diniConfig();
-  const recent = dbm.recentPoints(dini.hari);
-  const recentMap = new Map(recent.map(r => [r.siswa_id, r]));
-  const early = rows
+  const rowsTahunById = new Map(rowsTahun.map(s => [s.id, s]));
+  const pointsTahun = new Map(pointsForTa(f.taId).map(r => [r.siswa_id, r]));
+  const early = rowsTahun
     .map(s => {
-      const rr = recentMap.get(s.id);
-      if (!rr) return null;
-      const poin = Number(rr.poin) || 0;
-      let level = '';
-      if (poin >= Number(dini.waspada)) level = 'waspada';
-      else if (poin >= Number(dini.siaga)) level = 'siaga';
+      const rr = pointsTahun.get(s.id);
+      const poin = Number(rr && rr.poin) || 0;
+      const level = levelDeteksi(s, poin, dini);
       if (!level) return null;
-      return { id: s.id, nama: s.nama, kelas: s.kelas_nama, poin14: poin, jml: rr.jml, terakhir: rr.terakhir, level, status: s.status };
+      return {
+        id: s.id, nama: s.nama, kelas: s.kelas_nama, poinTa: poin,
+        jmlTa: Number(rr && rr.jml) || 0, terakhir: rr ? rr.terakhir : null,
+        level, status: s.status
+      };
     })
     .filter(Boolean)
-    .sort((a, b) => b.poin14 - a.poin14);
+    .sort((a, b) => b.poinTa - a.poinTa);
 
   const top = [...rows].filter(s => s.pel > 0).sort((a, b) => b.pel - a.pel).slice(0, 10)
     .map((s, i) => ({ ...s, rank: i + 1 }));
@@ -1328,14 +1330,13 @@ get('/api/dashboard', (req, res, q) => {
   const totalPres = rows.reduce((a, s) => a + s.pres, 0);
 
   /* notifikasi real-time: siswa Siaga & Kritis/Waspada */
-  const alertRows = rows
-    .filter(s => ['Siaga', 'Kritis', 'Waspada'].includes(s.status.label))
-    .sort((a, b) => (b.pel - b.pres) - (a.pel - a.pres))
-    .map(s => ({
-      id: s.id, nama: s.nama, kelas: s.kelas_nama, pel: s.pel, pres: s.pres, bersih: s.bersih,
-      status: s.status, sanksi: s.sanksi,
-      level: s.status.label === 'Siaga' ? 'siaga' : (s.status.label === 'Waspada' ? 'waspada' : 'kritis')
-    }));
+  const alertRows = early.map(s => {
+    const row = rowsTahunById.get(s.id);
+    return {
+      id: s.id, nama: s.nama, kelas: s.kelas, pel: row.pel, pres: row.pres, bersih: row.bersih,
+      status: s.status, sanksi: row.sanksi, level: s.level
+    };
+  });
   const pola = dbm.polaPelanggaran({ taId: f.taId, semester: f.semester, user });
   const sanksiRekap = {};
   for (const s of rows) {
@@ -1388,26 +1389,49 @@ function countKejadian(f, user, jenis) {
     WHERE e.ta_id=? AND e.semester=? AND e.jenis=?${extra}`).get(f.taId, f.semester, jenis).c;
 }
 
+function statusPeringatanLevel(siswa) {
+  const label = siswa.status && siswa.status.label;
+  if (label === 'Waspada') return 'waspada';
+  if (label === 'Siaga') return 'siaga';
+  if (label === 'Kritis') return 'kritis';
+  return '';
+}
+
+function levelDeteksi(siswa, poin, dini) {
+  const levelStatus = statusPeringatanLevel(siswa);
+  if (levelStatus) return levelStatus;
+  if (poin >= Number(dini.waspada)) return 'waspada';
+  if (poin >= Number(dini.siaga)) return 'siaga';
+  return '';
+}
+
+function pointsForTa(taId) {
+  return db.prepare(`SELECT siswa_id, SUM(poin) poin, COUNT(*) jml, MAX(tanggal) terakhir
+    FROM kejadian WHERE jenis='pelanggaran' AND ta_id=?
+    GROUP BY siswa_id`).all(Number(taId));
+}
+
 /* ---------- deteksi dini ---------- */
 get('/api/deteksi', (req, res, q) => {
   const user = guard(req, res, 'deteksi', 'view'); if (!user) return;
   const f = filters(q);
   const dini = dbm.diniConfig();
-  const rows = dbm.siswaRows({ taId: f.taId, semester: f.semester, user });
-  const recent = new Map(dbm.recentPoints(dini.hari).map(r => [r.siswa_id, r]));
+  const rows = dbm.siswaRows({ taId: f.taId, user });
+  const points = new Map(pointsForTa(f.taId).map(r => [r.siswa_id, r]));
   const list = rows.map(s => {
-    const r = recent.get(s.id);
-    const poin = r ? Number(r.poin) : 0;
-    let level = 'normal';
-    if (poin >= Number(dini.waspada)) level = 'waspada';
-    else if (poin >= Number(dini.siaga)) level = 'siaga';
-    return { ...s, poin14: poin, jml14: r ? r.jml : 0, terakhir: r ? r.terakhir : null, level };
-  }).filter(s => s.level !== 'normal').sort((a, b) => b.poin14 - a.poin14);
+    const r = points.get(s.id);
+    const poin = Number(r && r.poin) || 0;
+    const level = levelDeteksi(s, poin, dini);
+    return level ? {
+      ...s, poinTa: poin, jmlTa: Number(r && r.jml) || 0,
+      terakhir: r ? r.terakhir : null, level
+    } : null;
+  }).filter(Boolean).sort((a, b) => b.poinTa - a.poinTa);
   const riwayat = db.prepare(`SELECT e.*, s.nama AS siswa_nama, k.nama AS kelas_nama, kat.nama AS kategori_nama
     FROM kejadian e JOIN siswa s ON s.id=e.siswa_id LEFT JOIN kelas k ON k.id=s.kelas_id
     LEFT JOIN kategori kat ON kat.id=e.kategori_id
-    WHERE e.jenis='pelanggaran' AND e.tanggal >= ? ORDER BY e.tanggal DESC, e.id DESC LIMIT 100`)
-    .all(new Date(Date.now() - (dini.hari - 1) * 86400000).toISOString().slice(0, 10));
+    WHERE e.jenis='pelanggaran' AND e.ta_id=? ORDER BY e.tanggal DESC, e.id DESC LIMIT 100`)
+    .all(f.taId);
   json(res, 200, { ok: true, dini, list, riwayat, total: list.length });
 });
 

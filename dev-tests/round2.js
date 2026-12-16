@@ -202,6 +202,39 @@ const login = async (u, p) => { cookie = ''; return req('/api/login', { method: 
     ok('dashboard: siswa siaga/kritis terdeteksi', r.body.alerts.length > 0 && ['siaga', 'kritis', 'waspada'].includes(r.body.alerts[0].level),
       JSON.stringify(r.body.alerts[0] && r.body.alerts[0].level));
 
+    const batasDini = new Date(Date.now() - (Number(r.body.dini.hari) + 2) * 86400000).toISOString().slice(0, 10);
+    const dariDini = new Date(Date.now() - (Number(r.body.dini.hari) - 1) * 86400000).toISOString().slice(0, 10);
+    const daftarSiswa = await req('/api/siswa?ta=1&semester=ganjil');
+    const kejadianTerkini = await req(`/api/kejadian?ta=1&semester=ganjil&jenis=pelanggaran&from=${dariDini}`);
+    const idTerkini = new Set((kejadianTerkini.body.rows || []).map(e => e.siswa_id));
+    const siswaStatusSaja = (daftarSiswa.body.rows || []).find(s => !idTerkini.has(s.id));
+    ok('tersedia siswa tanpa pelanggaran di periode deteksi untuk uji sinkronisasi', !!siswaStatusSaja);
+    if (siswaStatusSaja) {
+      const kategoriStatus = await req('/api/kategori/save', {
+        method: 'POST', body: { nama: 'Uji sinkron status deteksi', jenis: 'pelanggaran', poin: 100 }
+      });
+      const kejadianLama = await req('/api/kejadian/save', {
+        method: 'POST',
+        body: { siswa_id: siswaStatusSaja.id, kategori_id: kategoriStatus.body.id, keterangan: 'Uji sinkronisasi', tanggal: batasDini, ta_id: 1, semester: 'ganjil' }
+      });
+      const dashboardStatus = await req('/api/dashboard?ta=1&semester=ganjil');
+      const deteksiStatus = await req('/api/deteksi?ta=1&semester=ganjil');
+      const barisStatus = (deteksiStatus.body.list || []).find(s => s.id === siswaStatusSaja.id);
+      ok('poin tahun ajaran tetap dihitung di Deteksi Dini setelah 14 hari',
+        kategoriStatus.status === 200 && kejadianLama.status === 200
+          && dashboardStatus.body.alerts.some(s => s.id === siswaStatusSaja.id)
+          && barisStatus?.level === 'waspada' && Number(barisStatus.poinTa) >= 100
+          && Number(barisStatus.jmlTa) >= 1,
+        JSON.stringify({ alert: dashboardStatus.body.alerts.some(s => s.id === siswaStatusSaja.id), barisStatus }));
+    }
+
+    const alertIds = r.body.alerts.map(s => s.id);
+    const deteksi = await req('/api/deteksi?ta=1&semester=ganjil');
+    const deteksiById = new Map((deteksi.body.list || []).map(s => [s.id, s]));
+    ok('deteksi dini memuat seluruh siswa yang muncul pada peringatan Dashboard',
+      deteksi.status === 200 && alertIds.every(id => deteksiById.has(id)),
+      JSON.stringify(alertIds.filter(id => !deteksiById.has(id))));
+
     console.log('\n== ATURAN SANKSI OTOMATIS ==');
     r = await req('/api/settings/save', {
       method: 'POST',
