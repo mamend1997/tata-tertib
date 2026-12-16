@@ -48,6 +48,14 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForSelector('text=Kalender Bulanan', { timeout: 10000 });
     ok('petunjuk kalender yang diminta dihilangkan',
       !(await page.locator('main').innerText()).includes('Peta kejadian pelanggaran & prestasi per hari'));
+    const filterPos = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      const kelas = main.querySelector('[data-custom-dropdown]')?.getBoundingClientRect();
+      const bulan = main.querySelector('[data-month-picker]')?.getBoundingClientRect();
+      return kelas && bulan ? { topDiff: Math.abs(kelas.top - bulan.top), kelasLeft: kelas.left, bulanLeft: bulan.left } : null;
+    });
+    ok('filter kelas dan bulan sebaris dengan kelas lebih dulu',
+      !!filterPos && filterPos.topDiff <= 2 && filterPos.kelasLeft < filterPos.bulanLeft, JSON.stringify(filterPos));
     await page.click('[data-month-picker-trigger]');
     ok('pemilih bulan kalender memakai tampilan custom',
       await page.locator('[data-month-picker-popover] [data-month-option]').count() === 12);
@@ -78,7 +86,20 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await page.locator('[data-jenis-opt="pelanggaran"]').count()) === 1 &&
       (await page.locator('[data-jenis-opt="prestasi"]').count()) === 1);
     ok('pemilih siswa multi (chip) tersedia', (await page.locator('[data-multi-picker]').count()) === 1);
-    ok('kategori punya kotak pencarian', (await page.locator('[data-kategori-search]').count()) === 1);
+    ok('kategori hanya memakai satu dropdown tanpa field pencarian terpisah',
+      (await page.locator('[data-kategori-search]').count()) === 0 &&
+      (await page.locator('[data-kategori-select]').count()) === 1);
+    const kategoriPlaceholder = await page.locator('[data-kategori-select] option[value=""]').first().innerText();
+    ok('placeholder dropdown kategori tanpa tanda pisah', /^Pilih kategori(?: \(\d+\))?$/.test(kategoriPlaceholder), kategoriPlaceholder);
+    const dropdownTextPos = await page.evaluate(() => {
+      const lokasiSelect = document.querySelector('[data-lokasi-select]');
+      const kategoriSelect = document.querySelector('[data-kategori-select]');
+      const lokasi = lokasiSelect?.closest('[data-custom-dropdown]')?.querySelector('[data-dropdown-trigger] span');
+      const kategori = kategoriSelect?.closest('[data-custom-dropdown]')?.querySelector('[data-dropdown-trigger] span');
+      return lokasi && kategori ? Math.abs(lokasi.getBoundingClientRect().left - kategori.getBoundingClientRect().left) : null;
+    });
+    ok('teks lokasi sejajar dengan dropdown kategori',
+      dropdownTextPos !== null && dropdownTextPos <= 2, String(dropdownTextPos));
     ok('petunjuk pengisian dan kolom panduan dihilangkan',
       (await page.locator('text=Opsional — boleh dikosongkan.').count()) === 0 &&
       (await page.locator('text=Panduan Pengisian').count()) === 0);

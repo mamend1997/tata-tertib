@@ -156,7 +156,7 @@ export default function Kejadian({ ctx }) {
               {/* 5. kategori (boleh lebih dari satu) */}
               <KategoriField kategori={master.kategori} jenis={form.jenis} value={form.kategori_ids}
                 onChange={v => set({ kategori_ids: v })}
-                required />
+                required searchable={false} />
 
               {/* 6. keterangan (opsional) */}
               <Field label="Keterangan / Kronologi">

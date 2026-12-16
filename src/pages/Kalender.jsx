@@ -68,8 +68,8 @@ export default function Kalender({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Kalender Kedisiplinan</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={kelas} onChange={e => setKelas(e.target.value)}>
+        <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_180px] gap-2 sm:w-[338px]">
+          <Dropdown className="input min-w-0 !w-full !py-1.5 text-[12px]" value={kelas} onChange={e => setKelas(e.target.value)}>
             <option value="">Semua kelas</option>
             {(data?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
           </Dropdown>

@@ -1,6 +1,6 @@
 import Dropdown from './Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, MapPin, Search, TriangleAlert, X } from 'lucide-react';
+import { Award, Search, TriangleAlert, X } from 'lucide-react';
 import { api, compressImage } from '../api';
 import { cx } from '../ui';
 
@@ -35,14 +35,11 @@ export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, lis
       <label className="label">
         {label}{required ? <span className="text-rose-500"> *</span> : null}
       </label>
-      <div className="relative">
-        <MapPin size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <Dropdown className="input !pl-9" value={pilih} data-lokasi-select="1"
-          onChange={e => ubahPilih(e.target.value)} required={!!required}>
-          <option value="">— pilih lokasi —</option>
-          {opsi.map(l => <option key={l} value={l}>{l}</option>)}
-        </Dropdown>
-      </div>
+      <Dropdown className="input" value={pilih} data-lokasi-select="1"
+        onChange={e => ubahPilih(e.target.value)} required={!!required}>
+        <option value="">Pilih lokasi</option>
+        {opsi.map(l => <option key={l} value={l}>{l}</option>)}
+      </Dropdown>
       {manual ? (
         <input className="input mt-2" data-lokasi-manual="1" autoFocus
           value={value} onChange={e => onChange(e.target.value.slice(0, 80))} />
@@ -58,7 +55,7 @@ export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, lis
    ===================================================================== */
 export function KategoriField({
   label = 'Kategori Poin', value = [], onChange, kategori = [], jenis = 'pelanggaran',
-  required, multi = true
+  required, multi = true, searchable = true
 }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -106,43 +103,45 @@ export function KategoriField({
         ) : null}
       </label>
 
-      <div className="relative">
-        <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input className="input !pl-9" data-kategori-search="1"
-          placeholder="Cari kategori"
-          value={q}
-          onFocus={() => setOpen(true)}
-          onChange={e => { setQ(e.target.value); setOpen(true); }}
-          onKeyDown={e => {
-            if (e.key === 'Enter') { e.preventDefault(); if (hasil[0]) add(hasil[0].id); }
-            if (e.key === 'Escape') setOpen(false);
-          }} />
-        {open ? (
-          <div className="absolute z-30 mt-1 max-h-[240px] w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-2xl">
-            {hasil.length ? hasil.map(k => (
-              <button key={k.id} type="button" data-kategori-pick={k.id}
-                onMouseDown={e => e.preventDefault()}
-                onClick={() => add(k.id)}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-orange-50">
-                {k.jenis === 'prestasi'
-                  ? <Award size={13} className="shrink-0 text-violet-500" />
-                  : <TriangleAlert size={13} className="shrink-0 text-rose-500" />}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12.5px] font-semibold text-slate-700">{k.nama}</span>
-                  <span className="block truncate text-[10.5px] text-slate-400">{k.jenis} · {k.poin} poin</span>
-                </span>
-                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-500">+{k.poin}</span>
-              </button>
-            )) : <p className="px-2 py-2 text-[12px] text-slate-400">Tidak ada kategori yang cocok.</p>}
-          </div>
-        ) : null}
-      </div>
+      {searchable ? (
+        <div className="relative">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input className="input !pl-9" data-kategori-search="1"
+            placeholder="Cari kategori"
+            value={q}
+            onFocus={() => setOpen(true)}
+            onChange={e => { setQ(e.target.value); setOpen(true); }}
+            onKeyDown={e => {
+              if (e.key === 'Enter') { e.preventDefault(); if (hasil[0]) add(hasil[0].id); }
+              if (e.key === 'Escape') setOpen(false);
+            }} />
+          {open ? (
+            <div className="absolute z-30 mt-1 max-h-[240px] w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-2xl">
+              {hasil.length ? hasil.map(k => (
+                <button key={k.id} type="button" data-kategori-pick={k.id}
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={() => add(k.id)}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-orange-50">
+                  {k.jenis === 'prestasi'
+                    ? <Award size={13} className="shrink-0 text-violet-500" />
+                    : <TriangleAlert size={13} className="shrink-0 text-rose-500" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-semibold text-slate-700">{k.nama}</span>
+                    <span className="block truncate text-[10.5px] text-slate-400">{k.jenis} · {k.poin} poin</span>
+                  </span>
+                  <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-500">+{k.poin}</span>
+                </button>
+              )) : <p className="px-2 py-2 text-[12px] text-slate-400">Tidak ada kategori yang cocok.</p>}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {multi ? (
         <>
           <Dropdown className="input mt-2" data-kategori-select="1" value=""
             onChange={e => { add(e.target.value); e.target.value = ''; }}>
-            <option value="">— tambah kategori dari daftar ({hasil.length}) —</option>
+            <option value="">Pilih kategori ({hasil.length})</option>
             {hasil.map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin){k.jenis !== jenis ? ` · ${k.jenis}` : ''}</option>)}
           </Dropdown>
           {dipilih.length ? (
@@ -169,7 +168,7 @@ export function KategoriField({
       ) : (
         <Dropdown className="input mt-2" data-kategori-select="1" value={terpilih[0] || ''}
           onChange={e => onChange(e.target.value ? [Number(e.target.value)] : [])} required={!!required}>
-          <option value="">— pilih kategori ({hasil.length}) —</option>
+          <option value="">Pilih kategori ({hasil.length})</option>
           {hasil.map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin)</option>)}
         </Dropdown>
       )}
