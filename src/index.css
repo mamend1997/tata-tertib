@@ -141,6 +141,13 @@ body.app-bg {
 
   table [class*="text-"] { font-size: 13px !important; }
 
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea,
+  button.input {
+    font-size: 13px !important;
+  }
+
   .btn, .btn-sm, .btn-primary, .btn-soft, .btn-ghost, .btn-danger,
   button:not([data-time-option]):not([data-date-option]):not([data-date-prev]):not([data-date-next]):not([data-dropdown-option]) {
     min-height: 44px;

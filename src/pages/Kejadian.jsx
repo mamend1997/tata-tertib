@@ -112,7 +112,7 @@ export default function Kejadian({ ctx }) {
   return (
     <div>
       <div className="grid gap-4">
-        <Card title="Form Input Kejadian" className="mx-auto h-fit w-full max-w-3xl">
+        <Card title="Form Input Kejadian" className="h-fit w-full">
           {can('kejadian', 'write') ? (
             <form onSubmit={submit} className="space-y-3" data-form="kejadian">
               {/* 1. tanggal & waktu */}

@@ -253,6 +253,14 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     });
     ok('filter matriks sejajar di kanan judul: tanggal, kategori, auto',
       kontrolMatriksSatuBaris.aligned, JSON.stringify(kontrolMatriksSatuBaris));
+    ok('field tanggal/kategori dan label Auto memakai font 13px',
+      await page.evaluate(() => {
+        const fields = [...document.querySelectorAll('[data-monitor-controls] button.input')];
+        const toggle = document.querySelector('[data-monitor-auto-toggle]');
+        const labels = toggle ? [...toggle.querySelectorAll('span')].filter(el => ['Auto', 'On', 'Off'].includes(el.textContent.trim())) : [];
+        return fields.length >= 2 && fields.every(el => getComputedStyle(el).fontSize === '13px')
+          && labels.length === 2 && labels.every(el => getComputedStyle(el).fontSize === '13px');
+      }));
     ok('tombol Hari Ini dan Segarkan dihilangkan',
       await page.locator('[data-monitor-hari-ini], [data-monitor-refresh]').count() === 0);
     ok('kategori menampilkan pilihan per kelas dan per guru',

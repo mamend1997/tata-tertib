@@ -76,20 +76,14 @@ export default function Jurnal({ ctx }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Buku Penghubung Digital</h2>
-        </div>
-      </div>
-
       {hasil ? (
         <Alert tone="ok" title={`${hasil.jumlah} siswa tercatat · ${hasil.jumlah_kategori || 1} kategori · total ${hasil.poin} poin`}>
           {hasil.sanksi ? `Rekomendasi sanksi siswa terakhir: ${hasil.sanksi.label} (akumulasi poin pelanggaran).` : 'Belum ada rekomendasi sanksi — pertahankan kedisiplinan siswa.'}
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[520px_1fr]">
-        <Card title="Catat Temuan Cepat" subtitle="Bisa untuk beberapa siswa sekaligus" className="h-fit">
+      <div className="grid gap-4">
+        <Card title="Catat Temuan Cepat" subtitle="Bisa untuk beberapa siswa sekaligus" className="h-fit w-full">
           {can('jurnal', 'write') ? (
             <form onSubmit={simpan} className="space-y-3" data-form="jurnal">
               <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all dropdown

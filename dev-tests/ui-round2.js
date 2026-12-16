@@ -256,6 +256,17 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       && (await page.locator('form[data-form="jurnal"] [data-student-picker]').count()) === 0
       && (await page.locator('form[data-form="jurnal"] [data-kategori-search]').count()) === 0
       && (await page.locator('form[data-form="jurnal"] [data-kategori-select]').count()) === 1);
+    ok('judul Buku Penghubung Digital dihilangkan',
+      await page.locator('main h2:has-text("Buku Penghubung Digital")').count() === 0);
+    ok('form Buku Penghubung memakai lebar penuh dan font field 13px',
+      await page.locator('form[data-form="jurnal"]').evaluate(form => {
+        const card = form.closest('.card');
+        const main = form.closest('main');
+        const fields = [...form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select, button.input')]
+          .filter(el => el.getBoundingClientRect().width > 10 && el.getBoundingClientRect().height > 10);
+        return !!card && !!main && card.getBoundingClientRect().width >= main.clientWidth - 4
+          && fields.length > 0 && fields.every(el => getComputedStyle(el).fontSize === '13px');
+      }));
     /* Siswa dan kategori memakai satu dropdown seperti Input Kejadian. */
     const siswaJurnal = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?limit=3');
@@ -270,6 +281,20 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(1300);
     ok('temuan tercatat + rekomendasi', (await page.locator('text=siswa tercatat').count()) > 0 ||
       (await page.locator('text=poin tercatat').count()) > 0);
+
+    await page.click('aside nav button:has-text("Kejadian & Poin")');
+    await page.waitForSelector('form[data-form="kejadian"]');
+    ok('form Input Kejadian memakai lebar penuh dan font field 13px',
+      await page.locator('form[data-form="kejadian"]').evaluate(form => {
+        const card = form.closest('.card');
+        const main = form.closest('main');
+        const fields = [...form.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select, button.input')]
+          .filter(el => el.getBoundingClientRect().width > 10 && el.getBoundingClientRect().height > 10);
+        return !!card && !!main && card.getBoundingClientRect().width >= main.clientWidth - 4
+          && fields.length > 0 && fields.every(el => getComputedStyle(el).fontSize === '13px');
+      }));
+    await page.click('aside nav button:has-text("Buku Penghubung")');
+    await page.waitForSelector('form[data-form="jurnal"]');
 
     console.log('\n== ANALITIK POLA ==');
     await page.click('aside nav button:has-text("Analitik Pola")');

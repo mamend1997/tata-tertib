@@ -247,12 +247,12 @@ export default function MonitorKBM({ ctx }) {
       <Card title={`Matriks Jadwal Mengajar — ${d?.hari_matriks_label || ''}`}
         right={<div className="flex flex-wrap items-center justify-end gap-2" data-monitor-controls>
           <div className="w-[150px] shrink-0">
-            <DatePicker type="date" className="input !w-full !py-1.5 text-[11.5px]" value={tanggal}
+            <DatePicker type="date" className="input !w-full !py-1.5" value={tanggal}
               onChange={e => { setTanggal(e.target.value); setNonaktifTerpilih([]); }} aria-label="Tanggal matriks jadwal"
               title="Pilih hari untuk melihat matriks jadwal mengajar" data-monitor-grid-tanggal />
           </div>
           <div className="w-[130px] shrink-0">
-            <Dropdown className="input !w-full !py-1.5 text-[11.5px]" value={gridMode}
+            <Dropdown className="input !w-full !py-1.5" value={gridMode}
               onChange={e => { setGridMode(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-mode>
               <option value="semua">Kategori</option>
               <option value="kelas">Per kelas</option>
@@ -261,7 +261,7 @@ export default function MonitorKBM({ ctx }) {
           </div>
           {gridMode === 'kelas' ? (
             <div className="w-[160px] shrink-0">
-              <Dropdown className="input !w-full !py-1.5 text-[11.5px]" value={gridKelas}
+              <Dropdown className="input !w-full !py-1.5" value={gridKelas}
                 onChange={e => { setGridKelas(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-kelas>
                 {kelasMonitor.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
               </Dropdown>
@@ -269,7 +269,7 @@ export default function MonitorKBM({ ctx }) {
           ) : null}
           {gridMode === 'guru' ? (
             <div className="w-[190px] shrink-0">
-              <Dropdown className="input !w-full !py-1.5 text-[11.5px]" value={gridGuru}
+              <Dropdown className="input !w-full !py-1.5" value={gridGuru}
                 onChange={e => { setGridGuru(e.target.value); setNonaktifTerpilih([]); }} data-monitor-grid-guru>
                 <option value="">Pilih guru</option>
                 {guruMonitor.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
@@ -283,7 +283,7 @@ export default function MonitorKBM({ ctx }) {
               data-monitor-auto onChange={e => setAuto(e.target.checked)} aria-label="Auto-refresh" />
             <span className="relative h-6 w-11 rounded-full bg-slate-300 transition-colors peer-checked:bg-orange-600 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
               aria-hidden="true" />
-            <span className="min-w-7 text-[11px] text-slate-500">{auto ? 'On' : 'Off'}</span>
+            <span className="min-w-7 text-[13px] text-slate-500">{auto ? 'On' : 'Off'}</span>
           </label>
         </div>}>
         {dapatPilihNonaktif ? (
