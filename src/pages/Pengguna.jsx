@@ -14,6 +14,7 @@ export default function Pengguna({ ctx }) {
   const [matrix, setMatrix] = useState(null);
   const [savingPerm, setSavingPerm] = useState(false);
   const [selected, setSelected] = useState([]);
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
 
@@ -73,7 +74,7 @@ export default function Pengguna({ ctx }) {
     finally { setSavingPerm(false); }
   }
 
-  if (loading && !data) return <Spinner label="Memuat akun & hak akses…" />;
+  if (loading && !data) return <Spinner label="Memuat data pegawai…" />;
   const rows = data?.rows || [];
   const cur = matrix?.[roleTab] || {};
 
@@ -81,12 +82,15 @@ export default function Pengguna({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Akun Pengguna & Hak Akses</h2>
+          <h2 className="text-[19px] font-extrabold text-slate-800">Data Pegawai</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {can('pengguna', 'write') ? (
             <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Akun</button>
           ) : null}
+          <button className="btn-ghost" onClick={() => setPermissionsOpen(true)} data-open-hak-akses>
+            <ShieldCheck size={15} /> Hak Akses
+          </button>
           {can('pengguna', 'write') ? <button className="btn-primary" onClick={() => setEdit({ role: 'guru_bk', aktif: 1 })} data-guide-target="setup-user-add" data-tour-id="btn-tambah-guru"><Plus size={15} /> Tambah Akun</button> : null}
         </div>
       </div>
@@ -165,15 +169,20 @@ export default function Pengguna({ ctx }) {
         </div>
       ) : null}
 
-      <Card title="Matriks Hak Akses per Role" subtitle="Centang izin untuk setiap fitur. Administrator selalu memiliki akses penuh."
-        right={can('pengguna', 'write') && roleTab !== 'admin' ? (
-          <button className="btn-primary btn-sm" onClick={simpanMatrix} disabled={savingPerm}>
-            {savingPerm ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Simpan Hak Akses
-          </button>
-        ) : null}>
+      <Modal open={permissionsOpen} onClose={() => setPermissionsOpen(false)} title="Matriks Hak Akses per Role"
+        subtitle="Centang izin untuk setiap fitur. Administrator selalu memiliki akses penuh." size="xl"
+        footer={<>
+          <button className="btn-ghost" onClick={() => setPermissionsOpen(false)}>Tutup</button>
+          {can('pengguna', 'write') && roleTab !== 'admin' ? (
+            <button className="btn-primary" onClick={simpanMatrix} disabled={savingPerm} data-simpan-hak-akses>
+              {savingPerm ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Simpan Hak Akses
+            </button>
+          ) : null}
+        </>}>
         <div className="tabs mb-3">
           {roles.map(r => (
-            <button key={r.key} onClick={() => setRole(r.key)} className={cx('tab', roleTab === r.key && 'active')}>{r.label}</button>
+            <button key={r.key} onClick={() => setRole(r.key)} className={cx('tab', roleTab === r.key && 'active')}
+              data-role-hak-akses={r.key}>{r.label}</button>
           ))}
         </div>
 
@@ -183,7 +192,7 @@ export default function Pengguna({ ctx }) {
           </Alert>
         ) : (
           <div className="tbl-wrap">
-            <table className="tbl">
+            <table className="tbl" data-matriks-hak-akses>
               <thead>
                 <tr>
                   <th>Fitur</th>
@@ -203,7 +212,8 @@ export default function Pengguna({ ctx }) {
                       <td key={a} className="text-center">
                         <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
                           checked={!!(cur[f.key] && cur[f.key][a])}
-                          onChange={() => toggle(f.key, a)} />
+                          onChange={() => toggle(f.key, a)}
+                          disabled={!can('pengguna', 'write')} />
                       </td>
                     ))}
                   </tr>
@@ -215,7 +225,7 @@ export default function Pengguna({ ctx }) {
         <p className="mt-2 text-[11.5px] text-slate-500">
           Role <b>Wali Kelas</b> hanya melihat siswa pada kelas yang diampu. Pengaturan hak akses berlaku untuk menu, tombol, dan API.
         </p>
-      </Card>
+      </Modal>
 
       <FormUser open={!!edit} row={edit} roles={roles} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); bump(); }} toast={toast} />
       <ImportModal open={importOpen} jenis="users" onClose={() => setImportOpen(false)} onDone={() => { load(); bump(); }} />

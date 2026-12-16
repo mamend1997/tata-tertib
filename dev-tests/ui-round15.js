@@ -76,7 +76,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
 
     console.log('\n== KENAIKAN KELAS & SALIN PERIODIK ==');
     ok('kartu kenaikan kelas tersedia', (await page.locator('[data-kenaikan-preview]').count()) === 1);
-    await page.click('button.tab:has-text("Tahun Pelajaran")');
+    await page.goto(BASE + '/#/pengaturan_tahun', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('text=Tahun Pelajaran', { timeout: 10000 });
     await page.click('button:has-text("Tambah")');
     await page.waitForSelector('[data-salin-periodik]', { timeout: 10000 });

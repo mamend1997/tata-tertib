@@ -172,7 +172,7 @@ const ok = (name, cond, extra) => {
     for (const [t, key] of [
       ['Identitas Sekolah', 'identitas'], ['Branding Aplikasi', 'branding'],
       ['Tampilan Menu & UI', 'menu'], ['Form Input Kejadian', 'form'],
-      ['Status & Deteksi Dini', 'poin'], ['Tahun Pelajaran', 'tahun']
+      ['Status & Deteksi Dini', 'poin']
     ]) {
       await page.click(`[data-nav-key="pengaturan_${key}"]`);
       await page.waitForTimeout(320);
@@ -184,6 +184,10 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(200);
     const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
     ok('warna primer berubah via palet', primary.toLowerCase() === '#4f46e5', primary);
+    await page.goto(BASE + '/#/pengaturan_tahun', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('main h2:has-text("Tahun Pelajaran")');
+    ok('Tahun Pelajaran tersedia sebagai submenu Data Master',
+      await page.locator('[data-nav-key="pengaturan_tahun"]').count() === 1);
 
     console.log('\n== PORTAL PUBLIK ==');
     const browser2 = await chromium.launch();

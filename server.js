@@ -1653,6 +1653,33 @@ del('/api/kelas/:id', (req, res, q, params) => {
   dbm.logAudit(user, 'HAPUS', 'kelas', `Menghapus kelas ${k.nama} → Kotak Sampah`, ipOf(req));
   json(res, 200, { ok: true });
 });
+post('/api/kelas/bulk-delete', async (req, res) => {
+  const user = guard(req, res, 'kelas', 'delete'); if (!user) return;
+  const b = await readBody(req);
+  const inputIds = Array.isArray(b.ids) ? b.ids : String(b.ids || '').split(',');
+  const ids = [...new Set(inputIds.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
+  if (!ids.length) return fail(res, 400, 'Pilih minimal satu kelas terlebih dahulu.');
+
+  const kelas = ids.map(id => db.prepare('SELECT * FROM kelas WHERE id=?').get(id));
+  if (kelas.some(k => !k)) return fail(res, 404, 'Satu atau beberapa kelas tidak ditemukan.');
+  const terpakai = kelas.map(k => ({
+    nama: k.nama,
+    jumlah: db.prepare("SELECT COUNT(*) c FROM siswa WHERE kelas_id=? AND status='aktif'").get(k.id).c
+  })).filter(k => k.jumlah > 0);
+  if (terpakai.length) {
+    const daftar = terpakai.map(k => `${k.nama} (${k.jumlah} siswa aktif)`).join(', ');
+    return fail(res, 400, `Kelas masih memiliki siswa aktif: ${daftar}. Pindahkan siswa terlebih dahulu.`);
+  }
+
+  db.transaction(() => {
+    for (const k of kelas) {
+      dbm.trashAdd(user, 'kelas', k, k.nama);
+      db.prepare('DELETE FROM kelas WHERE id=?').run(k.id);
+      dbm.logAudit(user, 'HAPUS', 'kelas', `Menghapus kelas ${k.nama} → Kotak Sampah`, ipOf(req));
+    }
+  })();
+  json(res, 200, { ok: true, dihapus: kelas.length, pesan: `${kelas.length} kelas dipindahkan ke Kotak Sampah.` });
+});
 get('/api/kelas-template.xlsx', (req, res) => {
   if (!guard(req, res, 'kelas', 'view')) return;
   const rows = [

@@ -43,6 +43,28 @@ async function req(p, body) {
 
   r = await req('/api/kelas');
   ok('GET /api/kelas 200 & berisi tingkat', r.status === 200 && Array.isArray(r.tingkat ? r.tingkat.list : null), JSON.stringify(r).slice(0, 120));
+  const kelasMasterBulk = await req('/api/form-master');
+  const tingkatBulk = kelasMasterBulk.tingkat?.list?.[0] || 'X';
+  await req('/api/kelas/save', { nama: 'UJI BULK A', tingkat: tingkatBulk });
+  await req('/api/kelas/save', { nama: 'UJI BULK B', tingkat: tingkatBulk });
+  const daftarBulk = (await req('/api/kelas')).rows;
+  const kelasBulkA = daftarBulk.find(k => k.nama === 'UJI BULK A');
+  const kelasBulkB = daftarBulk.find(k => k.nama === 'UJI BULK B');
+  r = await req('/api/kelas/bulk-delete', { ids: [kelasBulkA.id, kelasBulkB.id] });
+  ok('hapus massal memindahkan kelas kosong ke Kotak Sampah',
+    r.ok === true && r.dihapus === 2
+      && !(await req('/api/kelas')).rows.some(k => ['UJI BULK A', 'UJI BULK B'].includes(k.nama)),
+    JSON.stringify(r));
+  const kelasBerisi = (await req('/api/kelas')).rows.find(k => Number(k.jumlah) > 0);
+  if (kelasBerisi) {
+    await req('/api/kelas/save', { nama: 'UJI BULK C', tingkat: tingkatBulk });
+    const kelasBulkC = (await req('/api/kelas')).rows.find(k => k.nama === 'UJI BULK C');
+    r = await req('/api/kelas/bulk-delete', { ids: [kelasBulkC.id, kelasBerisi.id] });
+    ok('hapus massal menolak kelas berisi siswa tanpa menghapus pilihan lain',
+      r.status === 400
+        && (await req('/api/kelas')).rows.some(k => k.nama === 'UJI BULK C'),
+      r.error);
+  }
 
   const taAwal = (await req('/api/tahun')).rows;
   ok('daftar tahun pelajaran terbaca', Array.isArray(taAwal) && taAwal.length > 0);
@@ -142,7 +164,7 @@ async function req(p, body) {
 
   await page.click('[data-nav-key="pengaturan_identitas"]');
   await page.waitForSelector('text=Identitas Sekolah', { timeout: 15000 });
-  await page.click('[data-nav-key="pengaturan_tahun"]');
+  await page.goto(BASE + '/#/pengaturan_tahun', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-ta-row]', { timeout: 15000 });
 
   // modal tahun pelajaran harus utuh di layar pendek

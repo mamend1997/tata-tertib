@@ -1,8 +1,8 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
-import { GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users } from 'lucide-react';
+import { GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users, X } from 'lucide-react';
 import { api } from '../api';
-import { Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, Spinner, confirmDialog } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Kelas({ ctx }) {
@@ -11,16 +11,42 @@ export default function Kelas({ ctx }) {
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [selected, setSelected] = useState([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = () => {
     setLoading(true);
     api('/api/kelas').then(setData).catch(e => toast.err(e.message)).finally(() => setLoading(false));
   };
   useEffect(load, [refreshKey]);
+  useEffect(() => { setSelected([]); }, [refreshKey]);
+
+  const semuaDipilih = data.rows.length > 0 && data.rows.every(k => selected.includes(k.id));
+  const toggleAll = () => setSelected(semuaDipilih ? [] : data.rows.map(k => k.id));
+  const toggleRow = id => setSelected(list => list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
+
+  async function hapusMasal() {
+    if (!selected.length) return toast.err('Pilih minimal satu kelas terlebih dahulu.');
+    if (!await confirmDialog(`Hapus ${selected.length} kelas terpilih ke Kotak Sampah? Kelas dengan siswa aktif tidak dapat dihapus.`)) return;
+    setBulkBusy(true);
+    try {
+      const r = await api('/api/kelas/bulk-delete', { method: 'POST', body: { ids: selected } });
+      toast.ok(r.pesan || `${r.dihapus} kelas dipindahkan ke Kotak Sampah.`);
+      setSelected([]);
+      load();
+      bump();
+    } catch (e) { toast.err(e.message); }
+    finally { setBulkBusy(false); }
+  }
 
   async function hapus(k) {
     if (!await confirmDialog(`Hapus kelas ${k.nama}?`)) return;
-    try { await api('/api/kelas/' + k.id, { method: 'DELETE' }); toast.ok('Kelas dihapus.'); load(); }
+    try {
+      await api('/api/kelas/' + k.id, { method: 'DELETE' });
+      toast.ok('Kelas dihapus.');
+      setSelected(list => list.filter(id => id !== k.id));
+      load();
+    }
     catch (e) { toast.err(e.message); }
   }
 
@@ -59,13 +85,22 @@ export default function Kelas({ ctx }) {
       <Card title="Daftar Kelas" subtitle={`${data.rows.length} kelas`}>
         {loading ? <Spinner /> : data.rows.length ? (
           <div className="tbl-wrap">
-            <table className="tbl">
-              <thead><tr><th>Nama Kelas</th><th>Tingkat</th><th>Jurusan</th><th>Wali Kelas</th>
+            <table className="tbl" data-kelas-table>
+              <thead><tr>
+                {can('kelas', 'delete') ? <th className="w-9 text-center"></th> : null}
+                <th>Nama Kelas</th><th>Tingkat</th><th>Jurusan</th><th>Wali Kelas</th>
                 <th className="text-center" title="Target jam pelajaran per pekan (khusus kelas)">Target Jam/Pekan</th>
                 <th className="text-center">Siswa</th><th className="w-24">Aksi</th></tr></thead>
               <tbody>
                 {data.rows.map(k => (
-                  <tr key={k.id}>
+                  <tr key={k.id} className={selected.includes(k.id) ? 'bg-orange-50/60' : ''}>
+                    {can('kelas', 'delete') ? (
+                      <td className="text-center">
+                        <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                          checked={selected.includes(k.id)} onChange={() => toggleRow(k.id)}
+                          data-kelas-select={k.id} aria-label={`Pilih kelas ${k.nama}`} />
+                      </td>
+                    ) : null}
                     <td className="font-semibold text-slate-700">{k.nama}</td>
                     <td><span className="badge badge-netral">{k.tingkat}</span></td>
                     <td className="text-[12.5px]">{k.jurusan || '-'}</td>
@@ -93,6 +128,27 @@ export default function Kelas({ ctx }) {
           </div>
         ) : <Empty icon={School} title="Belum ada kelas" desc="Tambahkan kelas atau import dari Excel." />}
       </Card>
+
+      {selected.length > 0 ? (
+        <div className="fixed bottom-5 left-1/2 z-[80] flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl"
+          data-kelas-bulk-bar>
+          <span className="px-1 text-[13px] font-semibold text-slate-700">
+            Terpilih: <b className="text-orange-700" data-kelas-count>{selected.length}</b>
+          </span>
+          <button className="btn-ghost btn-sm" disabled={!data.rows.length}
+            onClick={toggleAll} data-kelas-all>
+            {semuaDipilih ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          {can('kelas', 'delete') ? (
+            <button className="btn-danger btn-sm" disabled={bulkBusy} onClick={hapusMasal} data-kelas-delete>
+              {bulkBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Hapus Terpilih
+            </button>
+          ) : null}
+          <button className="btn-icon" aria-label="Tutup pilihan" onClick={() => setSelected([])} data-kelas-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       <FormKelas open={!!edit} row={edit} wali={data.wali} tingkatList={tingkatList} tingkatAwal={tingkatAwal}
         onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); bump(); }} toast={toast} />

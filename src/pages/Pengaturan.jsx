@@ -118,7 +118,7 @@ export default function Pengaturan({ ctx }) {
   const [tab, setTab] = useState(() => ctx.page.startsWith('pengaturan_')
     ? ctx.page.slice('pengaturan_'.length) : 'identitas');
   const readOnly = !can('pengaturan', 'write');
-  const tabs = PENGATURAN_TABS.filter(t => t.key !== 'nav_mobile' || can('nav_mobile', 'view'));
+  const tabs = PENGATURAN_TABS.filter(t => t.key !== 'tahun' && (t.key !== 'nav_mobile' || can('nav_mobile', 'view')));
   const submenuPage = ctx.page.startsWith('pengaturan_');
 
   useEffect(() => {
@@ -134,7 +134,7 @@ export default function Pengaturan({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">
-          {submenuPage ? tabs.find(t => t.key === tab)?.label || 'Pengaturan' : 'Pengaturan'}
+          {submenuPage ? tabs.find(t => t.key === tab)?.label || (tab === 'tahun' ? 'Tahun Pelajaran' : 'Pengaturan') : 'Pengaturan'}
         </h2>
       </div>
 

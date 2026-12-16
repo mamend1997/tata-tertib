@@ -428,11 +428,16 @@ function AdminApp({ daftarAwal = false }) {
       if (!map.has(f.grup)) map.set(f.grup, []);
       if (f.key === 'pengaturan') {
         map.get(f.grup).push(...PENGATURAN_TABS
-          .filter(t => t.key !== 'nav_mobile' || can('nav_mobile', 'view'))
+          .filter(t => t.key !== 'tahun' && (t.key !== 'nav_mobile' || can('nav_mobile', 'view')))
           .map(t => ({ key: `pengaturan_${t.key}`, label: t.label, Icon: t.icon })));
       } else {
         map.get(f.grup).push(item);
       }
+    }
+    const tahunTab = PENGATURAN_TABS.find(t => t.key === 'tahun');
+    const dataMaster = map.get('Data Master');
+    if (tahunTab && dataMaster && can('pengaturan', 'view')) {
+      dataMaster.push({ key: 'pengaturan_tahun', label: tahunTab.label, Icon: tahunTab.icon });
     }
     return [...map.entries()]
       .map(([group, items]) => [group, query

@@ -77,10 +77,14 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       master.indexOf('Soal Asesmen') === master.indexOf('Kategori Poin') + 1
         && !bk.includes('Soal Asesmen'),
       `Data Master: ${master.join(', ')}; BK: ${bk.join(', ')}`);
+    ok('Tahun Pelajaran menjadi menu terakhir di Data Master',
+      master[master.length - 1] === 'Tahun Pelajaran'
+        && !pengaturan.includes('Tahun Pelajaran'),
+      `Data Master: ${master.join(', ')}; Pengaturan: ${pengaturan.join(', ')}`);
     ok('tab Pengaturan menjadi submenu tersendiri sebelum Kotak Sampah',
       pengaturan.indexOf('Identitas Sekolah') === 0
         && pengaturan.indexOf('WhatsApp Gateway') > 0
-        && pengaturan.indexOf('Kotak Sampah') > pengaturan.indexOf('Tahun Pelajaran'),
+        && pengaturan.includes('Kotak Sampah'),
       pengaturan.join(', '));
     const navSearch = page.locator('[data-nav-search]');
     ok('pencarian menu berada di samping kontrol lipat sidebar', await navSearch.count() === 1);
@@ -169,7 +173,27 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(1100);
     ok('pindah kelas masal berhasil (notifikasi)', (await page.locator('text=dipindahkan ke').count()) > 0);
 
+    console.log('\n== DATA KELAS: AKSI PILIHAN ==');
+    await page.click('[data-nav-key="kelas"]');
+    await page.waitForSelector('[data-kelas-table]');
+    const kelasChecks = page.locator('[data-kelas-select]');
+    ok('checkbox per kelas tersedia', await kelasChecks.count() > 0);
+    await kelasChecks.first().check();
+    await page.waitForSelector('[data-kelas-bulk-bar]');
+    ok('bar kelas menyediakan pilih semua, hapus, dan close',
+      await page.locator('[data-kelas-all]').count() === 1
+        && await page.locator('[data-kelas-delete]').count() === 1
+        && await page.locator('[data-kelas-close]').count() === 1);
+    await page.locator('[data-kelas-all]').click();
+    ok('pilih semua memilih seluruh kelas',
+      await kelasChecks.evaluateAll(els => els.every(el => el.checked)));
+    await page.locator('[data-kelas-close]').click();
+    ok('close mengosongkan pilihan kelas',
+      await page.locator('[data-kelas-bulk-bar]').count() === 0
+        && await kelasChecks.evaluateAll(els => els.every(el => !el.checked)));
+
     // detail siswa: riwayat pembinaan + sanksi
+    await page.click('[data-nav-key="siswa"]');
     await page.waitForTimeout(500);
     await page.locator('table.tbl tbody tr').first().locator('button').first().click();
     await page.waitForTimeout(900);
@@ -179,6 +203,19 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
 
     console.log('\n== IMPORT AKUN GURU & HAPUS MASAL ==');
     await page.click('aside nav button:has-text("Data Pegawai")');
+    await page.waitForSelector('main h2:has-text("Data Pegawai")');
+    ok('judul halaman menggunakan Data Pegawai',
+      await page.locator('main h2').first().innerText() === 'Data Pegawai');
+    ok('Matriks Hak Akses tidak tampil di halaman utama',
+      await page.locator('main').innerText().then(text => !text.includes('Matriks Hak Akses per Role')));
+    ok('tombol Hak Akses berada di header',
+      await page.locator('[data-open-hak-akses]').count() === 1);
+    await page.click('[data-open-hak-akses]');
+    await page.waitForSelector('[data-modal-title="Matriks Hak Akses per Role"]');
+    ok('tombol Hak Akses membuka matriks dalam modal',
+      await page.locator('[data-matriks-hak-akses]').count() === 1);
+    await page.locator('[data-modal-title="Matriks Hak Akses per Role"] button[aria-label="Tutup"]').click();
+    await page.waitForSelector('[data-modal-title="Matriks Hak Akses per Role"]', { state: 'detached' });
     await page.waitForSelector('text=Daftar Akun');
     ok('tombol Import Akun tanpa template terpisah',
       await page.locator('button:has-text("Import Akun")').count() === 1
