@@ -84,10 +84,6 @@ export default function Jurnal({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Buku Penghubung Digital</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Pencatatan cepat temuan harian (Guru Piket, Guru Umum, TU, Wali Kelas) — langsung tercatat pada poin siswa.
-            Anda dapat mencatat siswa dari kelas mana pun di sini.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="chip !border-orange-200 !bg-orange-50 !text-orange-700"><Clock size={12} /> {jamNow()} WIB · {tgl(todayISO(), { long: true })}</span>
@@ -157,29 +153,6 @@ export default function Jurnal({ ctx }) {
           )}
         </Card>
 
-        <Card title="Panduan Buku Penghubung" subtitle="Alur 8 langkah yang sama dengan Input Kejadian">
-          <ol className="space-y-2 text-[12.5px] leading-relaxed text-slate-600">
-            {[
-              ['Tanggal & Waktu', 'Terisi otomatis, dapat diubah.'],
-              ['Nama Siswa', 'Pilih satu atau beberapa siswa sekaligus (multi-select).'],
-              ['Lokasi', 'Pilih daftar atau “Lainnya” untuk isian manual.'],
-              ['Jenis Temuan', 'Tombol Pelanggaran / Prestasi.'],
-              ['Kategori Poin', 'Cari lalu pilih satu atau beberapa kategori — total poin otomatis.'],
-              ['Keterangan', 'Opsional.'],
-              ['Bukti Foto', 'Opsional.'],
-              ['Simpan', 'Temuan langsung menjadi poin siswa & tampil di Dashboard.']
-            ].map(([t, d], i) => (
-              <li key={t} className="flex gap-2.5 rounded-xl border border-slate-100 px-3 py-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-orange-100 text-[11.5px] font-extrabold text-orange-700">{i + 1}</span>
-                <span><b className="text-slate-700">{t}</b><span className="block text-[11.5px] text-slate-500">{d}</span></span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-[11.5px] leading-relaxed text-sky-900">
-            Riwayat jurnal harian & siapa pelapornya kini tampil di <b>Dashboard → Riwayat Aktivitas Siswa</b>,
-            lengkap dengan ceklis hapus masal.
-          </div>
-        </Card>
       </div>
     </div>
   );

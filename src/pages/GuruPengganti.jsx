@@ -245,10 +245,6 @@ export default function GuruPengganti({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Guru Piket &amp; Pengganti</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Tunjuk guru pengganti ketika ada guru Sakit/Izin. Master jadwal pelajaran <b>tidak diubah</b> —
-            penugasan hanya berlaku pada tanggal yang dipilih, dan sesi otomatis berpindah ke akun guru pengganti.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button className="btn-ghost btn-sm" onClick={() => setTanggal(t => geserTanggal(t, -1))} data-hari-sebelum>

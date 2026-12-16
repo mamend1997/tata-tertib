@@ -59,9 +59,6 @@ export default function Sampah({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Kotak Sampah</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Data yang dihapus disimpan {data?.hari_simpan || 30} hari sebelum hilang permanen. Pulihkan bila terjadi salah hapus.
-          </p>
         </div>
         <span className="chip !border-orange-200 !bg-orange-50 !text-orange-700">
           <Info size={12} /> {data?.total || 0} data di kotak sampah
@@ -148,9 +145,8 @@ export default function Sampah({ ctx }) {
         ) : <Empty icon={Trash2} title="Kotak sampah kosong" desc="Data yang Anda hapus dari Data Siswa, Data Kelas, atau riwayat kejadian akan tampil di sini." />}
       </Card>
 
-      <Alert tone="info" title="Cara kerja Kotak Sampah">
-        Menghapus siswa/kelas/riwayat kejadian tidak langsung menghilangkan data — semuanya dipindahkan ke kotak sampah
-        dan otomatis dihapus permanen setelah {data?.hari_simpan || 30} hari. Restore mengembalikan data dengan ID aslinya.
+      <Alert tone="warn" title="Retensi Data">
+        Data di kotak sampah akan dihapus permanen setelah {data?.hari_simpan || 30} hari.
       </Alert>
     </div>
   );

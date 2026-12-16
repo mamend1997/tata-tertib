@@ -163,7 +163,6 @@ export default function ProgramBK({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Program Layanan BK</h2>
-          <p className="text-[12.5px] text-slate-500">Catat dan pantau layanan bimbingan konseling komprehensif.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost btn-sm" onClick={() => setSettingOpen(true)}>

@@ -226,7 +226,7 @@ export function KenaikanKelas({ ctx }) {
         </Field>
       </div>
 
-      {preview ? (
+      {preview && (
         <div className="mt-3 space-y-2">
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="rounded-xl bg-emerald-50 px-3 py-2 ring-1 ring-emerald-100">
@@ -261,11 +261,6 @@ export function KenaikanKelas({ ctx }) {
             {busy === 'run' ? <Loader2 size={15} className="animate-spin" /> : <GraduationCap size={15} />} Jalankan Kenaikan Kelas
           </button>
         </div>
-      ) : (
-        <p className="mt-3 text-[12px] text-slate-500">
-          Pilih tahun asal & tujuan lalu tekan <b>Pratinjau</b> untuk melihat daftar kelas yang akan naik.
-          Proses ini juga berjalan otomatis saat menambah tahun pelajaran dengan centang <b>Salin Periodik</b>.
-        </p>
       )}
     </Card>
   );

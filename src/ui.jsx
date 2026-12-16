@@ -98,7 +98,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
 }
 
 /* ---------------- form bits ---------------- */
-export function Field({ label, hint, required, children, className }) {
+export function Field({ label, required, children, className }) {
   return (
     <div className={className}>
       {label ? (
@@ -107,12 +107,11 @@ export function Field({ label, hint, required, children, className }) {
         </label>
       ) : null}
       {children}
-      {hint ? <p className="mt-1 text-[11.5px] text-slate-400">{hint}</p> : null}
     </div>
   );
 }
 
-export function Stat({ label, value, sub, icon: Icon, tone = 'orange', onClick }) {
+export function Stat({ label, value, icon: Icon, tone = 'orange', onClick }) {
   const tones = {
     orange: 'from-orange-500 to-amber-500',
     rose: 'from-rose-500 to-orange-500',
@@ -130,20 +129,18 @@ export function Stat({ label, value, sub, icon: Icon, tone = 'orange', onClick }
       <div className="min-w-0">
         <div className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-400">{label}</div>
         <div className="mt-0.5 text-xl font-extrabold leading-tight text-slate-800">{value}</div>
-        {sub ? <div className="mt-0.5 text-[11.5px] font-medium text-slate-500">{sub}</div> : null}
       </div>
     </button>
   );
 }
 
-export function Card({ title, subtitle, right, children, className, bodyClass }) {
+export function Card({ title, right, children, className, bodyClass }) {
   return (
     <section className={cx('card', className)}>
       {(title || right) ? (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
           <div className="min-w-0">
             {title ? <h2 className="section-title truncate">{title}</h2> : null}
-            {subtitle ? <p className="mt-0.5 text-[12px] text-slate-500">{subtitle}</p> : null}
           </div>
           {right}
         </header>
@@ -153,12 +150,11 @@ export function Card({ title, subtitle, right, children, className, bodyClass })
   );
 }
 
-export function Empty({ icon: Icon = Info, title = 'Belum ada data', desc }) {
+export function Empty({ icon: Icon = Info, title = 'Belum ada data' }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-50 text-orange-500"><Icon size={22} /></div>
       <p className="text-[13.5px] font-semibold text-slate-700">{title}</p>
-      {desc ? <p className="max-w-sm text-[12.5px] text-slate-500">{desc}</p> : null}
     </div>
   );
 }

@@ -87,9 +87,6 @@ export default function RekapAbsensiSiswa({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Siswa</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Rekap kehadiran per kelas &amp; per siswa, peringkat ketidakhadiran, serta otomatisasi laporan WhatsApp Wali Kelas.
-          </p>
         </div>
         {tab !== 'whatsapp' ? (
           <div className="flex flex-wrap gap-2">
@@ -229,10 +226,6 @@ export default function RekapAbsensiSiswa({ ctx }) {
                   })}
                 </div>
               )}
-              <Alert tone="info" title="Pemanfaatan peringkat">
-                Daftar ini membantu Guru BK dan Wali Kelas menemukan siswa yang membutuhkan perhatian khusus.
-                Alpha &amp; Bolos secara otomatis tercatat ke Buku Poin sesuai bobot di Master Kategori Poin.
-              </Alert>
             </>
           ) : <Spinner />}
         </>

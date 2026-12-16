@@ -11,7 +11,7 @@ import { cx } from '../ui';
    - Setelah dipilih, kelas otomatis diketahui dari data sekolah
    ===================================================================== */
 export default function SiswaAutocomplete({
-  endpoint, value, onPick, label = 'Nama Lengkap', hint, placeholder = 'Ketik minimal 3 huruf nama Anda…',
+  endpoint, value, onPick, label = 'Nama Lengkap', placeholder = '',
   disabled = false, required = true
 }) {
   const [q, setQ] = useState('');
@@ -68,7 +68,6 @@ export default function SiswaAutocomplete({
             </button>
           ) : null}
         </div>
-        {hint ? <p className="mt-1 text-[11.5px] text-slate-400">{hint}</p> : null}
       </div>
     );
   }
@@ -101,7 +100,6 @@ export default function SiswaAutocomplete({
         />
         {busy ? <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-slate-400" /> : null}
       </div>
-      {hint ? <p className="mt-1 text-[11.5px] text-slate-400">{hint}</p> : null}
       {open && q.trim().length >= 3 ? (
         <div className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
           {!hasil.length ? (

@@ -61,9 +61,6 @@ export default function KelolaFile({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Kelola File Terunggah</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Semua foto/bukti yang diunggah ke sistem: lihat, telusuri, dan hapus masal agar penyimpanan tetap ringan.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={load} className="btn-ghost"><RefreshCw size={14} className={cx('shrink-0', loading && 'animate-spin')} /> Muat Ulang</button>

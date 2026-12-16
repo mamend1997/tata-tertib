@@ -97,7 +97,6 @@ export default function AbsensiKelas({ detail, simpan, readOnly, tglLabel, mode 
   return (
     <form onSubmit={submit} className="space-y-3" data-absensi-kelas>
       <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-amber-50/60 p-4">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-orange-600">Absensi Siswa per Mata Pelajaran</p>
         <h3 className="mt-1 text-[18px] font-extrabold leading-tight text-slate-800">{kelasNama || '-'}</h3>
         <p className="mt-1 text-[12.5px] font-semibold text-slate-600">
           {detail?.mapel?.nama} · {detail?.jadwal?.hari_label} {detail?.jadwal?.label_sesi ? `${detail.jadwal.label_sesi} · ` : ''}{detail?.jadwal?.jam}

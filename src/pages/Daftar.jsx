@@ -126,7 +126,6 @@ export default function Daftar({ cfg, onBatal }) {
   }
 
   const namaApp = platform.login_judul || platform.app_nama_default || platform.app_nama || (window.__BRAND__ && window.__BRAND__.app_nama) || 'Aplikasi';
-  const subApp = platform.login_subjudul || platform.app_subtitle || '';
   const copyright = platform.login_copyright || `© ${new Date().getFullYear()} ${namaApp}`;
   const otpSentForCurrent = Boolean(otpSentPhone && otpSentPhone === (f.telp || ''));
   const password = f.password || '';
@@ -356,7 +355,6 @@ export default function Daftar({ cfg, onBatal }) {
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/30"><ShieldCheck size={24} /></div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">{subApp}</p>
               <h1 className="text-[21px] font-extrabold uppercase leading-tight tracking-wide">{namaApp}</h1>
             </div>
           </div>
@@ -386,7 +384,6 @@ export default function Daftar({ cfg, onBatal }) {
           </button>
           <div className="card p-5 sm:p-6">
             <h2 className="text-[18px] font-extrabold text-slate-800">Form Pendaftaran Sekolah</h2>
-            <p className="text-[12.5px] text-slate-500">Isi data sekolah dan admin, verifikasi WhatsApp, lalu akun uji coba langsung aktif.</p>
             <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-semibold text-emerald-800">
               Uji coba gratis {platform.trial_hari || 7} hari · tanpa kartu kredit
             </p>

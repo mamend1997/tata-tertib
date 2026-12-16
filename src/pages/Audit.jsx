@@ -31,7 +31,6 @@ export default function Audit({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Log Aktivitas Sistem</h2>
-        <p className="text-[12.5px] text-slate-500">Jejak audit seluruh aksi pengguna: input kejadian, perubahan data master, cetak surat, hingga ekspor laporan.</p>
       </div>
 
       <Card title="Riwayat Aktivitas" subtitle={`${rows.length} catatan terakhir`}
@@ -73,22 +72,6 @@ export default function Audit({ ctx }) {
         ) : <Empty icon={ScrollText} title="Belum ada aktivitas" />}
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="card flex items-start gap-3 p-4">
-          <ShieldCheck size={18} className="mt-0.5 text-emerald-500" />
-          <div>
-            <p className="text-[12.5px] font-bold text-slate-700">Audit tidak dapat diubah</p>
-            <p className="text-[11.5px] text-slate-500">Setiap aksi tercatat dengan nama pengguna, role, waktu (WIB), dan alamat IP.</p>
-          </div>
-        </div>
-        <div className="card flex items-start gap-3 p-4">
-          <Activity size={18} className="mt-0.5 text-orange-500" />
-          <div>
-            <p className="text-[12.5px] font-bold text-slate-700">Pantau perubahan poin</p>
-            <p className="text-[11.5px] text-slate-500">Detail aksi memuat nama siswa, kategori, dan jumlah poin yang diubah.</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

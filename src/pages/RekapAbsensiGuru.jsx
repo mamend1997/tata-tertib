@@ -62,9 +62,6 @@ export default function RekapAbsensiGuru({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Guru</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Rekap kehadiran mengajar guru beserta jurnal mengajar. Filter berdasarkan guru, mata pelajaran, dan periode.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={docUrl('/api/rekap/absensi-guru/export?' + qs())} data-export-guru>
@@ -223,13 +220,6 @@ export default function RekapAbsensiGuru({ ctx }) {
         </Card>
       )}
 
-      <Alert tone="info" title="Cara membaca rekap">
-        Status <b>Hadir</b>/<b>Izin</b>/<b>Sakit</b>/<b>Alpha</b> dihitung satu kali per mapel per hari, termasuk mapel yang
-        berlangsung dalam beberapa jam berurutan. Jadwal yang belum melewati jam pelajaran dihitung sebagai <b>Belum Dicatat</b>;
-        jadwal tanpa check-in setelah jam pelajaran berakhir dihitung sebagai <b>Alpha</b>.
-        Gunakan tombol
-        <b> Excel</b> atau <b>PDF/Cetak</b> untuk laporan resmi.
-      </Alert>
     </div>
   );
 }

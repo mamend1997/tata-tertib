@@ -97,15 +97,11 @@ export default function PresensiSiswa({ token }) {
             </span>
           </div>
 
-          {terkunci ? (
+          {terkunci && (
             <Alert tone="warn" title="Sesi presensi sudah ditutup" icon={Lock}>
               {detail.window?.keterangan
                 || `Presensi hanya dapat diisi pada jam pelajaran berlangsung (jendela ${detail.window?.buka}–${detail.window?.tutup}).`}
               <span className="mt-1 block">Data presensi terkunci dan tidak dapat diubah. Hubungi guru mata pelajaran bila perlu koreksi.</span>
-            </Alert>
-          ) : (
-            <Alert tone="info" title="Isi kehadiran dengan jujur">
-              Semua siswa otomatis <b>Hadir (H)</b>. Ubah hanya yang Sakit (S), Izin (I), Alpha (A), atau Bolos (B). Gunakan kotak pencarian nama agar tidak perlu menggulir, lalu <b>tulis nama Anda</b> pada kolom verifikasi dan tekan Simpan.
             </Alert>
           )}
 

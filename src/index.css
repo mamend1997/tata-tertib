@@ -90,6 +90,10 @@ body.app-bg {
   .tab.active { @apply bg-white text-orange-700 shadow-soft; }
 }
 
+*, *::before, *::after {
+  text-transform: none !important;
+}
+
 @keyframes pageBounceIn {
   0% { opacity: .65; transform: translate3d(0, 10px, 0); }
   72% { opacity: 1; transform: translate3d(0, -1px, 0); }

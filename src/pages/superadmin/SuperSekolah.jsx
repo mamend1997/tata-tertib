@@ -36,7 +36,6 @@ export function SuperDashboard({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Dashboard Super Admin</h2>
-        <p className="text-[12.5px] text-slate-500">Ringkasan seluruh sekolah (tenant) yang terdaftar pada platform.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -185,7 +184,6 @@ export function SuperSekolah({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Daftar Sekolah</h2>
-          <p className="text-[12.5px] text-slate-500">Manajemen tenant sekolah: paket, status, domain, akun admin, dan kontrol fitur.</p>
         </div>
         <button className="btn-primary" onClick={() => setTambah(true)}><Plus size={15} /> Tambah Sekolah</button>
       </div>
@@ -245,7 +243,7 @@ export function SuperSekolah({ ctx }) {
       </Card>
 
       {/* ---------- modal tambah ---------- */}
-      <Modal open={tambah} onClose={() => setTambah(false)} title="Tambah Sekolah" subtitle="Kode sekolah 4 digit dibuat otomatis" size="lg">
+      <Modal open={tambah} onClose={() => setTambah(false)} title="Tambah Sekolah" size="lg">
         <form id="fSekolahBaru" className="grid gap-3 sm:grid-cols-2" onSubmit={simpanBaru}>
           <Field label="Nama Sekolah" required className="sm:col-span-2">
             <input className="input" required value={form.nama || ''} onChange={e => setForm(f => ({ ...f, nama: e.target.value }))} placeholder="SMP Negeri 1 Contoh" />
@@ -483,19 +481,11 @@ function DetailSekolah({ id, onClose, ctx, meta, onChanged }) {
               </div>
             ) : null}
           </div>
-          <Alert tone="info" title="Bantuan teknis">
-            Gunakan <b>Login as Tenant</b> (tab Informasi) untuk masuk ke panel sekolah ini tanpa mengetahui kata sandinya —
-            berguna saat menelusuri kendala yang dilaporkan melalui Pusat Bantuan.
-          </Alert>
         </div>
       ) : null}
 
       {tab === 'fitur' ? (
         <div className="space-y-3">
-          <Alert tone="info" title="Kontrol fitur sesuai paket">
-            Bawaan mengikuti paket <b>{t.paket_nama}</b>. Ubah ceklis di bawah untuk memberi/membatasi akses khusus sekolah ini
-            (biarkan kosong & simpan untuk kembali mengikuti paket).
-          </Alert>
           <div className="grid gap-1.5 sm:grid-cols-2">
             {(meta.fitur_all || []).map(f => (
               <label key={f.key} className="flex items-center gap-2 rounded-lg border border-slate-100 px-2.5 py-2 text-[12.5px]">

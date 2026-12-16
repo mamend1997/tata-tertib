@@ -6,7 +6,6 @@ import {
 import { api, tgl, tglPendek, waktu } from '../api';
 import { Alert, Card, Empty, Modal, Spinner, Stat, StatusBadge, cx } from '../ui';
 import { portalUrlOf, portalAbsUrl } from '../portalurl';
-import SetupChecklist from '../components/SetupChecklist';
 
 export default function Dashboard({ ctx }) {
   const { filters, refreshKey, toast, setPage, boot } = ctx;
@@ -132,8 +131,6 @@ export default function Dashboard({ ctx }) {
           </div>
         </div>
       </section>
-
-      {boot.user.role === 'admin' ? <SetupChecklist ctx={ctx} /> : null}
 
       {/* NOTIFIKASI REAL-TIME: siswa Siaga / Kritis */}
       {data.alerts?.length ? (
@@ -452,8 +449,7 @@ export default function Dashboard({ ctx }) {
 
       {/* pop-up permintaan tukar jadwal masuk */}
       <Modal open={showTukar && !!(data.tukar_masuk || []).length} onClose={tutupTukar} size="md"
-        title="Permintaan Tukar Jadwal Masuk"
-        subtitle="Terima untuk mengambil alih sesi hari ini, tolak agar jadwal tetap seperti semula.">
+        title="Permintaan Tukar Jadwal Masuk">
         <div className="space-y-2">
           {(data.tukar_masuk || []).map(t => (
             <div key={t.id} className="rounded-xl border border-violet-200 bg-violet-50/60 p-3" data-tukar-popup={t.id}>
@@ -590,17 +586,8 @@ export default function Dashboard({ ctx }) {
         })()}
       </Card>
 
-      {data.feedback_baru ? (
-        <Alert tone="info" title={`${data.feedback_baru} masukan & kendala pengguna belum ditindaklanjuti`}>
-          Buka menu <b>Masukan &amp; Kendala User</b> pada grup Sistem untuk melihat dan membalas laporan pengguna.
-        </Alert>
-      ) : null}
-
       {kpi.dini > 0 ? (
-        <Alert tone="warn" title={`${kpi.dini} siswa memerlukan perhatian khusus`}>
-          Terdapat siswa dengan akumulasi poin pelanggaran tinggi dalam 14 hari terakhir. Buka menu <b>Deteksi Dini</b> untuk
-          melihat rincian dan mengirim peringatan WhatsApp ke orang tua.
-        </Alert>
+        <Alert tone="warn" title={`${kpi.dini} siswa memerlukan perhatian khusus`} />
       ) : null}
     </div>
   );

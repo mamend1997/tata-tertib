@@ -59,10 +59,6 @@ export default function SuperProfil({ ctx }) {
         <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
           <UserCog size={19} className="text-slate-500" /> Pengaturan Profil Super Admin
         </h2>
-        <p className="text-[12.5px] text-slate-500">
-          Ubah nama akun, username, email, nomor WhatsApp pemulihan, dan kata sandi akun Super Admin yang sedang dipakai. Perubahan berlaku
-          pada login berikutnya & seluruh perangkat yang memakai akun ini.
-        </p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">

@@ -80,7 +80,6 @@ export default function SuperLogin() {
   }
 
   const namaApp = brand.app_nama || (window.__BRAND__ && window.__BRAND__.app_nama) || 'Panel Platform';
-  const subApp = brand.app_subtitle || 'Multi-Tenant Management';
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100"
@@ -94,7 +93,6 @@ export default function SuperLogin() {
               <div className="grid h-10 w-10 place-items-center rounded-xl bg-teal-500/20 ring-1 ring-teal-400/40"><Server size={20} className="text-teal-300" /></div>
             )}
             <div className="min-w-0">
-              <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.22em] text-teal-300/80">{subApp}</p>
               <p className="truncate text-[15px] font-extrabold leading-tight text-white">{namaApp}</p>
             </div>
           </div>

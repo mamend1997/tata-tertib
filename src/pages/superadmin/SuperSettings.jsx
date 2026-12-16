@@ -52,7 +52,6 @@ export function SuperMenu({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Default Menu Sekolah Baru</h2>
-        <p className="text-[12.5px] text-slate-500">Susunan menu bawaan untuk setiap sekolah yang mendaftar — geser untuk mengubah urutan, klik nama untuk mengganti label.</p>
       </div>
 
       <Card title="Susunan Menu" subtitle="Seret ikon ⋮⋮ atau gunakan tombol panah" right={
@@ -93,10 +92,6 @@ export function SuperMenu({ ctx }) {
             </div>
           ))}
         </div>
-        <Alert tone="info" title="Menu akun & layanan">
-          Menu <b>Info &amp; Layanan</b>, <b>Pusat Bantuan</b>, <b>Petunjuk Pengguna</b>, dan <b>Legal &amp; SLA</b> selalu
-          dibuka untuk semua sekolah agar mereka dapat memperpanjang layanan & menghubungi dukungan.
-        </Alert>
       </Card>
     </div>
   );
@@ -147,18 +142,12 @@ export function SuperBranding({ ctx }) {
   }
 
   const previewNama = f.login_judul || f.app_nama || 'Nama Aplikasi';
-  const previewSub = f.login_subjudul || f.app_subtitle || 'Subjudul aplikasi';
   const previewLogo = f.login_logo || f.logo || '';
 
   return (
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Branding Sistem</h2>
-        <p className="text-[12.5px] text-slate-500">
-          Identitas GLOBAL platform. Nama aplikasi, subjudul, logo, favicon, serta seluruh teks halaman login
-          (judul, subjudul, footer, hak cipta) diatur di sini dan dipakai di semua perangkat — tidak pernah mengambil
-          data sekolah/tenant tertentu.
-        </p>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_400px]">
@@ -269,7 +258,6 @@ export function SuperBranding({ ctx }) {
                   {previewLogo ? <img src={previewLogo} alt="" className="h-10 w-10 rounded-xl bg-white/95 object-contain p-1" /> :
                     <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/20"><ImageIcon size={20} /></div>}
                   <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75">{previewSub}</p>
                     <p className="truncate text-[15px] font-extrabold uppercase leading-tight">{previewNama}</p>
                   </div>
                 </div>
@@ -336,7 +324,6 @@ export function SuperLegal({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Syarat &amp; Ketentuan / SLA</h2>
-        <p className="text-[12.5px] text-slate-500">Dokumen ini otomatis muncul di menu <b>Legal &amp; SLA</b> pada setiap akun sekolah.</p>
       </div>
       <div className="tabs">
         <button className={cx('tab', tab === 'tos' && 'active')} onClick={() => setTab('tos')}>Syarat &amp; Ketentuan</button>
@@ -398,7 +385,6 @@ export function SuperPengumuman({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Pengumuman &amp; Maintenance</h2>
-          <p className="text-[12.5px] text-slate-500">Siarkan informasi ke seluruh sekolah atau aktifkan mode pemeliharaan.</p>
         </div>
         <button className="btn-primary" onClick={() => setEdit({ judul: '', isi: '', tipe: 'info', aktif: 1, mulai: '', selesai: '' })}>
           <Plus size={15} /> Buat Pengumuman

@@ -139,7 +139,6 @@ export default function SuperAI() {
     <div className="space-y-4" data-page="super-ai">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Pengaturan AI Tutorial</h2>
-        <p className="text-[12.5px] text-slate-500">Hubungkan Asisten Panduan edupoin untuk seluruh sekolah.</p>
       </div>
 
       <Card title="Kredensial Penyedia AI" subtitle="API key hanya dikirim ke server, tidak pernah ditampilkan kembali pada halaman ini."

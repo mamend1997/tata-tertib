@@ -72,7 +72,6 @@ export function SuperBackup({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Backup &amp; Restore Lanjutan</h2>
-        <p className="text-[12.5px] text-slate-500">Cadangkan seluruh platform (control plane + seluruh database sekolah) ke Telegram atau unduh manual.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -207,7 +206,6 @@ export function SuperDatabase() {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Database Manager</h2>
-        <p className="text-[12.5px] text-slate-500">Lihat, edit, dan rapikan tabel pada control plane maupun database setiap sekolah.</p>
       </div>
 
       <Card bodyClass="p-0">

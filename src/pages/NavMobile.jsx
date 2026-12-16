@@ -84,11 +84,6 @@ export default function NavMobile({ ctx }) {
     <div className="space-y-4" data-page="nav-mobile">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Navigasi Mobile &amp; Menu Role</h2>
-        <p className="text-[12.5px] text-slate-500">
-          Atur tombol navigasi bawah (khusus <b>tampilan ponsel</b>) untuk setiap role. Tampilan desktop tidak berubah —
-          menu lengkap tetap tersedia lewat tombol garis tiga di kanan atas. Hak akses menu tetap mengikuti
-          <b> Permission Matrix</b>; menu yang tidak diizinkan otomatis tidak tampil.
-        </p>
       </div>
 
       <Card title="Menu Utama (Sidebar) & Hak Akses"
@@ -98,13 +93,11 @@ export default function NavMobile({ ctx }) {
             className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-left transition hover:border-orange-300 hover:bg-orange-50/60"
             data-nav-ke-pengaturan>
             <span className="block text-[12.5px] font-bold text-slate-800">Pengaturan → Tampilan &amp; Urutan Menu</span>
-            <span className="block text-[11px] text-slate-500">Ubah judul, urutan, dan sembunyikan menu utama (berlaku untuk semua role).</span>
           </button>
           <button type="button" onClick={() => ctx.setPage('pengguna')}
             className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-left transition hover:border-orange-300 hover:bg-orange-50/60"
             data-nav-ke-pengguna>
             <span className="block text-[12.5px] font-bold text-slate-800">Permission Matrix per Role</span>
-            <span className="block text-[11px] text-slate-500">Tentukan menu yang boleh dilihat / diisi oleh setiap role (Guru Mapel, Wali Kelas, Guru BK, dll.).</span>
           </button>
         </div>
       </Card>
@@ -130,9 +123,7 @@ export default function NavMobile({ ctx }) {
         <Card title="Susunan Tombol Navigasi Bawah"
           subtitle="Urutan kiri → kanan. Tombol tepat di tengah ditandai bintang sebagai fokus utama."
           right={<span className="chip"><Smartphone size={12} /> {daftar.length}/{d.max}</span>}>
-          {!daftar.length ? (
-            <p className="text-[12.5px] text-slate-500">Belum ada tombol — pilih menu di panel sebelah.</p>
-          ) : (
+          {daftar.length > 0 && (
             <ol className="space-y-2" data-nav-terpilih>
               {daftar.map((key, i) => {
                 const info = navInfo.get(key) || { label: key };
@@ -223,10 +214,6 @@ export default function NavMobile({ ctx }) {
               </div>
             ))}
           </div>
-          <Alert tone="info" title="Catatan">
-            Susunan <b>Guru Mata Pelajaran</b> bawaan: <b>Input Kejadian</b> → <b>Absensi Guru Mapel</b> (tengah / fokus utama) → <b>Buku Penghubung</b>.
-            Perubahan langsung berlaku setelah pengguna memuat ulang aplikasi di ponsel.
-          </Alert>
         </Card>
       </div>
     </div>

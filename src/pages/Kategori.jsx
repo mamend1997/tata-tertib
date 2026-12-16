@@ -51,7 +51,6 @@ export default function Kategori({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Kategori Poin</h2>
-          <p className="text-[12.5px] text-slate-500">Kelola daftar pelanggaran & prestasi beserta besaran poin masing-masing.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {can('kategori', 'view') ? (
@@ -89,26 +88,16 @@ export default function Kategori({ ctx }) {
 
       {loading ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-2">
-          <DaftarKategori title="Poin Pelanggaran" subtitle="Kategori yang mengurangi poin kedisiplinan"
+          <DaftarKategori title="Poin Pelanggaran"
             icon={TriangleAlert} tone="rose" rows={pel} can={can} onEdit={setEdit} onDelete={hapus}
             pilih={pilih} onToggle={toggle}
             onAdd={can('kategori', 'write') ? () => setEdit({ jenis: 'pelanggaran', poin: 5 }) : null} />
-          <DaftarKategori title="Poin Prestasi" subtitle="Kategori yang menambah poin positif siswa"
+          <DaftarKategori title="Poin Prestasi"
             icon={Award} tone="violet" rows={pres} can={can} onEdit={setEdit} onDelete={hapus}
             pilih={pilih} onToggle={toggle}
             onAdd={can('kategori', 'write') ? () => setEdit({ jenis: 'prestasi', poin: 10 }) : null} />
         </div>
       )}
-
-      <Card title="Cara kerja poin" subtitle="Ringkasan perhitungan status disiplin">
-        <ul className="space-y-1.5 text-[12.5px] text-slate-600">
-          <li>• <b>Total bersih</b> = total poin prestasi − total poin pelanggaran. Status disiplin tetap ditentukan dari poin pelanggaran − poin prestasi, dengan nilai minimum 0.</li>
-          <li>• Status disiplin mengikuti ambang batas yang dapat diubah di <b>Pengaturan → Status &amp; Ambang Poin</b>.</li>
-          <li>• Setiap kejadian yang dicatat langsung memengaruhi rekap, dashboard, dan portal cek poin siswa.</li>
-          <li>• <b>Alpha &amp; Bolos dari absensi</b> otomatis menjadi catatan pelanggaran (bawaan <b>5</b> dan <b>10</b> poin). Ubah poin pada dua kategori bertanda <span className="badge badge-pantau !py-0.5">Otomatis Absensi</span> di atas — perubahan langsung dipakai saat presensi disimpan.</li>
-          <li>• Menambah banyak kategori sekaligus? Gunakan <b>Import Kategori</b> pada tombol di atas (unduh template Excel lebih dulu).</li>
-        </ul>
-      </Card>
 
       <FormKategori open={!!edit} row={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); bump(); }} toast={toast} />
 
@@ -118,9 +107,9 @@ export default function Kategori({ ctx }) {
   );
 }
 
-function DaftarKategori({ title, subtitle, icon: Icon, tone, rows, can, onEdit, onDelete, onAdd, pilih = [], onToggle }) {
+function DaftarKategori({ title, icon: Icon, tone, rows, can, onEdit, onDelete, onAdd, pilih = [], onToggle }) {
   return (
-    <Card title={title} subtitle={subtitle}
+    <Card title={title}
       right={onAdd ? <button className="btn-soft btn-sm" onClick={onAdd}><Plus size={13} /> Tambah</button> : null}>
       {rows.length ? (
         <div className="tbl-wrap max-h-[56vh]">

@@ -81,7 +81,6 @@ export default function Pengguna({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Akun Pengguna & Hak Akses</h2>
-          <p className="text-[12.5px] text-slate-500">Kelola akun sekolah dan atur izin granular per role (lihat · tambah/ubah · hapus).</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={docUrl('/api/users-template.xlsx')} download><Download size={15} /> Template</a>

@@ -73,7 +73,6 @@ export default function Login({ onDone, initialMode = 'login' }) {
       />
     );
   }
-  const subApp = P.login_subjudul || P.app_subtitle || '';
   const deskripsi = P.login_deskripsi || '';
   const logo = P.login_logo || P.logo || '';
   const footerKiri = P.login_footer || P.domain || '';
@@ -112,7 +111,6 @@ export default function Login({ onDone, initialMode = 'login' }) {
               <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/30"><ShieldCheck size={24} /></div>
             )}
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">{subApp}</p>
               <h1 className="text-[21px] font-extrabold uppercase leading-tight tracking-wide">{namaApp}</h1>
             </div>
           </div>
@@ -141,14 +139,12 @@ export default function Login({ onDone, initialMode = 'login' }) {
           <div className="mb-6 flex items-center gap-3 lg:hidden">
             {logo ? <img src={logo} alt="" className="h-11 w-11 rounded-xl bg-white object-contain p-1 shadow-soft" /> : <div className="grid h-11 w-11 place-items-center rounded-xl text-white" style={{ background: 'var(--primary)' }}><ShieldCheck size={22} /></div>}
             <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-widest text-slate-400">{subApp}</p>
               <h1 className="text-[15px] font-extrabold uppercase leading-tight text-slate-800">{namaApp}</h1>
             </div>
           </div>
 
           <div className="card p-6 sm:p-7">
             <h2 className="text-[19px] font-extrabold text-slate-800">Masuk ke Dashboard Sekolah</h2>
-            <p className="mt-1 text-[13px] text-slate-500">Masukkan kode sekolah, username, dan kata sandi yang diberikan administrator sekolah.</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>

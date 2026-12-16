@@ -124,7 +124,6 @@ export default function Pengaturan({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Pengaturan</h2>
-        <p className="text-[12.5px] text-slate-500">Identitas sekolah, branding, tampilan menu, form input kejadian, ambang poin, dan tahun pelajaran.</p>
       </div>
 
       <div className="tabs">
@@ -1517,10 +1516,6 @@ function Unggahan({ ctx, readOnly }) {
     <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
       <Card title="Batas Unggah & Kompresi Foto" subtitle="Berlaku untuk semua unggahan bukti, logo, dan foto profil">
         <div className="space-y-3">
-          <Alert tone="info" title="Kompresi otomatis">
-            Setiap foto dikompres di perangkat pengguna sebelum dikirim (dikonversi ke WebP dan diperkecil), sehingga
-            penyimpanan tetap ringan namun gambar tetap jelas.
-          </Alert>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <Field label="Batas ukuran per foto (KB)" hint="Default 2048 KB = 2 MB.">
               <input className="input" inputMode="numeric" value={f.upload_max_kb} disabled={readOnly}

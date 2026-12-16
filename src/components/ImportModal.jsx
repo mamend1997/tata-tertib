@@ -113,7 +113,6 @@ export default function ImportModal({ open, onClose, jenis = 'siswa', onDone }) 
 
   return (
     <Modal open={open} onClose={close} title={`Import ${cfg.label} dari Excel`} size="xl"
-      subtitle="Kolom dibaca otomatis dari baris header. Data ganda terdeteksi sebelum disimpan."
       footer={rows ? (
         <>
           <button className="btn-ghost" onClick={reset}>Pilih Berkas Lain</button>

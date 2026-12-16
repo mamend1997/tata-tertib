@@ -55,7 +55,6 @@ export function SuperPembayaran({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Pembayaran & Penagihan</h2>
-          <p className="text-[12.5px] text-slate-500">Verifikasi bukti pembayaran sekolah, pantau tagihan, dan jalankan cron penagihan otomatis.</p>
         </div>
         <button className="btn-primary" disabled={!!busy} onClick={jalankanCron}>
           {busy === 'cron' ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} />} Jalankan Pemeriksaan Tagihan Sekarang
@@ -220,7 +219,6 @@ export function SuperPaket({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Paket Langganan</h2>
-          <p className="text-[12.5px] text-slate-500">Atur harga, masa uji coba, dan modul yang dibuka untuk setiap paket.</p>
         </div>
         <button className="btn-primary" onClick={() => setEdit({ ...kosong })}><Plus size={15} /> Tambah Paket</button>
       </div>

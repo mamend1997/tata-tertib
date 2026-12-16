@@ -97,9 +97,6 @@ export default function AsesmenBK({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Asesmen Siswa BK</h2>
-          <p className="text-[12.5px] text-slate-500">
-            AKPD, RIASEC, Gaya Belajar, dan Kesulitan Belajar — pengisian mandiri lewat tautan/QR, hasil terekam otomatis.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={docUrl('/api/asesmen/export?kode=' + kode + (kelas ? '&kelas=' + kelas : ''))} data-export-asesmen>
@@ -137,8 +134,7 @@ export default function AsesmenBK({ ctx }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <Card title={`Tautan & QR Publik — ${row?.nama || ''}`}
-          subtitle="Bagikan ke siswa untuk pengisian mandiri tanpa login. Setiap siswa hanya dapat mengisi satu kali (validasi NISN).">
+        <Card title={`Tautan & QR Publik — ${row?.nama || ''}`}>
           <div className="flex flex-col gap-4 sm:flex-row">
             <div className="mx-auto grid h-[188px] w-[188px] shrink-0 place-items-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
               data-qr-asesmen>
@@ -174,15 +170,11 @@ export default function AsesmenBK({ ctx }) {
                   </>
                 ) : null}
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">
-                Halaman publik: siswa memasukkan NISN + nama lengkap, lalu mengisi {row?.jumlah_soal || 0} pernyataan.
-                Hasil otomatis masuk ke rekap & analisis di bawah.
-              </p>
             </div>
           </div>
         </Card>
 
-        <Card title="Identitas Instrumen" subtitle="Deskripsi & petunjuk yang tampil di halaman siswa.">
+        <Card title="Identitas Instrumen">
           <p className="text-[12.5px] font-semibold text-slate-700">{row?.nama || '-'}</p>
           <p className="mt-1 text-[12px] text-slate-500">{row?.deskripsi || '-'}</p>
           <div className="mt-2 rounded-xl bg-slate-50 p-2.5 text-[11.5px] text-slate-600">

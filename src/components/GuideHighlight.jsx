@@ -107,7 +107,6 @@ export default function GuideHighlight({ guide, onClose }) {
         <div className="flex items-start gap-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700"><Sparkles size={16} /></span>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-orange-600">Pandu Saya</p>
             <h2 className="mt-0.5 text-[13px] font-extrabold text-slate-800">{guide.title}</h2>
           </div>
           <button type="button" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"

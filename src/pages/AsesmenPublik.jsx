@@ -121,17 +121,12 @@ export default function AsesmenPublik({ token }) {
               {ins?.petunjuk}
             </div>
             <h2 className="text-[15px] font-extrabold text-slate-800">Verifikasi Identitas</h2>
-            <p className="text-[12px] text-slate-500">
-              Ketik nama Anda (minimal 3 huruf) lalu pilih dari daftar, kemudian isi tanggal lahir.
-              Setiap siswa hanya dapat mengisi asesmen ini <b>satu kali</b>.
-            </p>
             <SiswaAutocomplete endpoint={endpointSiswa} value={pilih} onPick={setPilih}
-              label="Nama Siswa" hint="Daftar nama muncul otomatis setelah 3 huruf. Kelas terisi otomatis." />
+              label="Nama Siswa" />
             <label className="block">
               <span className="label">Tanggal Lahir <span className="text-rose-500">*</span></span>
               <DatePicker type="date" className="input" required value={dob} disabled={!pilih}
                 onChange={e => setDob(e.target.value)} data-asesmen-dob />
-              <span className="mt-1 block text-[11px] text-slate-400">Dipakai untuk memastikan benar ini data Anda.</span>
             </label>
             {err ? <p className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] font-semibold text-rose-700">{err}</p> : null}
             <button className="btn-primary w-full justify-center py-2.5" disabled={busy} data-cek-identitas>

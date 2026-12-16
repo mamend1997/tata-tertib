@@ -213,12 +213,6 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
         <Stat label="Ruang / Lab" value={ring.ruang_aktif || 0} sub={`${ruang.length} ruang terdaftar`} icon={Home} tone="amber" />
       </div>
 
-      {info ? (
-        <Alert tone="info" title="Generate terakhir">
-          {info.waktu} · mode {info.mode} · {info.terpasang}/{info.total} jam · {info.slot} slot baru
-          {info.sisa ? ` · ${info.sisa} jam tidak terjadwal` : ''}
-        </Alert>
-      ) : null}
 
       <div className="grid gap-4 xl:hidden">
         <Card title="Langkah" subtitle="Urutan pemakaian panel AI Timetable">

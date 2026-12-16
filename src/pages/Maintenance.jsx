@@ -18,7 +18,6 @@ export default function Maintenance({ pesan, namaApp, logo, onRetry }) {
             ? <img src={logo} alt="" className="h-10 w-10 object-contain" />
             : <Wrench size={28} />}
         </div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-300/90">Mode Pemeliharaan</p>
         <h1 className="mt-2 text-[22px] font-extrabold leading-tight">Sistem sedang dalam pemeliharaan</h1>
         <p className="mt-3 text-[13.5px] leading-relaxed text-slate-300" data-maintenance-pesan>
           {pesan || 'Sistem sedang dalam pemeliharaan, silakan coba beberapa saat lagi.'}

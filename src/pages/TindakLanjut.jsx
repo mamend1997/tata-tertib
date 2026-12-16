@@ -82,10 +82,6 @@ export default function TindakLanjut({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Catatan Tindak Lanjut &amp; Pendekatan Siswa</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Dokumentasi hasil konseling, mediasi, home visit, dan pembinaan siswa — otomatis tampil pada kartu siswa
-            sehingga wali kelas &amp; kesiswaan dapat memantau perkembangan secara transparan.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost btn-sm" onClick={() => openDoc('/api/tindak-lanjut/cetak')} data-cetak-tl>

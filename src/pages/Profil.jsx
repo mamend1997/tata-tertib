@@ -60,7 +60,6 @@ export default function Profil({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Profil Akun</h2>
-        <p className="text-[12.5px] text-slate-500">Kelola foto, nama lengkap, username, dan kata sandi akun yang sedang Anda gunakan.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[340px_1fr]">

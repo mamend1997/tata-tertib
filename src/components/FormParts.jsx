@@ -8,7 +8,7 @@ import { cx } from '../ui';
    LokasiField — dropdown lokasi dengan opsi "Lainnya"
    Memilih "Lainnya" langsung memunculkan input teks manual.
    ===================================================================== */
-export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, list = [], hint, required }) {
+export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, list = [], required }) {
   const opsi = useMemo(() => {
     const arr = (list || []).filter(Boolean);
     if (!arr.some(x => String(x).toLowerCase() === 'lainnya')) arr.push('Lainnya');
@@ -45,10 +45,8 @@ export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, lis
       </div>
       {manual ? (
         <input className="input mt-2" data-lokasi-manual="1" autoFocus
-          placeholder="Tulis lokasi kejadian (mis. belakang lab komputer)"
           value={value} onChange={e => onChange(e.target.value.slice(0, 80))} />
       ) : null}
-      {hint ? <p className="mt-1 text-[11.5px] text-slate-400">{hint}</p> : null}
     </div>
   );
 }
@@ -60,7 +58,7 @@ export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, lis
    ===================================================================== */
 export function KategoriField({
   label = 'Kategori Poin', value = [], onChange, kategori = [], jenis = 'pelanggaran',
-  required, hint, multi = true
+  required, multi = true
 }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -111,7 +109,7 @@ export function KategoriField({
       <div className="relative">
         <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input className="input !pl-9" data-kategori-search="1"
-          placeholder={`Cari kategori (${semuaKat.length} tersedia) — boleh lebih dari satu`}
+          placeholder="Cari kategori"
           value={q}
           onFocus={() => setOpen(true)}
           onChange={e => { setQ(e.target.value); setOpen(true); }}
@@ -121,9 +119,6 @@ export function KategoriField({
           }} />
         {open ? (
           <div className="absolute z-30 mt-1 max-h-[240px] w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-2xl">
-            <p className="px-2 py-1 text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">
-              {q.trim() ? `${hasil.length} kategori cocok` : `Kategori ${jenis} — klik untuk menambahkan`}
-            </p>
             {hasil.length ? hasil.map(k => (
               <button key={k.id} type="button" data-kategori-pick={k.id}
                 onMouseDown={e => e.preventDefault()}
@@ -179,7 +174,6 @@ export function KategoriField({
         </Dropdown>
       )}
 
-      {hint ? <p className="mt-1 text-[11.5px] text-slate-400">{hint}</p> : null}
       {!dipilih.length && q && !hasil.length ? (
         <p className="mt-1 text-[11.5px] text-rose-500">Tidak ada kategori yang cocok dengan “{q}”.</p>
       ) : null}

@@ -48,10 +48,6 @@ export default function Feedback({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Masukan &amp; Kendala</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Sampaikan saran, kendala teknis, atau permintaan fitur. Laporan Anda terekap pada halaman khusus yang hanya
-            dapat dibaca pengelola (rahasia).
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <span className="chip !border-slate-200 !bg-white !text-slate-600"><Lock size={12} /> Bersifat rahasia</span>
@@ -218,10 +214,6 @@ export function FeedbackAdmin({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Masukan &amp; Kendala User</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Rekapitulasi seluruh masukan pengguna sekolah. Halaman ini <b>rahasia</b> — hanya role yang diberi hak akses
-            khusus (Permission Matrix) dapat membukanya.
-          </p>
         </div>
         <span className="chip !border-rose-200 !bg-rose-50 !text-rose-700"><Lock size={12} /> Akses terbatas</span>
       </div>

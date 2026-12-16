@@ -61,10 +61,6 @@ export default function AuditData({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Audit Data Tersembunyi</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Menampilkan baris data yang tidak terikat lagi ke induknya (mis. riwayat kejadian milik siswa yang sudah dihapus).
-            Menu ini tidak tampil pada navigasi biasa — hanya Administrator.
-          </p>
         </div>
         <button className="btn-ghost" onClick={load}><RefreshCw size={14} /> Pindai Ulang</button>
       </div>

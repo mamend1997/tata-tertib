@@ -46,7 +46,6 @@ export function SuperTiket({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Pusat Tiket Kendala</h2>
-        <p className="text-[12.5px] text-slate-500">Kanal bantuan dua arah: sekolah mengirim kendala, Super Admin membalas — balasan juga dikirim via WhatsApp.</p>
       </div>
       <div className="tabs">
         {[['semua', 'Semua'], ['baru', 'Baru'], ['diproses', 'Diproses'], ['selesai', 'Selesai'], ['ditutup', 'Ditutup']].map(([k, l]) => (
@@ -173,7 +172,6 @@ export function SuperPanduan({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Petunjuk Pengguna</h2>
-          <p className="text-[12.5px] text-slate-500">Panduan berupa video YouTube atau dokumen PDF — tersedia di panel Super Admin & panel sekolah.</p>
         </div>
         <button className="btn-primary" onClick={() => setEdit({ untuk: 'sekolah', judul: '', tipe: 'youtube', url: '', deskripsi: '', urutan: 1, aktif: 1 })}>
           <Play size={15} /> Tambah Petunjuk
@@ -241,7 +239,6 @@ export function SuperAudit() {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Audit Logs Platform</h2>
-        <p className="text-[12.5px] text-slate-500">Seluruh aktivitas Super Admin tercatat: perubahan sekolah, verifikasi pembayaran, pengaturan, dan query database.</p>
       </div>
       <Card bodyClass="p-0">
         <div className="flex flex-wrap gap-2 border-b border-slate-100 p-3">

@@ -110,7 +110,7 @@ export default function DesainJadwal({ ctx }) {
 
         <Card title="Preview Sub-judul">
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-center">
-            <p className="text-[13.5px] font-extrabold uppercase tracking-wide text-slate-800">{f.judul || 'JADWAL PELAJARAN'}</p>
+            <p className="text-[13.5px] font-extrabold tracking-wide text-slate-800">{f.judul || 'Jadwal Pelajaran'}</p>
             <p className="mt-0.5 text-[11.5px] text-slate-500">
               {[f.semester, f.ta_teks || (identitas ? `Tahun Pelajaran …` : '')].filter(Boolean).join(' · ') || '—'}
             </p>

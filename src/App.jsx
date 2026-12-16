@@ -685,9 +685,6 @@ function AdminApp({ daftarAwal = false }) {
               <p className="text-[12px]">{boot.user.role_label} · {boot.user.jabatan}</p>
             </div>
           </div>
-          <p>Aplikasi <b>{appName}</b> versi {boot.version}. Digunakan untuk mencatat pelanggaran & prestasi siswa, memantau status disiplin, serta mencetak laporan dan surat peringatan.</p>
-          <AlertTriangle size={0} />
-          <p className="text-[12px] text-slate-500">Total bersih = poin prestasi dikurangi poin pelanggaran. Status disiplin tetap mengikuti poin pelanggaran setelah dikurangi poin prestasi; ambangnya dapat diubah di menu Pengaturan.</p>
         </div>
       </Modal>
     </div>

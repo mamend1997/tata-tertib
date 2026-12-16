@@ -166,7 +166,6 @@ export default function Siswa({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Data Siswa</h2>
-          <p className="text-[12.5px] text-slate-500">Master data siswa beserta nomor HP orang tua untuk notifikasi WhatsApp.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Excel</button>

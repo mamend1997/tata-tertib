@@ -80,9 +80,6 @@ export default function AbsensiSiswa({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-absensi-siswa">Absensi Siswa per Mata Pelajaran</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Diisi guru pengampu, wali kelas, atau ketua kelas melalui tautan/QR sesi — otomatis masuk rekap per mapel.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DatePicker type="date" className="input !w-auto" value={tanggal} max={hariIni()}
@@ -90,13 +87,6 @@ export default function AbsensiSiswa({ ctx }) {
           <button className="btn-ghost" onClick={() => { load(); if (tab === 'rekap') loadRekap(); }}><RefreshCw size={14} /> Muat Ulang</button>
         </div>
       </div>
-
-      {data?.poin?.aktif ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-semibold text-amber-900" data-info-poin>
-          Otomatis ke Buku Poin: status <b>Alpha</b> = {data.poin.alfa.poin} poin · <b>Bolos</b> = {data.poin.bolos.poin} poin.
-          <span className="font-normal"> Bobot dapat diubah di menu <b>Kategori Poin</b> (kategori bertanda “Otomatis Absensi”).</span>
-        </div>
-      ) : null}
 
       <div className="tabs">
         {TABS.map(t => (
@@ -222,7 +212,7 @@ export default function AbsensiSiswa({ ctx }) {
                   </div>
                 ) : null}
               </Card>
-              <Card title="Generate Link & Barcode Absensi Kelas" subtitle="Bagikan ke ketua kelas — ia memverifikasi namanya sebelum menyimpan presensi">
+              <Card title="Generate Link & Barcode Absensi Kelas">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="rounded-xl border border-slate-200 bg-white p-2" dangerouslySetInnerHTML={{ __html: detail.qr?.svg || '' }} />
                   <div className="min-w-0 flex-1 space-y-2">
@@ -258,11 +248,6 @@ export default function AbsensiSiswa({ ctx }) {
               }}><Copy size={13} /> Salin Link Presensi</button>
               <a className="btn-primary btn-sm" href={detail.qr.png} download={`qr-presensi-${detail.sesi.id}.png`}><Download size={13} /> Unduh QR Code</a>
             </div>
-            <p className="text-[11.5px] text-slate-500">
-              Ketua kelas memindai QR / membuka tautan ini selama jam pelajaran, mencatat kehadiran (H/S/I/A/B),
-              lalu <b>mengetik namanya pada kolom verifikasi</b> sebelum menyimpan — data langsung masuk ke sistem
-              tanpa diinput guru.
-            </p>
           </div>
         ) : <Spinner />}
       </Modal>

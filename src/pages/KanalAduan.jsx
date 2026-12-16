@@ -153,14 +153,10 @@ export default function KanalAduan({ ctx }) {
           </span>
           Kanal Aduan Kekerasan
         </h2>
-        <p className="mt-1 text-[12.5px] text-slate-500">
-          Bagikan QR ke siswa. Siswa melapor dengan kelas + tanggal lahir, lalu aduan masuk ke Guru BK siswa itu.
-          Hanya Anda yang bisa membaca aduan untuk Anda.
-        </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="QR & Tautan Aduan Anda" subtitle="Tempel di kelas, mading, atau bagikan lewat grup kelas.">
+        <Card title="QR & Tautan Aduan Anda">
           <div className="flex flex-col gap-4 sm:flex-row">
             <div className="mx-auto grid h-[188px] w-[188px] shrink-0 place-items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm" data-qr-aduan>
               {qr?.qr?.svg ? (

@@ -88,9 +88,6 @@ export default function RekapAbsensiWA({ ctx, readOnly = false, compact = false 
       {!compact ? (
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi &amp; WhatsApp Wali Kelas</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Atur jam pengiriman otomatis rekap kehadiran harian ke WhatsApp masing-masing Wali Kelas.
-          </p>
         </div>
       ) : null}
 

@@ -124,9 +124,6 @@ export default function AsesmenSoal({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Pengaturan Soal &amp; Kategori Asesmen</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Kelola bank soal serta kategori analisis untuk AKPD, RIASEC, Gaya Belajar, dan Kesulitan Belajar.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={docUrl('/api/asesmen/template.xlsx?kode=' + kode)}><Download size={15} /> Template Excel</a>
@@ -154,7 +151,7 @@ export default function AsesmenSoal({ ctx }) {
 
       {loading ? <Spinner /> : !data ? <Empty icon={Info} title="Instrumen tidak ditemukan" /> : (
         <>
-          <Card title="Identitas & Petunjuk Instrumen" subtitle="Tampil pada halaman pengisian siswa.">
+          <Card title="Identitas & Petunjuk Instrumen">
             <div className="grid gap-3 md:grid-cols-2">
               <Field label="Nama Instrumen">
                 <input className="input" value={meta.nama} disabled={readOnly} onChange={e => setMeta(s => ({ ...s, nama: e.target.value }))} />
@@ -185,7 +182,6 @@ export default function AsesmenSoal({ ctx }) {
           </Card>
 
           <Card title="Bank Soal / Pernyataan"
-            subtitle="Setiap butir wajib dikaitkan dengan kategori analisis agar perhitungan hasil akurat."
             right={!readOnly ? <button className="btn-soft btn-sm" onClick={tambah} data-tambah-butir><Plus size={13} /> Tambah Butir</button> : null}>
             {!rows.length ? <Empty icon={Wand2} title="Belum ada butir" desc="Tambahkan butir atau gunakan import template Excel." /> : (
               <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-2">
@@ -266,12 +262,6 @@ export default function AsesmenSoal({ ctx }) {
             </div>
           </Card>
 
-          <Alert tone="info" title="Kategori analisis otomatis">
-            {kode === 'akpd' && 'Setiap pernyataan dikelompokkan ke Bidang Layanan (Pribadi, Sosial, Belajar, Karir) dan dihitung IR (Intensitas Kebutuhan) dari skala 1–4.'}
-            {kode === 'riasec' && 'Setiap butir diberi kode Holland (R, I, A, S, E, C) agar akumulasi skor masuk ke tipe karir yang tepat.'}
-            {kode === 'gaya' && 'Setiap butir dikategorikan ke modalitas Visual, Auditorial, atau Kinestetik untuk menghitung persentase kecenderungan belajar.'}
-            {kode === 'kesulitan' && 'Setiap butir dikategorikan ke faktor Internal atau Eksternal untuk merekomendasikan jenis layanan konseling yang tepat.'}
-          </Alert>
         </>
       )}
 

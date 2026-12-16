@@ -125,7 +125,6 @@ export default function Langganan({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Info &amp; Layanan</h2>
-        <p className="text-[12.5px] text-slate-500">Ringkasan langganan sekolah Anda dan perpanjangan layanan.</p>
       </div>
 
       {t.lifetime ? (
@@ -448,7 +447,6 @@ export function Tiket({ ctx }) {
       <div className="space-y-4">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Pusat Bantuan</h2>
-          <p className="text-[12.5px] text-slate-500">Kirim kendala ke tim dukungan — balasan masuk ke halaman ini dan WhatsApp sekolah.</p>
         </div>
         <Card title="Tiket Saya" bodyClass="p-0">
           <div className="divide-y divide-slate-100">
@@ -520,7 +518,6 @@ export function Panduan() {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Petunjuk Pengguna</h2>
-        <p className="text-[12.5px] text-slate-500">Video dan dokumen panduan penggunaan aplikasi.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {semua.map(p => {
@@ -534,7 +531,6 @@ export function Panduan() {
                   <iframe title={`Pratinjau ${p.judul}`} src={preview}
                     className="h-[520px] max-h-[75vh] min-h-[360px] w-full rounded-xl border border-slate-200 bg-white"
                     loading="lazy" allowFullScreen data-panduan-preview={p.id} />
-                  <p className="mt-1 text-[11px] text-slate-500">Jika pratinjau tidak tampil, pastikan file dapat diakses oleh akun yang membuka aplikasi.</p>
                 </div> :
                 <div className="grid h-28 place-items-center rounded-xl bg-slate-50 text-slate-300"><FileText size={30} /></div>}
               {p.deskripsi ? <p className="mt-2 text-[12px] leading-relaxed text-slate-600">{p.deskripsi}</p> : null}
@@ -564,7 +560,6 @@ export function Legal() {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Legal &amp; SLA</h2>
-        <p className="text-[12.5px] text-slate-500">Syarat ketentuan layanan dan kesepakatan tingkat layanan yang berlaku untuk sekolah Anda.</p>
       </div>
       <div className="tabs">
         <button className={cx('tab', tab === 'tos' && 'active')} onClick={() => setTab('tos')}>Syarat &amp; Ketentuan</button>

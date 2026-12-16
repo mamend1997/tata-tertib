@@ -838,7 +838,7 @@ function ModalSlot({ open, slot, onClose, simpan, data, kelas, mapel, guru, sesi
   }
   return (
     <Modal open={open} onClose={onClose} title={f.id ? 'Ubah Slot Jadwal' : 'Tambah Slot Jadwal'} size="lg"
-      subtitle={jam ? `${HARI[f.hari]} · ${jam.mulai}–${jam.selesai}${jam.istirahat ? ' (istirahat)' : ''}` : 'Pilih hari & sesi jam pelajaran.'}
+      subtitle={jam ? `${HARI[f.hari]} · ${jam.mulai}–${jam.selesai}${jam.istirahat ? ' (istirahat)' : ''}` : ''}
       footer={<><button className="btn-ghost" onClick={onClose}>Batal</button>
         <button className="btn-primary" form="fSlot" disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : null} Simpan Jadwal</button></>}>
       <form id="fSlot" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
@@ -1215,7 +1215,6 @@ function ModalImportMapel({ open, onClose, onDone }) {
   }
   return (
     <Modal open={open} onClose={onClose} title="Import Mata Pelajaran" size="lg"
-      subtitle="Unggah Excel/CSV: kode, nama, kelompok, maks jam/hari, dan guru pengampu (username/nama, pisah koma)."
       footer={<>
         <button className="btn-ghost" onClick={onClose}>Batal</button>
         <a className="btn-ghost" href={(window.__BASE__ || '') + '/api/mapel/template.xlsx'} download><Download size={14} /> Template</a>
@@ -1227,7 +1226,6 @@ function ModalImportMapel({ open, onClose, onDone }) {
         <div className="rounded-xl border-2 border-dashed border-orange-200 bg-orange-50/50 p-4 text-center">
           <Upload size={22} className="mx-auto text-orange-500" />
           <p className="mt-1 text-[13px] font-semibold text-slate-700">Pilih berkas mata pelajaran (.xlsx / .csv)</p>
-          <p className="text-[11.5px] text-slate-500">Kolom: KODE · NAMA MAPEL · KELOMPOK · MAKS JAM/HARI · GURU PENGAMPU</p>
           <input type="file" accept=".xlsx,.xls,.csv" className="mt-2 w-full text-[12px]" data-file-mapel
             onChange={e => e.target.files[0] && baca(e.target.files[0])} />
         </div>
@@ -1696,7 +1694,6 @@ function ModalImport({ open, onClose, ta, onDone }) {
   }
   return (
     <Modal open={open} onClose={onClose} title="Impor Jadwal Pelajaran" size="lg"
-      subtitle="Unggah berkas Excel/CSV sesuai template. Sistem memvalidasi bentrok sebelum menyimpan."
       footer={<>
         <button className="btn-ghost" onClick={onClose}>Batal</button>
         <a className="btn-ghost" href={(window.__BASE__ || '') + '/api/jadwal/template.xlsx'} download><Download size={14} /> Template</a>
@@ -1708,7 +1705,6 @@ function ModalImport({ open, onClose, ta, onDone }) {
         <div className="rounded-xl border-2 border-dashed border-orange-200 bg-orange-50/50 p-4 text-center">
           <Upload size={22} className="mx-auto text-orange-500" />
           <p className="mt-1 text-[13px] font-semibold text-slate-700">Pilih berkas jadwal (.xlsx / .csv)</p>
-          <p className="text-[11.5px] text-slate-500">Kolom: HARI · JAM MULAI · KODE MAPEL · MAPEL · GURU · KELAS · RUANG</p>
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="mt-2 w-full text-[12px]" onChange={e => e.target.files[0] && baca(e.target.files[0])} />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[12px]">
@@ -1783,7 +1779,6 @@ function ModalPublik({ open, onClose, data, onChanged }) {
   };
   return (
     <Modal open={open} onClose={onClose} title="Tautan Publik Rekap Jadwal" size="md"
-      subtitle="Dapat dibuka siswa/guru tanpa login, lengkap dengan filter kelas & guru."
       footer={<button className="btn-ghost" onClick={onClose}>Tutup</button>}>
       {!info ? <Spinner /> : (
         <div className="space-y-3">
@@ -1823,11 +1818,10 @@ function ModalPublik({ open, onClose, data, onChanged }) {
                       <ExternalLink size={13} /> Buka Halaman
                     </a>
                   </div>
-                  <p className="text-[11px] text-slate-400">Tempel QR ini di mading/papan pengumuman agar siswa &amp; orang tua dapat memindai jadwal.</p>
                 </div>
               </div>
             </>
-          ) : <p className="text-[12px] text-slate-500">Tautan belum dibuat. Tekan “Generate Link Publik” untuk membuat tautan khusus tanpa login.</p>}
+          ) : <p className="text-[12px] text-slate-500">Tautan belum dibuat.</p>}
           <Alert tone="info" title="Keamanan">Siapa pun yang memiliki tautan dapat melihat rekap jadwal (tanpa data pribadi siswa). Ganti token bila tautan bocor.</Alert>
         </div>
       )}
