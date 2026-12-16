@@ -220,6 +220,10 @@ function AdminApp({ daftarAwal = false }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const notificationsRef = useRef(null);
+  const notificationsButtonRef = useRef(null);
+  const notificationPollErrorRef = useRef(false);
+  const [notificationTop, setNotificationTop] = useState(0);
+  const [announcements, setAnnouncements] = useState([]);
   const [openSiswaId, setOpenSiswaId] = useState(null);
   const [guide, setGuide] = useState(null);
   /* ---- sidebar lipat dan akordeon grup menu ---- */
@@ -299,17 +303,60 @@ function AdminApp({ daftarAwal = false }) {
 
   useEffect(() => {
     if (!notificationsOpen) return undefined;
+    const updatePosition = () => {
+      const rect = notificationsButtonRef.current?.getBoundingClientRect();
+      if (rect) setNotificationTop(Math.ceil(rect.bottom + 8));
+    };
     const onPointerDown = event => {
       if (!notificationsRef.current?.contains(event.target)) setNotificationsOpen(false);
     };
     const onKeyDown = event => { if (event.key === 'Escape') setNotificationsOpen(false); };
+    updatePosition();
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
     return () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
     };
   }, [notificationsOpen]);
+
+  useEffect(() => {
+    setAnnouncements(Array.isArray(boot?.pengumuman) ? boot.pengumuman : []);
+  }, [boot?.pengumuman]);
+
+  useEffect(() => {
+    if (!boot?.user || boot.scope !== 'tenant') return undefined;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const result = await api('/api/notifikasi');
+        if (!active) return;
+        if (!Array.isArray(result.rows)) throw new Error('Respons daftar notifikasi tidak valid.');
+        setAnnouncements(result.rows);
+        notificationPollErrorRef.current = false;
+      } catch (error) {
+        if (active && !notificationPollErrorRef.current) {
+          notificationPollErrorRef.current = true;
+          toast.err(`Gagal memuat notifikasi: ${error.message}`);
+        }
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [boot?.scope, boot?.user?.id, toast]);
 
   useEffect(() => {
     /* di halaman pendaftaran (/daftar) jangan menulis hash — URL harus tetap bersih */
@@ -416,7 +463,6 @@ function AdminApp({ daftarAwal = false }) {
   const tahun = boot.tahun || [];
   const schoolLogo = settings.logo || settings.app_logo || '';
   const appLogo = settings.app_logo || settings.logo || '';
-  const announcements = Array.isArray(boot.pengumuman) ? boot.pengumuman : [];
   /* nama aplikasi: pengaturan sekolah → branding GLOBAL (tanpa hardcode) */
   const appName = settings.app_nama || boot.platform?.app_nama || '';
   // dikelompokkan per grup menu (bukan hook — dipanggil setelah early return)
@@ -502,10 +548,10 @@ function AdminApp({ daftarAwal = false }) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden items-center gap-1.5 rounded-xl bg-white/15 px-2 py-1.5 ring-1 ring-white/20 md:flex">
+            <div className="hidden h-11 items-center gap-1.5 rounded-xl bg-white/15 px-2 ring-1 ring-white/20 md:flex" data-header-ta>
               <CalendarDays size={14} className="text-white/85" />
               <Dropdown value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
-                className="cursor-pointer border-0 bg-transparent pr-1 text-[12px] font-semibold text-white outline-none [&>option]:text-slate-800">
+                className="!h-8 !py-0 cursor-pointer border-0 bg-transparent pr-1 text-[12px] font-semibold text-white outline-none [&>option]:text-slate-800">
                 {tahun.map(t => <option key={t.id} value={t.id}>TP {t.nama}</option>)}
               </Dropdown>
             </div>
@@ -514,7 +560,8 @@ function AdminApp({ daftarAwal = false }) {
               <button type="button" onClick={() => { setNotificationsOpen(v => !v); setUserOpen(false); }}
                 title="Notifikasi" aria-label="Notifikasi" aria-expanded={notificationsOpen}
                 aria-controls="app-notifications" data-notification-toggle
-                className="relative grid h-9 w-9 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20 transition hover:bg-white/25">
+                ref={notificationsButtonRef}
+                className="relative grid h-11 w-11 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20 transition hover:bg-white/25">
                 <Bell size={17} />
                 {announcements.length ? (
                   <span className="absolute -right-1 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-orange-500">
@@ -524,7 +571,8 @@ function AdminApp({ daftarAwal = false }) {
               </button>
               {notificationsOpen ? (
                 <div id="app-notifications" role="region" aria-label="Notifikasi terbaru"
-                  className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xl"
+                  style={{ '--notification-top': `${notificationTop}px` }}
+                  className="fixed left-3 right-3 top-[var(--notification-top)] z-50 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xl md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:w-80 md:max-w-[calc(100vw-1.5rem)]"
                   data-notification-menu>
                   <div className="border-b border-slate-100 px-3.5 py-3">
                     <p className="text-[13px] font-bold text-slate-800">Notifikasi terbaru</p>
@@ -558,16 +606,16 @@ function AdminApp({ daftarAwal = false }) {
             <div className="relative">
               <button onClick={() => { setUserOpen(v => !v); setNotificationsOpen(false); }}
                 aria-label="Menu akun" aria-expanded={userOpen} data-user-menu-toggle
-                className="flex items-center gap-2 rounded-xl bg-white/15 py-1 pl-1 pr-2.5 ring-1 ring-white/20 transition hover:bg-white/25">
-                <Avatar nama={boot.user.nama} src={boot.user.foto} size={28} />
-                <span className="block text-left">
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/25 md:w-auto md:justify-start md:gap-2 md:rounded-xl md:bg-white/15 md:py-1 md:pl-1 md:pr-2.5 md:ring-1 md:ring-white/20">
+                <Avatar nama={boot.user.nama} src={boot.user.foto} size={34} />
+                <span className="hidden text-left md:block">
                   <span className="block max-w-[86px] truncate text-[11px] font-bold leading-tight sm:max-w-[130px] sm:text-[12px]">{boot.user.nama}</span>
                   <span className="hidden text-[10.5px] text-white/80 sm:block">{boot.user.role_label}</span>
                 </span>
-                <ChevronDown size={14} className="hidden text-white/80 sm:block" />
+                <ChevronDown size={14} className="hidden text-white/80 md:block" />
               </button>
               {userOpen ? (
-                <div className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xl">
+                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xl">
                   <div className="border-b border-slate-100 bg-slate-50 px-3.5 py-3">
                     <p className="truncate text-[13px] font-bold text-slate-800">{boot.user.nama}</p>
                     <p className="text-[11.5px] text-slate-500">{boot.user.jabatan || boot.user.role_label}</p>
@@ -586,7 +634,7 @@ function AdminApp({ daftarAwal = false }) {
 
             {/* TOMBOL GARIS TIGA (hamburger) — pojok kanan atas, khusus ponsel */}
             <button onClick={() => setNavOpen(v => !v)}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 transition hover:bg-white/25 lg:hidden"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 transition hover:bg-white/25 lg:hidden"
               aria-label="Menu" aria-expanded={navOpen} data-hamburger>
               {navOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -653,9 +701,6 @@ function AdminApp({ daftarAwal = false }) {
                 <X size={15} />
               </button>
             </div>
-            <p className="mt-2 flex items-center gap-1.5 px-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-slate-600">
-              <Menu size={12} /> Semua Menu
-            </p>
           </div>
           <div className={cx('mt-2 hidden items-center gap-2 lg:flex',
             sideCollapsed ? 'mb-2 lg:justify-center' : 'mb-6 lg:justify-between')}

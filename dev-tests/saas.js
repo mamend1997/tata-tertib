@@ -273,8 +273,21 @@ function client() {
     console.log('\n== PENGUMUMAN & MAINTENANCE ==');
     r = await su.req('/api/super/pengumuman', { method: 'POST', body: { judul: 'Pembaruan fitur Juli', isi: 'Portal orang tua diperbarui.', tipe: 'info', aktif: 1 } });
     ok('pengumuman dibuat', r.status === 200 && (r.body.rows || []).length >= 1);
+    let pengumumanMasalOk = true;
+    for (let i = 1; i <= 4; i++) {
+      const dibuat = await su.req('/api/super/pengumuman', {
+        method: 'POST',
+        body: { judul: `Notifikasi tambahan ${i}`, isi: 'Pemberitahuan aktif.', tipe: 'info', aktif: 1 }
+      });
+      pengumumanMasalOk = pengumumanMasalOk && dibuat.status === 200;
+    }
     r = await t3.req('/api/bootstrap');
     ok('pengumuman tampil di panel sekolah', (r.body.pengumuman || []).some(p => /Pembaruan fitur/.test(p.judul)));
+    ok('bootstrap mengirim semua pengumuman aktif tanpa batas tiga item',
+      pengumumanMasalOk && r.body.pengumuman.length >= 5, String(r.body.pengumuman?.length));
+    r = await t3.req('/api/notifikasi');
+    ok('endpoint notifikasi memuat seluruh pengumuman aktif',
+      r.status === 200 && (r.body.rows || []).length >= 5, `${r.status} / ${r.body.rows?.length}`);
     r = await su.req('/api/super/pengumuman', { method: 'POST', body: { maintenance_aktif: true, maintenance_pesan: 'Sedang pemeliharaan 30 menit.' } });
     ok('mode pemeliharaan diaktifkan', r.status === 200);
     const t5 = client();

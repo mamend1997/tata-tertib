@@ -274,8 +274,8 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(1600);
     ok('navigasi bawah tampil di ponsel', await ke('[data-bottom-nav]').isVisible());
     const navItems = await page.locator('[data-bottom-nav-item]').evaluateAll(els => els.map(e => e.getAttribute('data-bottom-nav-item')));
-    ok('3 tombol: kejadian · absensi_guru · jurnal',
-      navItems.join(',') === 'kejadian,absensi_guru,jurnal', navItems.join(','));
+    ok('2 tombol utama: kejadian · absensi_guru',
+      navItems.join(',') === 'kejadian,absensi_guru', navItems.join(','));
     const fokus = await page.evaluate(() => {
       const els = [...document.querySelectorAll('[data-bottom-nav-item]')];
       const mid = els[1];
@@ -285,13 +285,32 @@ const ok = (name, cond, extra) => {
     ok('tombol tengah (Absensi Guru) di-highlight', /bg-orange-(500|600)/.test(fokus.kelas), JSON.stringify(fokus));
     ok('label tombol tengah = "Absensi Guru Mapel"', /absensi guru/i.test(fokus.teks), fokus.teks);
     const urutanHeader = await page.evaluate(() => {
-      const user = document.querySelector('header button span span');
       const ham = document.querySelector('[data-hamburger]');
-      return { userRight: user ? Math.round(user.getBoundingClientRect().right) : null, hamRight: ham ? Math.round(ham.getBoundingClientRect().right) : null, hamLeft: ham ? Math.round(ham.getBoundingClientRect().left) : null };
+      const profile = document.querySelector('[data-user-menu-toggle]');
+      const avatar = profile?.querySelector('span[style*="width"]');
+      return {
+        hamRight: ham ? Math.round(ham.getBoundingClientRect().right) : null,
+        hamLeft: ham ? Math.round(ham.getBoundingClientRect().left) : null,
+        profileText: profile?.innerText || '',
+        profileHeight: profile ? Math.round(profile.getBoundingClientRect().height) : null,
+        avatarRound: avatar ? getComputedStyle(avatar).borderRadius : ''
+      };
     });
     ok('tombol garis tiga ada di pojok KANAN header', urutanHeader.hamLeft > 250, JSON.stringify(urutanHeader));
-    const headerTxt = await page.locator('header.sticky').first().innerText();
-    ok('nama pengguna tampil di header ponsel', headerTxt.includes('Guru UI A'), headerTxt.replace(/\n/g, ' | '));
+    ok('profil ponsel hanya menampilkan avatar bulat dengan tinggi seragam',
+      !urutanHeader.profileText.includes('Guru UI A') && urutanHeader.profileHeight === 44
+        && /^(50%|9999px)$/.test(urutanHeader.avatarRound),
+      JSON.stringify(urutanHeader));
+    await ke('[data-notification-toggle]').click();
+    await page.waitForSelector('[data-notification-menu]');
+    const notificationBounds = await ke('[data-notification-menu]').evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return { left: Math.round(rect.left), right: Math.round(rect.right), width: window.innerWidth };
+    });
+    ok('dropdown lonceng utuh di dalam layar ponsel',
+      notificationBounds.left >= 12 && notificationBounds.right <= notificationBounds.width - 12,
+      JSON.stringify(notificationBounds));
+    await ke('[data-notification-toggle]').click();
     await ke('[data-hamburger]').click();
     await page.waitForTimeout(600);
     const laci = await page.evaluate(() => {
@@ -300,6 +319,7 @@ const ok = (name, cond, extra) => {
       return { ada: !!head, teks: head ? head.innerText : '', adaJadwal: /Jadwal Pelajaran/.test(txt), adaLaporan: /Laporan/i.test(txt) };
     });
     ok('laci menu terbuka dengan profil pengguna', laci.ada && /Guru UI A/.test(laci.teks), JSON.stringify(laci).slice(0, 200));
+    ok('teks Semua Menu disembunyikan dari kepala sidebar ponsel', !/Semua Menu/i.test(laci.teks), laci.teks);
     ok('laci memuat menu pendukung yang tidak ada di bottom nav', laci.adaJadwal && laci.adaLaporan);
 
     /* desktop tidak berubah */
@@ -308,19 +328,27 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(1500);
     ok('desktop TIDAK menampilkan navigasi bawah', await page.locator('[data-bottom-nav]').count() === 0);
     ok('desktop tanpa tombol hamburger', await page.locator('[data-hamburger]').isVisible().then(v => !v).catch(() => true));
-
     /* ---------------- F. PENGATURAN NAVIGASI OLEH ADMIN ---------------- */
     console.log('\n== F. PENGATURAN NAVIGASI OLEH ADMIN ==');
     await login('admin', 'admin123', { width: 1400, height: 950 });
+    const headerControlHeights = await page.evaluate(() => [
+      document.querySelector('[data-header-ta]')?.getBoundingClientRect().height,
+      document.querySelector('[data-notification-toggle]')?.getBoundingClientRect().height,
+      document.querySelector('[data-user-menu-toggle]')?.getBoundingClientRect().height
+    ].map(n => Math.round(n || 0)));
+    ok('tahun pelajaran, lonceng, dan profil setinggi sama di desktop',
+      headerControlHeights.every(n => n === 44), headerControlHeights.join(', '));
     const navAdmin = await page.locator('aside nav button').evaluateAll(els => els.map(e => e.innerText.trim()));
     const indexAbsensiGuru = navAdmin.findIndex(label => label.includes('Absensi Guru Mapel'));
     const indexGuruPengganti = navAdmin.findIndex(label => label.includes('Guru Piket & Pengganti'));
+    const indexAbsensiSiswa = navAdmin.findIndex(label => label === 'Absensi Siswa');
     ok('sidebar memakai nama baru dan menu pengganti tepat di bawah Absensi Guru',
       navAdmin.some(label => label === 'Absensi Siswa')
         && !navAdmin.some(label => /Absensi Siswa per Mapel/.test(label))
         && !navAdmin.some(label => /Monitoring KBM.*Real-Time/.test(label))
         && indexAbsensiGuru >= 0
-        && navAdmin[indexAbsensiGuru + 1]?.includes('Guru Piket & Pengganti'));
+        && indexAbsensiSiswa === indexAbsensiGuru + 1
+        && navAdmin[indexAbsensiSiswa + 1]?.includes('Guru Piket & Pengganti'));
     ok('Monitoring KBM berada tepat di bawah Guru Piket & Pengganti',
       indexGuruPengganti >= 0 && navAdmin[indexGuruPengganti + 1]?.includes('Monitoring KBM'));
     const pengaturanItems = await page.locator('[data-nav-submenu="Pengaturan"] .nav-item').allInnerTexts();
@@ -339,13 +367,13 @@ const ok = (name, cond, extra) => {
     await ke('[data-nav-role="guru_umum"]').click();
     await page.waitForTimeout(500);
     const terpilih = await page.locator('[data-nav-item]').evaluateAll(els => els.map(e => e.getAttribute('data-nav-item')));
-    ok('susunan awal guru mapel sesuai standar', terpilih.join(',') === 'kejadian,absensi_guru,jurnal', terpilih.join(','));
-    await ke('[data-nav-hapus="jurnal"]').click();
+    ok('susunan awal guru umum sesuai standar', terpilih.join(',') === 'kejadian,absensi_guru', terpilih.join(','));
+    await ke('[data-nav-hapus="absensi_guru"]').click();
     await page.waitForTimeout(300);
     await ke('[data-nav-pilih="laporan"]').click();
     await page.waitForTimeout(300);
     const sesudah = await page.locator('[data-nav-item]').evaluateAll(els => els.map(e => e.getAttribute('data-nav-item')));
-    ok('menu dapat dilepas & ditambah', sesudah.join(',') === 'kejadian,absensi_guru,laporan', sesudah.join(','));
+    ok('menu dapat dilepas & ditambah', sesudah.join(',') === 'kejadian,laporan', sesudah.join(','));
     await ke('[data-nav-simpan]').click();
     await page.waitForTimeout(1400);
 
@@ -353,7 +381,7 @@ const ok = (name, cond, extra) => {
     await page.goto(BASE + '/#/dashboard', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1600);
     const navBaru = await page.locator('[data-bottom-nav-item]').evaluateAll(els => els.map(e => e.getAttribute('data-bottom-nav-item')));
-    ok('perubahan admin langsung terpakai di ponsel guru', navBaru.join(',') === 'kejadian,absensi_guru,laporan', navBaru.join(','));
+    ok('perubahan admin langsung terpakai di ponsel guru', navBaru.join(',') === 'kejadian,laporan', navBaru.join(','));
 
     ok('tidak ada error JS selama pengujian', errors.length === 0, errors.slice(0, 3).join(' | '));
   } catch (e) {

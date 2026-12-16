@@ -131,6 +131,17 @@ function client() {
     ok('dropdown menampilkan pengumuman terbaru',
       (await page.locator('[data-notification-item]').count()) === 1 &&
       (await page.locator('[data-notification-item]').innerText()).includes('Notifikasi Uji'));
+    r = await su.req('/api/super/pengumuman', {
+      method: 'POST', body: { judul: 'Notifikasi Baru Saat Terbuka', isi: 'Muncul tanpa muat ulang.', tipe: 'info', aktif: 1 }
+    });
+    ok('pengumuman baru tersimpan saat panel sekolah terbuka', r.status === 200);
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('[data-notification-item]')]
+        .some(item => item.innerText.includes('Notifikasi Baru Saat Terbuka')),
+      null, { timeout: 20000 }
+    );
+    ok('notifikasi baru muncul otomatis tanpa muat ulang',
+      (await page.locator('[data-notification-item]').count()) === 2);
 
     const groupBtns = page.locator('aside nav button[aria-expanded]');
     ok('setiap grup menu memakai tombol akordeon (aria-expanded)', (await groupBtns.count()) >= 4, 'n=' + await groupBtns.count());

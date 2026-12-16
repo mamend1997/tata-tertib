@@ -1161,13 +1161,19 @@ get('/api/bootstrap', (req, res) => {
     scope: 'tenant',
     tenant: ctx.tenant ? tenantPublicInfo(ctx.tenant, req) : null,
     fitur_paket: saas.allowedFeatures(ctx.tenant),
-    pengumuman: saas.pengumumanList({ aktifOnly: true }).slice(0, 3),
+    pengumuman: saas.pengumumanList({ aktifOnly: true }),
     panduan: saas.panduanList('sekolah').filter(p => Number(p.aktif) === 1),
     panduan_super: [],
     paket_list: saas.paketList({ aktifOnly: true }),
     platform: saas.branding(),
     version: APP_VERSION
   });
+});
+
+get('/api/notifikasi', (req, res) => {
+  const session = sessionFrom(req);
+  if (!session || session.scope !== 'tenant') return fail(res, 401, 'Sesi sekolah berakhir. Silakan masuk kembali.');
+  json(res, 200, { ok: true, rows: saas.pengumumanList({ aktifOnly: true }) });
 });
 
 /** info sekolah yang aman dikirim ke klien (tanpa kolom internal) */
