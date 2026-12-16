@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import ExportMenu from '../components/ExportMenu';
 import { api, docUrl, openDoc, tglPendek } from '../api';
-import { Alert, Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Modal, PageTitle, Spinner, StatusBadge, cx, useToast } from '../ui';
 
 export default function Laporan({ ctx }) {
   const { boot, filters, refreshKey, toast } = ctx;
@@ -42,7 +42,7 @@ export default function Laporan({ ctx }) {
     <div className="space-y-4" data-page="laporan">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Laporan Poin & Surat</h2>
+          <PageTitle>Laporan Poin & Surat</PageTitle>
         </div>
         <ExportMenu data-export-menu="laporan" items={[
           {

@@ -4,7 +4,7 @@ import {
   FolderOpen, HardDrive, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, Upload
 } from 'lucide-react';
 import { api, tgl, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const KB = 1024, MB = 1024 * 1024;
 export const sizeText = bytes => {
@@ -60,7 +60,7 @@ export default function KelolaFile({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Kelola File Terunggah</h2>
+          <PageTitle>Kelola File Terunggah</PageTitle>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={load} className="btn-ghost"><RefreshCw size={14} className={cx('shrink-0', loading && 'animate-spin')} /> Muat Ulang</button>

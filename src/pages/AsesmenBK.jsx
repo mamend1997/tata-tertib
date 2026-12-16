@@ -6,7 +6,7 @@ import {
   Loader2, Link2, Printer, QrCode, RotateCcw, Sparkles, Trash2, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 const IKON = { akpd: ClipboardCheck, riasec: Sparkles, gaya: BookOpenCheck, kesulitan: BarChart3 };
 
@@ -97,7 +97,7 @@ export default function AsesmenBK({ ctx }) {
     <div className="space-y-4" data-page="asesmen-bk">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Asesmen Siswa</h2>
+          <PageTitle>Asesmen Siswa</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <ExportMenu data-export-menu="asesmen" items={[

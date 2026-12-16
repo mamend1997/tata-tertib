@@ -4,7 +4,7 @@ import {
   Award, CalendarDays, TriangleAlert
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
-import { Card, Empty, Spinner, StatusBadge, cx, useToast } from '../ui';
+import { Card, Empty, PageTitle, Spinner, StatusBadge, cx, useToast } from '../ui';
 import MonthPicker from '../components/MonthPicker';
 
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
@@ -66,7 +66,7 @@ export default function Kalender({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Kalender Kedisiplinan</h2>
+          <PageTitle>Kalender Kedisiplinan</PageTitle>
         </div>
         <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_180px] gap-2 sm:w-[338px]">
           <Dropdown className="input min-w-0 !w-full !py-1.5 text-[12px]" value={kelas} onChange={e => setKelas(e.target.value)}>

@@ -439,6 +439,11 @@ const S1 = Math.max(1, Math.min(cur - 10, 1300));
     await page.goto(BASE + '/#/kalender_akademik');
     await page.waitForSelector('[data-page="kalender-akademik"]', { timeout: 20000 });
     await page.waitForTimeout(900);
+    const judulKalender = page.locator('[data-page-title]');
+    ok('judul kalender ringkas dan memakai ikon biru',
+      (await judulKalender.innerText()).trim() === 'Kalender Akademik'
+      && (await judulKalender.locator('svg').count()) === 1
+      && (await judulKalender.locator('span').first().getAttribute('class') || '').includes('from-sky-500'));
     ok('halaman aplikasi memakai font Inter tanpa font keluarga lain',
       await page.evaluate(() => getComputedStyle(document.body).fontFamily) === 'Inter');
     ok('tombol Muat Ulang dihilangkan dan satu menu Export tersedia',

@@ -6,7 +6,7 @@ import {
   ShieldCheck, Stethoscope, Timer, UserCheck, UserRoundX, Users, XCircle
 } from 'lucide-react';
 import { api, compressImage, hariIni } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 import AbsensiKelas from '../components/AbsensiKelas';
 
 const STATUS_TONE = {
@@ -205,7 +205,7 @@ export default function AbsensiGuru({ ctx }) {
     <div className="flex flex-col gap-4" data-page="absensi-guru">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-jurnal-mengajar">Absensi Guru Mengajar</h2>
+          <PageTitle data-tour-id="btn-jurnal-mengajar">Absensi Guru Mengajar</PageTitle>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <div className="w-[150px] shrink-0">

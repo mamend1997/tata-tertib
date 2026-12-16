@@ -7,7 +7,7 @@ import {
   Search, Trash2, Trophy, Users, X
 } from 'lucide-react';
 import { api, docUrl } from '../api';
-import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, PageTitle, Spinner, Stat, cx, useToast } from '../ui';
 import RekapAbsensiWA from './PengaturanRekap';
 import HapusKonfirmasi from '../components/HapusKonfirmasi';
 
@@ -130,7 +130,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
     <div className="flex flex-col gap-4" data-page="rekap-absensi-siswa">
       <div className="order-0 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Siswa</h2>
+          <PageTitle>Rekap Absensi Siswa</PageTitle>
         </div>
         {tab !== 'whatsapp' ? (
           <ExportMenu data-export-menu="rekap-absensi-siswa" items={[

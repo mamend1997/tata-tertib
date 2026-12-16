@@ -4,7 +4,7 @@ import {
   CheckSquare, Loader2, RotateCcw, Trash2, Undo2, X, Info, Users, School, ClipboardList
 } from 'lucide-react';
 import { api, tgl, waktu } from '../api';
-import { Alert, Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const LABEL = { siswa: 'Siswa', kelas: 'Kelas', kejadian: 'Riwayat Kejadian', kategori: 'Kategori', tindak_lanjut: 'Catatan Pembinaan', jurnal: 'Jurnal' };
 
@@ -58,7 +58,7 @@ export default function Sampah({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Kotak Sampah</h2>
+          <PageTitle>Kotak Sampah</PageTitle>
         </div>
         <span className="chip !border-orange-200 !bg-orange-50 !text-orange-700">
           <Info size={12} /> {data?.total || 0} data di kotak sampah

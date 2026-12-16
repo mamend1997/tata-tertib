@@ -5,7 +5,7 @@ import {
   AlertTriangle, CheckCircle2, Clock, Loader2, MessageCircle, Phone, RefreshCw, Save, Send, Users
 } from 'lucide-react';
 import { api, waLink } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, cx, useToast } from '../ui';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -87,7 +87,7 @@ export default function RekapAbsensiWA({ ctx, readOnly = false, compact = false 
     <div className="space-y-4" data-page="pengaturan-rekap-absensi">
       {!compact ? (
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi &amp; WhatsApp Wali Kelas</h2>
+          <PageTitle>Rekap Absensi &amp; WhatsApp Wali Kelas</PageTitle>
         </div>
       ) : null}
 

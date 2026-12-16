@@ -4,7 +4,7 @@ import {
   Download, Info, Loader2, Plus, Save, Trash2, Upload, Wand2, X
 } from 'lucide-react';
 import { api, compressImage, docUrl } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 export default function AsesmenSoal({ ctx }) {
   const { can, toast } = ctx;
@@ -124,7 +124,7 @@ export default function AsesmenSoal({ ctx }) {
     <div className="space-y-4" data-page="asesmen-soal">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Soal Asesmen</h2>
+          <PageTitle>Soal Asesmen</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           {!readOnly ? (

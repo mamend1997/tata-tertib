@@ -5,7 +5,7 @@ import {
   Loader2, QrCode, RefreshCw, Send, ShieldCheck, Sparkles, Wallet
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, cx, useToast } from '../ui';
 
 const rupiah = n => 'Rp ' + angka(n || 0);
 const Badge = ({ children, tone = 'netral' }) => <span className={cx('badge', `badge-${tone}`)}>{children}</span>;
@@ -124,7 +124,7 @@ export default function Langganan({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Info &amp; Layanan</h2>
+        <PageTitle>Info &amp; Layanan</PageTitle>
       </div>
 
       {t.lifetime ? (
@@ -446,7 +446,7 @@ export function Tiket({ ctx }) {
     <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
       <div className="space-y-4">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Pusat Bantuan</h2>
+          <PageTitle>Pusat Bantuan</PageTitle>
         </div>
         <Card title="Tiket Saya" bodyClass="p-0">
           <div className="divide-y divide-slate-100">
@@ -517,7 +517,7 @@ export function Panduan() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Petunjuk Pengguna</h2>
+        <PageTitle>Petunjuk Pengguna</PageTitle>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {semua.map(p => {
@@ -559,7 +559,7 @@ export function Legal() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Legal &amp; SLA</h2>
+        <PageTitle>Legal &amp; SLA</PageTitle>
       </div>
       <div className="tabs">
         <button className={cx('tab', tab === 'tos' && 'active')} onClick={() => setTab('tos')}>Syarat &amp; Ketentuan</button>

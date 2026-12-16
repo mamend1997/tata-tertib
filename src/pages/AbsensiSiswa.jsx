@@ -4,7 +4,7 @@ import {
   CalendarClock, CheckCircle2, Copy, Download, ExternalLink, Loader2, Lock, QrCode, Users, X
 } from 'lucide-react';
 import { api, hariIni } from '../api';
-import { Alert, Card, Empty, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Modal, PageTitle, Spinner, Stat, cx, useToast } from '../ui';
 import AbsensiKelas from '../components/AbsensiKelas';
 
 export default function AbsensiSiswa({ ctx }) {
@@ -64,7 +64,7 @@ export default function AbsensiSiswa({ ctx }) {
     <div className="space-y-4" data-page="absensi-siswa">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800" data-tour-id="btn-absensi-siswa">Absensi Siswa per Mata Pelajaran</h2>
+          <PageTitle data-tour-id="btn-absensi-siswa">Absensi Siswa per Mata Pelajaran</PageTitle>
         </div>
         <div className="flex items-center justify-end">
           <div className="w-[150px] shrink-0">

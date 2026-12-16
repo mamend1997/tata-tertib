@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { ModalJurnal } from './AbsensiGuru';
 import { api, hariIni } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 /* =====================================================================
    GURU PIKET & PENGGANTI
@@ -241,7 +241,7 @@ export default function GuruPengganti({ ctx }) {
     <div className="space-y-4" data-page="guru-pengganti">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Guru Piket &amp; Pengganti</h2>
+          <PageTitle>Guru Piket &amp; Pengganti</PageTitle>
         </div>
         <div className="flex items-center">
           <DatePicker type="date" className="input !w-auto" value={tanggal} onChange={e => setTanggal(e.target.value)} data-tanggal-pengganti />

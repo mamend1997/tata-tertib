@@ -3,7 +3,7 @@ import {
   BadgeCheck, Camera, Eye, EyeOff, IdCard, Loader2, Save, ShieldCheck, Trash2
 } from 'lucide-react';
 import { api, compressImage } from '../api';
-import { Avatar, Card, Field, useToast } from '../ui';
+import { Avatar, Card, Field, PageTitle, useToast } from '../ui';
 
 export default function Profil({ ctx, hideTitle = false }) {
   const { boot, reloadBoot } = ctx;
@@ -60,7 +60,7 @@ export default function Profil({ ctx, hideTitle = false }) {
     <div className="space-y-4">
       {!hideTitle ? (
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Profil Akun</h2>
+          <PageTitle>Profil Akun</PageTitle>
         </div>
       ) : null}
 

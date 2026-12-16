@@ -6,7 +6,7 @@ import {
   Printer, RefreshCw, Save, Search, Share2, Shield, ShieldAlert, ShieldCheck, Trash2, UserRound, Users, X
 } from 'lucide-react';
 import { api, docUrl, openDoc, tglPendek } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 const TABS = [
   { key: 'semua', label: 'Semua' },
@@ -149,12 +149,7 @@ export default function KanalAduan({ ctx }) {
   return (
     <div className="space-y-4" data-page="kanal-aduan">
       <div>
-        <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 text-white shadow-soft">
-            <Shield size={17} />
-          </span>
-          Kanal Aduan Kekerasan
-        </h2>
+        <PageTitle>Kanal Aduan Kekerasan</PageTitle>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

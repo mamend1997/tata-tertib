@@ -5,7 +5,7 @@ import {
   Loader2, Play, RefreshCw, RotateCcw, Save, Search, Send, Server, Terminal, Trash2, Upload
 } from 'lucide-react';
 import { api, docUrl, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Spinner, confirmDialog, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, PageTitle, Spinner, confirmDialog, cx, useToast } from '../../ui';
 import { Badge, Kpi, bytes } from './ui-saas';
 
 /* =====================================================================
@@ -71,7 +71,7 @@ export function SuperBackup({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Backup &amp; Restore Lanjutan</h2>
+        <PageTitle>Backup &amp; Restore Lanjutan</PageTitle>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -205,7 +205,7 @@ export function SuperDatabase() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Database Manager</h2>
+        <PageTitle>Database Manager</PageTitle>
       </div>
 
       <Card bodyClass="p-0">

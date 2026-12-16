@@ -6,7 +6,7 @@ import {
   Award, CalendarRange, CheckCircle2, FileSpreadsheet, Printer, RefreshCw, Search, Trash2, UserCheck, Users, X
 } from 'lucide-react';
 import { api, docUrl } from '../api';
-import { Alert, Card, Empty, Field, Spinner, Stat, cx } from '../ui';
+import { Alert, Card, Empty, Field, PageTitle, Spinner, Stat, cx } from '../ui';
 import HapusKonfirmasi from '../components/HapusKonfirmasi';
 
 const PERIODE = [
@@ -120,7 +120,7 @@ export default function RekapAbsensiGuru({ ctx }) {
     <div className="flex flex-col gap-4" data-page="rekap-absensi-guru">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Guru</h2>
+          <PageTitle>Rekap Absensi Guru</PageTitle>
         </div>
         <ExportMenu data-export-menu="rekap-absensi-guru" items={[
           {

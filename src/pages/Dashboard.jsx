@@ -4,7 +4,7 @@ import {
   Gavel, HardDrive, Loader2, MapPin, Repeat, ShieldAlert, TrendingDown, TrendingUp, Users, X, XCircle
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Modal, Spinner, Stat, StatusBadge, confirmDialog, cx } from '../ui';
+import { Alert, Card, Empty, Modal, PageTitle, Spinner, Stat, StatusBadge, confirmDialog, cx } from '../ui';
 import { portalUrlOf, portalAbsUrl } from '../portalurl';
 
 export default function Dashboard({ ctx }) {
@@ -101,9 +101,9 @@ export default function Dashboard({ ctx }) {
         <div className="relative px-5 py-5" style={{ background: 'linear-gradient(125deg, rgba(255,247,237,.96) 0%, rgba(254,243,199,.7) 55%, rgba(255,255,255,.9) 100%)' }}>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <h2 className="mt-2 text-[20px] font-extrabold leading-tight text-slate-800">
+              <PageTitle className="mt-2 text-[20px] leading-tight">
                 Selamat datang, {boot.user.nama.split(',')[0]}
-              </h2>
+              </PageTitle>
               <p className="mt-1 text-[12.5px] text-slate-600">
                 Tahun Pelajaran <b>{taNama}</b> · {kpi.siswa} siswa aktif terpantau
               </p>

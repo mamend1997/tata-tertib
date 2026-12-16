@@ -2,11 +2,11 @@ import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Clock, Eye, Image as ImageIcon, Loader2,
+  AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Clock, Eye, Image as ImageIcon, Loader2,
   Repeat, UserCheck, UserX, Users, X
 } from 'lucide-react';
 import { api, hariIni, tgl } from '../api';
-import { Alert, Card, Empty, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Modal, PageTitle, Spinner, Stat, cx, useToast } from '../ui';
 
 /* =====================================================================
    MONITORING KBM REAL-TIME (Wakasek Kurikulum)
@@ -192,12 +192,7 @@ export default function MonitorKBM({ ctx }) {
     <div className="space-y-4" data-page="monitor-kbm">
       <div className="flex flex-wrap items-center gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white shadow-soft">
-              <Activity size={17} />
-            </span>
-            Monitoring KBM Real-Time
-          </h2>
+          <PageTitle>Monitoring KBM Real-Time</PageTitle>
         </div>
       </div>
 

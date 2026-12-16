@@ -6,7 +6,7 @@ import {
   Save, Sparkles, Trash2, Wrench
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../../ui';
 import { Badge, UploadGambar, salin } from './ui-saas';
 import { applyBrandingHead } from '../../branding';
 
@@ -51,7 +51,7 @@ export function SuperMenu({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Default Menu Sekolah Baru</h2>
+        <PageTitle>Default Menu Sekolah Baru</PageTitle>
       </div>
 
       <Card title="Susunan Menu" subtitle="Seret ikon ⋮⋮ atau gunakan tombol panah" right={
@@ -147,7 +147,7 @@ export function SuperBranding({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Branding Sistem</h2>
+        <PageTitle>Branding Sistem</PageTitle>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_400px]">
@@ -323,7 +323,7 @@ export function SuperLegal({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Syarat &amp; Ketentuan / SLA</h2>
+        <PageTitle>Syarat &amp; Ketentuan / SLA</PageTitle>
       </div>
       <div className="tabs">
         <button className={cx('tab', tab === 'tos' && 'active')} onClick={() => setTab('tos')}>Syarat &amp; Ketentuan</button>
@@ -384,7 +384,7 @@ export function SuperPengumuman({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Pengumuman &amp; Maintenance</h2>
+          <PageTitle>Pengumuman &amp; Maintenance</PageTitle>
         </div>
         <button className="btn-primary" onClick={() => setEdit({ judul: '', isi: '', tipe: 'info', aktif: 1, mulai: '', selesai: '' })}>
           <Plus size={15} /> Buat Pengumuman

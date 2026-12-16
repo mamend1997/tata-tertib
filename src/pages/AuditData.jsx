@@ -3,7 +3,7 @@ import {
   AlertTriangle, CheckSquare, Database, Loader2, RefreshCw, ShieldAlert, Trash2, X
 } from 'lucide-react';
 import { api } from '../api';
-import { Alert, Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 /**
  * Halaman audit data tersembunyi (data menggantung / yatim).
@@ -29,7 +29,7 @@ export default function AuditData({ ctx }) {
   if (!isAdmin) {
     return (
       <div className="space-y-4">
-        <h2 className="text-[19px] font-extrabold text-slate-800">Audit Data Tersembunyi</h2>
+        <PageTitle>Audit Data Tersembunyi</PageTitle>
         <Alert tone="danger" title="Akses ditolak">Menu ini hanya dapat diakses oleh Administrator.</Alert>
       </div>
     );
@@ -60,7 +60,7 @@ export default function AuditData({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Audit Data Tersembunyi</h2>
+          <PageTitle>Audit Data Tersembunyi</PageTitle>
         </div>
         <button className="btn-ghost" onClick={load}><RefreshCw size={14} /> Pindai Ulang</button>
       </div>

@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
 import { GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users, X } from 'lucide-react';
 import { api } from '../api';
-import { Card, Empty, Field, Modal, Spinner, confirmDialog } from '../ui';
+import { Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog } from '../ui';
 import ImportModal from '../components/ImportModal';
 import { KenaikanKelas, TingkatJenjang } from './PengaturanTingkat';
 
@@ -61,7 +61,7 @@ export default function Kelas({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Data Kelas</h2>
+          <PageTitle>Data Kelas</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => setImportOpen(true)} data-import-kelas><Upload size={15} /> Import Excel</button>

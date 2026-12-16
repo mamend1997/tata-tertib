@@ -7,7 +7,7 @@ import {
   Loader2, Palette, Plus, Printer, Save, Settings2, Trash2, Upload, X
 } from 'lucide-react';
 import { api, docUrl, openDoc, tgl, hariIni } from '../api';
-import { Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 /* =====================================================================
    KALENDER AKADEMIK & HARI EFEKTIF KBM (grid 1 tahun ajaran)
@@ -202,12 +202,7 @@ export default function KalenderAkademik({ ctx }) {
     <div className="space-y-4" data-page="kalender-akademik">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-soft">
-              <CalendarClock size={17} />
-            </span>
-            Kalender Akademik &amp; Hari Efektif
-          </h2>
+          <PageTitle>Kalender Akademik</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="w-full sm:w-auto" data-kal-tampilan>

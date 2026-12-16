@@ -6,7 +6,7 @@ import {
   ShieldAlert, Sparkles, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
+import { Card, Empty, Field, PageTitle, Spinner, Stat, cx, useToast } from '../ui';
 import MonthPicker from '../components/MonthPicker';
 
 /* =====================================================================
@@ -58,7 +58,7 @@ export default function RekapBulanan({ ctx }) {
     <div className="space-y-4" data-page="rekap-bulanan">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Bulanan Kelas</h2>
+          <PageTitle>Rekap Bulanan Kelas</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <ExportMenu data-export-menu="rekap-bulanan" items={[

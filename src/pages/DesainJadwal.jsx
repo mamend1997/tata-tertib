@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  CalendarRange, Eye, FileSignature, Loader2, Printer, Save, Type
+  CalendarRange, Eye, Loader2, Printer, Save, Type
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Card, Field, Spinner, cx, useToast } from '../ui';
+import { Card, Field, PageTitle, Spinner, cx, useToast } from '../ui';
 
 /* =====================================================================
    Desain Jadwal Pelajaran — mengatur judul, semester, tahun pelajaran,
@@ -67,12 +67,7 @@ export default function DesainJadwal({ ctx }) {
     <div className="space-y-4" data-page="desain-jadwal">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-soft">
-              <FileSignature size={17} />
-            </span>
-            Desain Jadwal Pelajaran
-          </h2>
+          <PageTitle>Desain Jadwal Pelajaran</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="btn-ghost" href={docUrl(qsCetak('kelas'))} target="_blank" rel="noreferrer" data-preview-kelas>

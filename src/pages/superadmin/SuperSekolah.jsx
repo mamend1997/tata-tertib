@@ -6,7 +6,7 @@ import {
   RefreshCw, RotateCcw, Save, Search, ShieldCheck, Sparkles, Trash2, UserCog, Wallet, Zap
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, promptDialog, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, promptDialog, useToast } from '../../ui';
 import { Kpi, Badge, statusTone, rupiah, salin, bytes } from './ui-saas';
 
 /* =====================================================================
@@ -35,7 +35,7 @@ export function SuperDashboard({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Dashboard Super Admin</h2>
+        <PageTitle>Dashboard Super Admin</PageTitle>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -183,7 +183,7 @@ export function SuperSekolah({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Daftar Sekolah</h2>
+          <PageTitle>Daftar Sekolah</PageTitle>
         </div>
         <button className="btn-primary" onClick={() => setTambah(true)}><Plus size={15} /> Tambah Sekolah</button>
       </div>

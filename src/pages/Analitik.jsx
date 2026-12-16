@@ -4,7 +4,7 @@ import {
   Clock, MapPin, CalendarDays, TriangleAlert, Gavel
 } from 'lucide-react';
 import { api } from '../api';
-import { Card, Empty, Spinner, useToast } from '../ui';
+import { Card, Empty, PageTitle, Spinner, useToast } from '../ui';
 
 export default function Analitik({ ctx }) {
   const { filters, refreshKey } = ctx;
@@ -31,7 +31,7 @@ export default function Analitik({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Analitik Pola &amp; Tren Pelanggaran</h2>
+          <PageTitle>Analitik Pola &amp; Tren Pelanggaran</PageTitle>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Dari

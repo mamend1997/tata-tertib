@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, Bot, CheckCircle2, KeyRound, Loader2, Save, Trash2, XCircle } from 'lucide-react';
 import { api } from '../../api';
-import { Alert, Card, Field, Spinner, confirmDialog, useToast } from '../../ui';
+import { Alert, Card, Field, PageTitle, Spinner, confirmDialog, useToast } from '../../ui';
 
 const EMPTY = {
   base_url: '', model: '', api_key_set: false, env_key_set: false, database_key_set: false,
@@ -121,7 +121,7 @@ export default function SuperAI() {
   return (
     <div className="space-y-4" data-page="super-ai">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Pengaturan AI Tutorial</h2>
+        <PageTitle>Pengaturan AI Tutorial</PageTitle>
       </div>
 
       <Card title="Kredensial Penyedia AI" subtitle="API key hanya dikirim ke server, tidak pernah ditampilkan kembali pada halaman ini."

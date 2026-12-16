@@ -5,7 +5,7 @@ import {
   StickyNote, Youtube
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../../ui';
 import { Badge, statusTone } from './ui-saas';
 
 /* =====================================================================
@@ -45,7 +45,7 @@ export function SuperTiket({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Pusat Tiket Kendala</h2>
+        <PageTitle>Pusat Tiket Kendala</PageTitle>
       </div>
       <div className="tabs">
         {[['semua', 'Semua'], ['baru', 'Baru'], ['diproses', 'Diproses'], ['selesai', 'Selesai'], ['ditutup', 'Ditutup']].map(([k, l]) => (
@@ -171,7 +171,7 @@ export function SuperPanduan({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Petunjuk Pengguna</h2>
+          <PageTitle>Petunjuk Pengguna</PageTitle>
         </div>
         <button className="btn-primary" onClick={() => setEdit({ untuk: 'sekolah', judul: '', tipe: 'youtube', url: '', deskripsi: '', urutan: 1, aktif: 1 })}>
           <Play size={15} /> Tambah Petunjuk
@@ -238,7 +238,7 @@ export function SuperAudit() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Audit Logs Platform</h2>
+        <PageTitle>Audit Logs Platform</PageTitle>
       </div>
       <Card bodyClass="p-0">
         <div className="flex flex-wrap gap-2 border-b border-slate-100 p-3">

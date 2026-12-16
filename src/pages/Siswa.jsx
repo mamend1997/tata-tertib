@@ -6,7 +6,7 @@ import {
   Trash2, Upload, Users, X
 } from 'lucide-react';
 import { api, openDoc, tgl, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, StatusBadge, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, StatusBadge, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Siswa({ ctx }) {
@@ -153,7 +153,7 @@ export default function Siswa({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Data Siswa</h2>
+          <PageTitle>Data Siswa</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost" onClick={() => setImportOpen(true)}><Upload size={15} /> Import Excel</button>

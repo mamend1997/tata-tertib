@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Loader2, Pencil, Plus, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
 import { api } from '../api';
-import { Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Kategori({ ctx }) {
@@ -50,7 +50,7 @@ export default function Kategori({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Kategori Poin</h2>
+          <PageTitle>Kategori Poin</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           {can('kategori', 'view') ? (

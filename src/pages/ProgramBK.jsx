@@ -9,7 +9,7 @@ import {
   Trash2, Users, X
 } from 'lucide-react';
 import { api, compressImage, docUrl, openDoc, tgl, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 import MultiStudentPicker from '../components/MultiStudentPicker';
 
 const KATEGORI = [
@@ -164,7 +164,7 @@ export default function ProgramBK({ ctx }) {
     <div className="space-y-4" data-page="program-bk">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Program Layanan BK</h2>
+          <PageTitle>Program Layanan BK</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost btn-sm" onClick={() => setSettingOpen(true)}>

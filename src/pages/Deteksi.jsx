@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MessageCircle, Send, ShieldAlert, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
 import { api, tglPendek } from '../api';
-import { Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
+import { Card, Empty, Modal, PageTitle, Spinner, StatusBadge, cx, useToast } from '../ui';
 
 export default function Deteksi({ ctx }) {
   const { filters, refreshKey } = ctx;
@@ -30,7 +30,7 @@ export default function Deteksi({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Deteksi Dini Kedisiplinan</h2>
+        <PageTitle>Deteksi Dini Kedisiplinan</PageTitle>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

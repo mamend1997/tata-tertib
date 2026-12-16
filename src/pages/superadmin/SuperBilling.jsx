@@ -5,7 +5,7 @@ import {
   Sparkles, Trash2, Wallet, X, Zap
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, promptDialog, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, promptDialog, useToast } from '../../ui';
 import { Kpi, Badge, statusTone, rupiah, bytes, salin, UploadGambar } from './ui-saas';
 
 /* =====================================================================
@@ -54,7 +54,7 @@ export function SuperPembayaran({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Pembayaran & Penagihan</h2>
+          <PageTitle>Pembayaran &amp; Penagihan</PageTitle>
         </div>
         <button className="btn-primary" disabled={!!busy} onClick={jalankanCron}>
           {busy === 'cron' ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} />} Jalankan Pemeriksaan Tagihan Sekarang
@@ -218,7 +218,7 @@ export function SuperPaket({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Paket Langganan</h2>
+          <PageTitle>Paket Langganan</PageTitle>
         </div>
         <button className="btn-primary" onClick={() => setEdit({ ...kosong })}><Plus size={15} /> Tambah Paket</button>
       </div>

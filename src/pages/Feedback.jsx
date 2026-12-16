@@ -4,7 +4,7 @@ import {
   AlertTriangle, CheckCircle2, Clock, Inbox, Loader2, Lock, MessageSquareWarning, Search, Send, Trash2
 } from 'lucide-react';
 import { api, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const TONE = { baru: 'badge-pantau', dibaca: 'badge-netral', diproses: 'badge-siaga', selesai: 'badge-aman' };
 const JENIS_ICON = { masukan: MessageSquareWarning, kendala: AlertTriangle, fitur: CheckCircle2, lainnya: Inbox };
@@ -47,7 +47,7 @@ export default function Feedback({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Masukan &amp; Kendala</h2>
+          <PageTitle>Masukan &amp; Kendala</PageTitle>
         </div>
       </div>
 
@@ -201,7 +201,7 @@ export function FeedbackAdmin({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Masukan &amp; Kendala User</h2>
+          <PageTitle>Masukan &amp; Kendala User</PageTitle>
         </div>
         <span className="chip !border-rose-200 !bg-rose-50 !text-rose-700"><Lock size={12} /> Akses terbatas</span>
       </div>

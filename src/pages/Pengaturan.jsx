@@ -12,7 +12,7 @@ import { api, compressImage } from '../api';
 import { BackupRestore, ResetTahun } from './PengaturanExtra';
 import { TingkatJenjang } from './PengaturanTingkat';
 import NavMobile from './NavMobile';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, cx, useToast } from '../ui';
 
 const shadeColor = (hex, amt) => {
   const n = parseInt(String(hex).slice(1), 16);
@@ -133,9 +133,9 @@ export default function Pengaturan({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">
+        <PageTitle>
           {submenuPage ? PENGATURAN_TABS.find(t => t.key === tab)?.label || 'Pengaturan' : 'Pengaturan'}
-        </h2>
+        </PageTitle>
       </div>
 
       {!submenuPage ? (

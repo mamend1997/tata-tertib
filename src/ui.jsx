@@ -1,6 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import {
+  Activity, AlertTriangle, BookOpen, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck,
+  ClipboardList, CreditCard, Database, FileText, FolderOpen, GraduationCap, HeartPulse, History,
+  LayoutDashboard, LifeBuoy, MessageSquare, Paintbrush, School, Settings, ShieldAlert, Smartphone,
+  Sparkles, Tags, Trash2, UserCheck, UserRound, Users, X, XCircle
+} from 'lucide-react';
 import { inisial, statusKelas } from './api';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
@@ -240,6 +245,61 @@ export function Empty({ icon: Icon = Info, title = 'Belum ada data' }) {
       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-50 text-orange-500"><Icon size={22} /></div>
       <p className="text-[13.5px] font-semibold text-slate-700">{title}</p>
     </div>
+  );
+}
+
+function pageTitleIcon(title) {
+  const text = title.toLocaleLowerCase();
+  if (text.includes('kalender')) return CalendarDays;
+  if (text.includes('desain')) return Paintbrush;
+  if (text.includes('jadwal')) return CalendarClock;
+  if (text.includes('rekap') || text.includes('laporan')) return ClipboardList;
+  if (text.includes('absensi siswa')) return ClipboardCheck;
+  if (text.includes('absensi guru')) return UserCheck;
+  if (text.includes('masukan')) return MessageSquare;
+  if (text.includes('deteksi') || text.includes('aduan')) return ShieldAlert;
+  if (text.includes('asesmen') || text.includes('soal')) return ClipboardCheck;
+  if (text.includes('audit') || text.includes('log aktivitas')) return History;
+  if (text.includes('pengaturan') || text.includes('konfigurasi')) return Settings;
+  if (text.includes('bimbingan') || text.includes('program layanan')) return HeartPulse;
+  if (text.includes('tindak lanjut') || text.includes('catatan')) return ClipboardList;
+  if (text.includes('kategori')) return Tags;
+  if (text.includes('kelas') || text.includes('sekolah')) return School;
+  if (text.includes('pengguna') || text.includes('pegawai') || text.includes('guru')) return Users;
+  if (text.includes('siswa')) return GraduationCap;
+  if (text.includes('profil')) return UserRound;
+  if (text.includes('file') || text.includes('berkas')) return FolderOpen;
+  if (text.includes('sampah')) return Trash2;
+  if (text.includes('navigasi') || text.includes('menu role')) return Smartphone;
+  if (text.includes('ai')) return Sparkles;
+  if (text.includes('petunjuk')) return BookOpen;
+  if (text.includes('tiket') || text.includes('kendala') || text.includes('bantuan') || text.includes('layanan')) return LifeBuoy;
+  if (text.includes('database') || text.includes('backup')) return Database;
+  if (text.includes('pembayaran') || text.includes('penagihan') || text.includes('paket')) return CreditCard;
+  if (text.includes('monitoring')) return Activity;
+  if (text.includes('dashboard') || text.includes('selamat datang')) return LayoutDashboard;
+  return FileText;
+}
+
+function titleText(children) {
+  return React.Children.toArray(children).map(child => {
+    if (typeof child === 'string' || typeof child === 'number') return String(child);
+    if (React.isValidElement(child)) return titleText(child.props.children);
+    return '';
+  }).join(' ').trim();
+}
+
+export function PageTitle({ children, className = '', ...props }) {
+  const Icon = pageTitleIcon(titleText(children));
+  return (
+    <h2 {...props} className={cx('flex items-center gap-2 text-[19px] font-extrabold text-slate-800', className)}
+      data-page-title>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-soft"
+        aria-hidden="true">
+        <Icon size={18} />
+      </span>
+      <span>{children}</span>
+    </h2>
   );
 }
 

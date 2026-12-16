@@ -9,7 +9,7 @@ import {
   FileSignature, Info, Link2, Loader2, Lock, Pencil, Plus, Printer, RefreshCw, Repeat, Search, ShieldCheck, Sparkles, Table2, Trash2, Upload, Users, X
 } from 'lucide-react';
 import { api, tgl } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 import GeneratorJadwal from './GeneratorJadwal';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -159,7 +159,7 @@ export default function Jadwal({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Jadwal Pelajaran</h2>
+          <PageTitle>Jadwal Pelajaran</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           {can('jadwal', 'write') ? <button className="btn-ghost" onClick={() => setImportOpen(true)} data-open-import><Upload size={15} /> Impor Jadwal</button> : null}

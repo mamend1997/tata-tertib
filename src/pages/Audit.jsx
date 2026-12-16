@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollText, Search, Trash2 } from 'lucide-react';
 import { api, waktu } from '../api';
-import { Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Card, Empty, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const TONE = {
   TAMBAH: 'badge-aman', UBAH: 'badge-pantau', HAPUS: 'badge-siaga', IMPORT: 'badge-perhatian',
@@ -65,7 +65,7 @@ export default function Audit({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Log Aktivitas Sistem</h2>
+        <PageTitle>Log Aktivitas Sistem</PageTitle>
       </div>
 
       <Card title="Riwayat Aktivitas" subtitle={`${rows.length} catatan terakhir`}

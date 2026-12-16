@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AtSign, CheckCircle2, KeyRound, Loader2, Phone, Save, ShieldCheck, User, UserCog } from 'lucide-react';
+import { AtSign, CheckCircle2, KeyRound, Loader2, Phone, Save, ShieldCheck, User } from 'lucide-react';
 import { api } from '../../api';
-import { Alert, Card, Field, Spinner, useToast } from '../../ui';
+import { Alert, Card, Field, PageTitle, Spinner, useToast } from '../../ui';
 
 /* =====================================================================
    PENGATURAN PROFIL SUPER ADMIN
@@ -56,9 +56,7 @@ export default function SuperProfil({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-800">
-          <UserCog size={19} className="text-slate-500" /> Pengaturan Profil Super Admin
-        </h2>
+        <PageTitle>Pengaturan Profil Super Admin</PageTitle>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">

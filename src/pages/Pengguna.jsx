@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, Lock, Pencil, Plus, Save, ShieldCheck, Trash2, Upload, UserCog, Users, X } from 'lucide-react';
 import { api, inisial } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Pengguna({ ctx }) {
@@ -82,7 +82,7 @@ export default function Pengguna({ ctx }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Data Pegawai</h2>
+          <PageTitle>Data Pegawai</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           {can('pengguna', 'write') ? (
