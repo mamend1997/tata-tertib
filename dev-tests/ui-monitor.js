@@ -384,8 +384,11 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     ok('tombol Export Excel tersedia', /\/api\/kalender-akademik\/export/.test(await page.getAttribute('[data-kal-excel]', 'href') || ''));
     ok('tombol Export Word tersedia', /\/api\/kalender-akademik\/word/.test(await page.getAttribute('[data-kal-word]', 'href') || ''));
     ok('tombol pengaturan Semester & Warna tersedia', (await page.locator('[data-kal-pengaturan]').count()) === 1);
-    ok('info rentang semester tampil di halaman',
-      /Semester 1/.test(await page.textContent('[data-kal-semester-info]')) && /Semester 2/.test(await page.textContent('[data-kal-semester-info]')));
+    ok('informasi rentang tahun dan semester tidak ditampilkan',
+      (await page.locator('[data-kal-semester-info]').count()) === 0
+      && (await page.locator('text=Rentang kalender').count()) === 0
+      && (await page.locator('text=Hari sekolah aktif:').count()) === 0
+      && (await page.locator('text=Tandai hari libur, jadwal ujian, dan kegiatan sekolah.').count()) === 0);
     /* panel pengaturan */
     await page.click('[data-kal-pengaturan]');
     await page.waitForSelector('[data-kal-sem-mulai="ganjil"]', { timeout: 10000 });

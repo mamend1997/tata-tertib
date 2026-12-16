@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Camera, ClipboardList, History, Loader2, Plus, X } from 'lucide-react';
+import { CalendarDays, Camera, History, Loader2, Plus, X } from 'lucide-react';
 import { api, compressImage } from '../api';
 import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
 import MultiStudentPicker from '../components/MultiStudentPicker';
@@ -112,10 +112,6 @@ export default function Kejadian({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Input Kejadian &amp; Poin Siswa</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Catat pelanggaran maupun prestasi — poin siswa &amp; status disiplin diperbarui otomatis.
-            Riwayat pencatatan kini tersedia di <b>Dashboard</b>.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-[11.5px] font-semibold text-orange-700">
@@ -128,8 +124,8 @@ export default function Kejadian({ ctx }) {
         </div>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[520px_1fr]">
-        <Card title="Form Input Kejadian" subtitle="Semua kolom bertanda * wajib diisi" className="h-fit">
+      <div className="grid gap-4">
+        <Card title="Form Input Kejadian" className="mx-auto h-fit w-full max-w-3xl">
           {can('kejadian', 'write') ? (
             <form onSubmit={submit} className="space-y-3" data-form="kejadian">
               {/* 1. tanggal & waktu */}
@@ -138,7 +134,7 @@ export default function Kejadian({ ctx }) {
                   <input type="date" className="input" value={form.tanggal} required data-field="tanggal"
                     onChange={e => set({ tanggal: e.target.value })} />
                 </Field>
-                <Field label="Jam Kejadian" hint="Untuk analitik jam rawan">
+                <Field label="Jam Kejadian">
                   <input type="time" className="input" value={form.jam} data-field="jam"
                     onChange={e => set({ jam: e.target.value })} />
                 </Field>
@@ -146,13 +142,11 @@ export default function Kejadian({ ctx }) {
 
               {/* 2. nama siswa (multi) */}
               <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all={false}
-                onChange={ids => set({ siswa_ids: ids })}
-                hint="Bisa menambahkan beberapa siswa sekaligus. Ketik 3 huruf nama/NIS lalu pilih dari daftar." />
+                onChange={ids => set({ siswa_ids: ids })} />
 
               {/* 3. lokasi (dropdown + manual) */}
               <LokasiField label="Lokasi Temuan" list={master.lokasi} value={form.lokasi}
-                onChange={v => set({ lokasi: v })}
-                hint="Pilih “Lainnya” bila lokasi tidak ada di daftar → kolom isian manual muncul otomatis." />
+                onChange={v => set({ lokasi: v })} />
 
               {/* 4. jenis temuan (tombol) */}
               <JenisField value={form.jenis} onChange={v => set({ jenis: v })} />
@@ -160,11 +154,10 @@ export default function Kejadian({ ctx }) {
               {/* 5. kategori (boleh lebih dari satu) */}
               <KategoriField kategori={master.kategori} jenis={form.jenis} value={form.kategori_ids}
                 onChange={v => set({ kategori_ids: v })}
-                required
-                hint="Klik satu atau beberapa kategori — poin dijumlahkan otomatis (bisa pelanggaran + prestasi sekaligus)." />
+                required />
 
               {/* 6. keterangan (opsional) */}
-              <Field label="Keterangan / Kronologi" hint={cfg.wajib_keterangan ? 'Wajib diisi sesuai pengaturan sekolah.' : 'Opsional — boleh dikosongkan.'}>
+              <Field label="Keterangan / Kronologi">
                 <textarea className="input" value={form.keterangan} data-field="keterangan"
                   placeholder={cfg.placeholder_keterangan || 'Kronologi kejadian (opsional)…'}
                   required={!!cfg.wajib_keterangan} onChange={e => set({ keterangan: e.target.value })} />
@@ -172,7 +165,7 @@ export default function Kejadian({ ctx }) {
 
               {/* 7. bukti foto (opsional) */}
               {cfg.tampilkan_bukti ? (
-                <Field label="Bukti Foto (opsional)" hint={`JPG/PNG/WebP — otomatis dikompres (maks ${(Number(boot.settings.upload_max_kb) || 2048) / 1024} MB).`}>
+                <Field label="Bukti Foto (opsional)">
                   <div className="flex items-center gap-2">
                     <label className={cx('btn-ghost flex-1 cursor-pointer', uploading && 'opacity-60')}>
                       {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
@@ -201,32 +194,6 @@ export default function Kejadian({ ctx }) {
           )}
         </Card>
 
-        <Card title="Panduan Pengisian" subtitle="Alur 8 langkah pencatatan kejadian">
-          <ol className="space-y-2 text-[12.5px] leading-relaxed text-slate-600">
-            {[
-              ['Tanggal & Waktu', 'Tanggal otomatis hari ini — ubah bila mencatat kejadian sebelumnya.'],
-              ['Nama Siswa', 'Ketik minimal 3 huruf lalu pilih dari dropdown. Bisa menambahkan lebih dari satu siswa (masal).'],
-              ['Lokasi', 'Pilih dari daftar, atau pilih “Lainnya” untuk menulis lokasi sendiri.'],
-              ['Jenis Temuan', 'Tombol Pelanggaran / Prestasi — daftar kategori menyesuaikan otomatis.'],
-              ['Kategori Poin', 'Bisa memilih BEBERAPA kategori sekaligus; total poin dijumlahkan otomatis.'],
-              ['Keterangan', 'Opsional — tuliskan kronologi bila diperlukan.'],
-              ['Bukti Foto', 'Opsional — foto otomatis dikompres sebelum diunggah.'],
-              ['Simpan', 'Poin siswa langsung diperbarui; riwayat lengkap ada di Dashboard.']
-            ].map(([t, d], i) => (
-              <li key={t} className="flex gap-2.5 rounded-xl border border-slate-100 px-3 py-2">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-orange-100 text-[11.5px] font-extrabold text-orange-700">{i + 1}</span>
-                <span><b className="text-slate-700">{t}</b><span className="block text-[11.5px] text-slate-500">{d}</span></span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11.5px] leading-relaxed text-amber-900">
-            <b>Catatan Wali Kelas:</b> pada menu Input Kejadian, hanya siswa kelas yang Anda ampu yang dapat dicatat.
-            Untuk mencatat siswa kelas lain, gunakan menu <b>Buku Penghubung Digital</b>.
-          </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[11.5px] text-slate-500">
-            <ClipboardList size={13} /> Riwayat pencatatan & jurnal harian ditampilkan khusus di Dashboard.
-          </div>
-        </Card>
       </div>
     </div>
   );

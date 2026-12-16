@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Award, CalendarDays, ChevronLeft, ChevronRight, Loader2, TriangleAlert
+  Award, CalendarDays, Loader2, TriangleAlert
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
 import { Card, Empty, Spinner, StatusBadge, cx, useToast } from '../ui';
+import MonthPicker from '../components/MonthPicker';
 
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const pad = n => String(n).padStart(2, '0');
 const bulanIni = () => {
@@ -14,7 +14,7 @@ const bulanIni = () => {
 };
 
 export default function Kalender({ ctx }) {
-  const { filters, refreshKey, boot } = ctx;
+  const { filters, refreshKey } = ctx;
   const toast = useToast();
   const [bulan, setBulan] = useState(bulanIni());
   const [kelas, setKelas] = useState('');
@@ -50,12 +50,6 @@ export default function Kalender({ ctx }) {
   const maxPel = data?.maxPel || 0;
   const selected = pilih && data?.days[pilih] ? data.days[pilih] : null;
 
-  function geser(delta) {
-    const [y, m] = bulan.split('-').map(Number);
-    const d = new Date(y, m - 1 + delta, 1);
-    setBulan(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`);
-  }
-
   const tone = (day) => {
     if (!day) return '';
     const p = day.pel;
@@ -72,23 +66,14 @@ export default function Kalender({ ctx }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Kalender Kedisiplinan</h2>
-          <p className="text-[12.5px] text-slate-500">
-            Peta kejadian pelanggaran & prestasi per hari. Klik tanggal untuk melihat rincian kejadian.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select className="input !w-auto !py-1.5 text-[12px]" value={kelas} onChange={e => setKelas(e.target.value)}>
             <option value="">Semua kelas</option>
             {(data?.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
           </select>
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
-            <button onClick={() => geser(-1)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Bulan sebelumnya"><ChevronLeft size={15} /></button>
-            <span className="min-w-[130px] text-center text-[12.5px] font-bold text-slate-700">
-              {(() => { const [y, m] = bulan.split('-').map(Number); return `${BULAN[m - 1]} ${y}`; })()}
-            </span>
-            <button onClick={() => geser(1)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Bulan berikutnya"><ChevronRight size={15} /></button>
-          </div>
-          <input type="month" className="input !w-auto !py-1.5 text-[12px]" value={bulan} onChange={e => setBulan(e.target.value || bulanIni())} />
+          <MonthPicker value={bulan} onChange={setBulan} className="w-[180px]"
+            buttonClassName="!w-[180px] !py-1.5 text-[12px]" />
         </div>
       </div>
 
@@ -100,7 +85,7 @@ export default function Kalender({ ctx }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
-        <Card title="Kalender Bulanan" subtitle="Warna makin pekat = makin banyak pelanggaran"
+        <Card title="Kalender Bulanan"
           right={loading ? <Loader2 size={14} className="animate-spin text-slate-400" /> : null}>
           <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] font-bold uppercase tracking-wide text-slate-400">
             {HARI.map(h => <div key={h} className="py-1">{h.slice(0, 3)}</div>)}
@@ -129,7 +114,7 @@ export default function Kalender({ ctx }) {
         </Card>
 
         <Card title={selected ? `Kejadian ${tgl(selected.tanggal, { long: true })}` : 'Rincian Harian'}
-          subtitle={selected ? `${selected.jml} kejadian · ${selected.pel} pelanggaran · ${selected.pres} prestasi` : 'Klik salah satu tanggal pada kalender'}>
+          subtitle={selected ? `${selected.jml} kejadian · ${selected.pel} pelanggaran · ${selected.pres} prestasi` : undefined}>
           {loading ? <Spinner /> : selected ? (
             selected.items.length ? (
               <ul className="max-h-[460px] space-y-2 overflow-y-auto pr-1">
@@ -155,10 +140,7 @@ export default function Kalender({ ctx }) {
             ) : <Empty icon={CalendarDays} title="Tidak ada kejadian" />
           ) : (
             <div className="space-y-2">
-              <Empty icon={CalendarDays} title="Belum ada tanggal dipilih" desc="Klik tanggal pada kalender untuk melihat detail kejadian hari itu." />
-              <p className="rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-500">
-                Periode: {boot.settings.portal_aktif ? 'sesuai tahun pelajaran aktif' : '-'}
-              </p>
+              <Empty icon={CalendarDays} title="Belum ada tanggal dipilih" />
             </div>
           )}
         </Card>

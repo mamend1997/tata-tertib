@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
 import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
+import MonthPicker from '../components/MonthPicker';
 
 /* =====================================================================
    REKAP BULANAN TERPADU (PORTOFOLIO KELAS) — Wali Kelas & Guru BK
@@ -14,10 +15,14 @@ import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
    ===================================================================== */
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
   'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const bulanKini = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
 
 export default function RekapBulanan({ ctx }) {
   const { toast, filters } = ctx;
-  const [bulan, setBulan] = useState(() => new Date().toISOString().slice(0, 7));
+  const [bulan, setBulan] = useState(bulanKini);
   const [kelas, setKelas] = useState('');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -80,7 +85,7 @@ export default function RekapBulanan({ ctx }) {
       <Card>
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Bulan">
-            <input type="month" className="input" value={bulan} onChange={e => setBulan(e.target.value)} data-filter-bulan />
+            <MonthPicker value={bulan} onChange={setBulan} data-filter-bulan />
           </Field>
           <Field label="Kelas">
             <select className="input" value={kelas} onChange={e => setKelas(e.target.value)} data-filter-kelas-bulanan>
@@ -92,7 +97,7 @@ export default function RekapBulanan({ ctx }) {
           </Field>
           <div className="flex items-end gap-2">
             <button className="btn-primary flex-1" onClick={load}><Search size={15} /> Tampilkan</button>
-            <button className="btn-ghost" onClick={() => { setBulan(new Date().toISOString().slice(0, 7)); setKelas(''); }}>
+            <button className="btn-ghost" onClick={() => { setBulan(bulanKini()); setKelas(''); }}>
               <RefreshCw size={14} />
             </button>
           </div>

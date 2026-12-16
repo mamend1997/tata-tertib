@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Activity, MessageCircle, Send, ShieldAlert, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
 import { api, tglPendek } from '../api';
-import { Alert, Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
+import { Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
 
 export default function Deteksi({ ctx }) {
-  const { filters, refreshKey, boot, setPage } = ctx;
+  const { filters, refreshKey } = ctx;
   const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,7 +22,6 @@ export default function Deteksi({ ctx }) {
   }
 
   if (loading && !data) return <Spinner label="Menganalisis peringatan dini…" />;
-  const dini = data?.dini || boot.settings.dini;
   const list = data?.list || [];
   const siaga = list.filter(s => s.level === 'siaga');
   const waspada = list.filter(s => s.level === 'waspada');
@@ -31,11 +30,6 @@ export default function Deteksi({ ctx }) {
     <div className="space-y-4">
       <div>
         <h2 className="text-[19px] font-extrabold text-slate-800">Deteksi Dini Kedisiplinan</h2>
-        <p className="text-[12.5px] text-slate-500">
-          Sistem memantau akumulasi poin pelanggaran <b>{dini.hari} hari terakhir</b> dan memberi peringatan otomatis:
-          <span className="mx-1 badge badge-siaga">SIAGA ≥ {dini.siaga} poin</span>
-          <span className="badge badge-waspada">WASPADA ≥ {dini.waspada} poin</span>
-        </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -53,13 +47,7 @@ export default function Deteksi({ ctx }) {
         </div>
       </div>
 
-      <Alert tone="info" title="Bagaimana peringatan dihitung?">
-        Setiap kejadian pelanggaran pada {dini.hari} hari terakhir dijumlahkan per siswa. Bila totalnya melewati ambang
-        {dini.siaga} poin maka muncul sinyal <b>SIAGA</b>, dan bila melewati {dini.waspada} poin menjadi <b>WASPADA</b>.
-        Ambang dan rentang hari dapat diubah pada menu Pengaturan → Deteksi Dini.
-      </Alert>
-
-      <Card title="Siswa dengan Peringatan Dini" subtitle="Diurutkan dari poin 14 hari terbesar · klik baris untuk membuka Kartu Siswa">
+      <Card title="Siswa dengan Peringatan Dini">
         {list.length ? (
           <div className="tbl-wrap max-h-[54vh]">
             <table className="tbl">
@@ -88,10 +76,10 @@ export default function Deteksi({ ctx }) {
               </tbody>
             </table>
           </div>
-        ) : <Empty icon={ShieldCheck} title="Tidak ada peringatan dini" desc="Tidak ada siswa yang menembus ambang Siaga/Waspada pada periode ini." />}
+        ) : <Empty icon={ShieldCheck} title="Tidak ada peringatan dini" />}
       </Card>
 
-      <Card title="Riwayat Pelanggaran 14 Hari Terakhir" subtitle={`${(data?.riwayat || []).length} kejadian terakhir`}>
+      <Card title="Riwayat Pelanggaran 14 Hari Terakhir">
         {data?.riwayat?.length ? (
           <div className="tbl-wrap max-h-[44vh]">
             <table className="tbl">
@@ -109,7 +97,7 @@ export default function Deteksi({ ctx }) {
               </tbody>
             </table>
           </div>
-        ) : <Empty icon={Activity} title="Belum ada pelanggaran" desc="Tidak ada catatan pelanggaran dalam periode deteksi." />}
+        ) : <Empty icon={Activity} title="Belum ada pelanggaran" />}
       </Card>
 
       <Modal open={!!wa} onClose={() => setWa(null)} title="Peringatan WhatsApp" subtitle={wa ? `Nomor: ${wa.phone}` : ''}

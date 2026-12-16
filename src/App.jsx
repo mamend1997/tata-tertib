@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, BookOpen, CalendarDays, CalendarRange, ChartPie, ChevronDown, ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap,
   HeartHandshake, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, NotebookPen, RefreshCw, Scale, School,
-  ScrollText, Server, Settings, ShieldAlert, ShieldCheck, Sparkles, Trash2, UserCheck, UserCircle, UserCog, UserRound, Users, X, FolderOpen, Copy,
+  ScrollText, Server, Settings, ShieldAlert, ShieldCheck, Sparkles, Trash2, UserCheck, UserCircle, UserCog, UserRound, Users, X, FolderOpen,
   Inbox, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, MousePointerClick, FileSignature, Table2,
   Smartphone, Repeat, UserRoundCheck, FileSpreadsheet, UserPlus, CalendarClock, Activity
 } from 'lucide-react';
@@ -16,7 +16,7 @@ import Portal from './pages/Portal';
 import Login from './pages/Login';
 import Maintenance from './pages/Maintenance';
 import SuperLogin from './pages/SuperLogin';
-import { onPortalPath, portalUrlOf, portalAbsUrl, portalPathOf } from './portalurl';
+import { onPortalPath } from './portalurl';
 import Dashboard from './pages/Dashboard';
 import Kejadian from './pages/Kejadian';
 import Siswa from './pages/Siswa';
@@ -421,15 +421,6 @@ function AdminApp({ daftarAwal = false }) {
     return [...map.entries()];
   })();
 
-  /* tautan portal publik SISWA: selalu dari slug sekolah yang sedang login */
-  const portalHref = portalUrlOf(boot.tenant) || portalUrlOf(settings) || '';
-  const portalLabel = portalPathOf(boot.tenant) || '';
-  const salinPortal = async () => {
-    const abs = portalAbsUrl(boot.tenant);
-    try { await navigator.clipboard.writeText(abs); toast.ok('Tautan portal disalin: ' + abs); }
-    catch (e) { toast.err('Gagal menyalin — salin manual: ' + abs); }
-  };
-
   /* tombol navigasi bawah: dari server (sesuai role & pengaturan admin),
      dengan fallback 3 menu pertama bila data belum tersedia */
   const bottomNav = (() => {
@@ -659,27 +650,6 @@ function AdminApp({ daftarAwal = false }) {
                 <span className="block text-[10px] font-normal text-slate-400">berlaku saat menu samping dilipat</span>
               </span>
             </label>
-          </div>
-          <div className={cx('mt-4 rounded-xl border border-dashed border-orange-200 bg-orange-50/60 p-3', sideCollapsed && !hoverOpen && 'lg:hidden')}>
-            <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-orange-700"><ShieldCheck size={13} /> Portal Siswa</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-600">Bagikan tautan portal agar siswa & orang tua bisa memeriksa poin sendiri tanpa login.</p>
-            {portalHref ? (
-              <>
-                <p className="mt-1.5 break-all rounded-md bg-white/70 px-1.5 py-1 font-mono text-[10px] text-slate-500">{portalLabel}</p>
-                <div className="mt-2 flex gap-1.5">
-                  <a href={portalHref} target="_blank" rel="noreferrer"
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-1.5 text-[11.5px] font-bold text-orange-700 ring-1 ring-orange-200 hover:bg-orange-100">
-                    Buka Portal
-                  </a>
-                  <button type="button" onClick={() => salinPortal()}
-                    className="grid w-8 shrink-0 place-items-center rounded-lg bg-white text-orange-700 ring-1 ring-orange-200 hover:bg-orange-100" title="Salin tautan portal">
-                    <Copy size={13} />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <p className="mt-1.5 rounded-lg bg-white/70 px-2 py-1.5 text-[10.5px] text-slate-500">Slug portal belum diatur.</p>
-            )}
           </div>
           </div>
         </aside>

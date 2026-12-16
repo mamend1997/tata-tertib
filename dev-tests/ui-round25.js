@@ -254,6 +254,12 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector('[data-page="rekap-bulanan"]', { timeout: 20000 });
     await page.waitForTimeout(1200);
     ok('halaman rekap bulanan terbuka', await page.locator('[data-filter-bulan]').count() === 1);
+    await page.click('[data-filter-bulan] [data-month-picker-trigger]');
+    ok('pemilih bulan custom tampil dengan 12 pilihan',
+      await page.locator('[data-month-picker-popover] [data-month-option]').count() === 12);
+    await page.click('[data-month-picker-popover] [aria-pressed="true"]');
+    ok('pemilih bulan menutup setelah pilihan ditetapkan',
+      await page.locator('[data-month-picker-popover]').count() === 0);
     ok('tabel kehadiran & poin tampil', await page.locator('[data-tbl="bulanan-kehadiran"]').count() === 1);
     await page.click('[data-tab-bulanan="asesmen"]');
     await page.waitForTimeout(400);

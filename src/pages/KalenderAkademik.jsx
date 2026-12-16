@@ -4,7 +4,7 @@ import {
   Loader2, Palette, Plus, Printer, RefreshCw, Save, Settings2, Trash2, Upload, X
 } from 'lucide-react';
 import { api, docUrl, openDoc, tgl, hariIni } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
 
 /* =====================================================================
    KALENDER AKADEMIK & HARI EFEKTIF KBM (grid 1 tahun ajaran)
@@ -198,11 +198,6 @@ export default function KalenderAkademik({ ctx }) {
             </span>
             Kalender Akademik &amp; Hari Efektif
           </h2>
-          <p className="mt-1 max-w-3xl text-[12.5px] text-slate-500">
-            Tandai hari libur, jadwal ujian, dan kegiatan sekolah. Pada tanggal bertanda
-            <b> KBM tidak berlaku</b>, jadwal mapel reguler otomatis non-aktif (absensi ditutup,
-            alfa otomatis &amp; pengingat WhatsApp dilewati) — master jadwal mingguan tidak berubah.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-ghost btn-sm" onClick={load}><RefreshCw size={14} /> Muat Ulang</button>
@@ -241,21 +236,11 @@ export default function KalenderAkademik({ ctx }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Hari Efektif KBM" value={ringkas.hari_efektif || 0} sub="hari sekolah tanpa libur/ujian" icon={CheckCircle2} tone="emerald" />
-        <Stat label="Hari Libur Nasional" value={ringkas.libur || 0} sub="tanggal ditandai libur" icon={CalendarOff} tone="rose" />
-        <Stat label="Jadwal Ujian" value={ringkas.ujian || 0} sub="PTS/STS · PAS/SAS · Ujian Sekolah" icon={ClipboardList} tone="violet" />
-        <Stat label="Kegiatan Sekolah" value={ringkas.kegiatan || 0} sub="kegiatan lain yang meniadakan KBM" icon={CalendarClock} tone="sky" />
+        <Stat label="Hari Efektif KBM" value={ringkas.hari_efektif || 0} icon={CheckCircle2} tone="emerald" />
+        <Stat label="Hari Libur Nasional" value={ringkas.libur || 0} icon={CalendarOff} tone="rose" />
+        <Stat label="Jadwal Ujian" value={ringkas.ujian || 0} icon={ClipboardList} tone="violet" />
+        <Stat label="Kegiatan Sekolah" value={ringkas.kegiatan || 0} icon={CalendarClock} tone="sky" />
       </div>
-
-      <Alert tone="info" title={`Tahun Pelajaran ${d?.ta_nama || '-'}`}>
-        {d?.dari && d?.sampai ? <>Rentang kalender <b>{tgl(d.dari)}</b> s.d. <b>{tgl(d.sampai)}</b>. </> : null}
-        Hari sekolah aktif: <b>{(hariAktif || []).map(h => d?.hari_label?.[h] || h).join(', ') || '-'}</b>.
-        Klik tanggal pada grid untuk menandainya.
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11.5px]" data-kal-semester-info>
-          <span>Semester 1: <b>{tgl(semester?.ganjil?.mulai)}</b> s.d. <b>{tgl(semester?.ganjil?.selesai)}</b></span>
-          <span>Semester 2: <b>{tgl(semester?.genap?.mulai)}</b> s.d. <b>{tgl(semester?.genap?.selesai)}</b></span>
-        </div>
-      </Alert>
 
       {!daftar ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

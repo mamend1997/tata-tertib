@@ -39,6 +39,36 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Distribusi Status Disiplin', { timeout: 20000 });
     await page.keyboard.press('Escape');
+    const sidebarText = await page.locator('aside').innerText();
+    ok('kartu Portal Siswa di sidebar dihilangkan',
+      !sidebarText.includes('Bagikan tautan portal') && !sidebarText.includes('Buka Portal'));
+
+    console.log('\n== KALENDER KEDISIPLINAN: PEMILIH BULAN CUSTOM ==');
+    await page.click('aside nav button:has-text("Kalender Disiplin")');
+    await page.waitForSelector('text=Kalender Bulanan', { timeout: 10000 });
+    ok('petunjuk kalender yang diminta dihilangkan',
+      !(await page.locator('main').innerText()).includes('Peta kejadian pelanggaran & prestasi per hari'));
+    await page.click('[data-month-picker-trigger]');
+    ok('pemilih bulan kalender memakai tampilan custom',
+      await page.locator('[data-month-picker-popover] [data-month-option]').count() === 12);
+    await page.click('[data-month-picker-popover] [aria-pressed="true"]');
+    ok('pilihan bulan kalender menutup popover',
+      await page.locator('[data-month-picker-popover]').count() === 0);
+
+    console.log('\n== DETEKSI DINI: PETUNJUK DIHILANGKAN ==');
+    await page.click('aside nav button:has-text("Deteksi Dini")');
+    await page.waitForSelector('text=Siswa dengan Peringatan Dini', { timeout: 10000 });
+    const deteksiText = await page.locator('main').innerText();
+    const deteksiCopy = [
+      'Sistem memantau akumulasi poin pelanggaran',
+      'Bagaimana peringatan dihitung?',
+      'Diurutkan dari poin 14 hari terbesar',
+      'Tidak ada siswa yang menembus ambang Siaga/Waspada pada periode ini.',
+      'kejadian terakhir',
+      'Tidak ada catatan pelanggaran dalam periode deteksi.'
+    ];
+    ok('keterangan deteksi dini yang diminta dihilangkan',
+      deteksiCopy.every(text => !deteksiText.includes(text)));
 
     console.log('\n== INPUT KEJADIAN: URUTAN FIELD & KOMPONEN BARU ==');
     await page.click('aside nav button:has-text("Kejadian")');
@@ -49,7 +79,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await page.locator('[data-jenis-opt="prestasi"]').count()) === 1);
     ok('pemilih siswa multi (chip) tersedia', (await page.locator('[data-multi-picker]').count()) === 1);
     ok('kategori punya kotak pencarian', (await page.locator('[data-kategori-search]').count()) === 1);
-    ok('keterangan ditandai opsional', (await page.locator('text=Opsional — boleh dikosongkan.').count()) > 0);
+    ok('petunjuk pengisian dan kolom panduan dihilangkan',
+      (await page.locator('text=Opsional — boleh dikosongkan.').count()) === 0 &&
+      (await page.locator('text=Panduan Pengisian').count()) === 0);
 
     /* urutan field: tanggal → siswa → lokasi → jenis → kategori */
     const urutan = await page.evaluate(() => {
