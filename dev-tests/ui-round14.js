@@ -45,7 +45,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForSelector('text=Form Input Kejadian');
     ok('komponen kategori ditandai multi', (await page.locator('[data-kategori-multi="1"]').count()) === 1);
 
-    /* pilih dua kategori pelanggaran dari dropdown pencarian */
+    /* pilih dua kategori pelanggaran dari dropdown */
     const kategori = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/kategori');
       const j = await r.json();
@@ -53,10 +53,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     });
     ok('dua kategori pelanggaran tersedia untuk uji', kategori.length === 2, JSON.stringify(kategori));
 
-    await page.fill('[data-kategori-search]', String(kategori[0].nama).slice(0, 4));
-    await page.waitForTimeout(350);
-    ok('dropdown kategori muncul saat mengetik', (await page.locator('[data-kategori-pick]').count()) > 0);
-    await page.locator('[data-kategori-pick="' + kategori[0].id + '"]').first().click();
+    await page.selectOption('[data-kategori-select]', String(kategori[0].id));
     await page.waitForTimeout(250);
     ok('kategori pertama masuk sebagai chip', (await page.locator('[data-kategori-chips] span').count()) >= 1);
 
@@ -76,13 +73,11 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(250);
 
     /* pilih siswa lalu simpan */
-    const nama = await page.evaluate(async () => {
+    const siswa = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?limit=3');
-      return ((await r.json()).rows || [])[0].nama;
+      return ((await r.json()).rows || [])[0];
     });
-    await page.fill('[data-multi-input]', String(nama).slice(0, 3));
-    await page.waitForTimeout(650);
-    await page.locator('[data-pick]').first().click();
+    await page.locator('[data-student-select]').selectOption(String(siswa.id));
     await page.click('[data-save="kejadian"]');
     await page.waitForTimeout(1600);
     ok('tersimpan dengan 2 kategori',

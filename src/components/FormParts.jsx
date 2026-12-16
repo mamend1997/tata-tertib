@@ -141,7 +141,7 @@ export function KategoriField({
         <>
           <Dropdown className="input mt-2" data-kategori-select="1" value=""
             onChange={e => { add(e.target.value); e.target.value = ''; }}>
-            <option value="">Pilih kategori ({hasil.length})</option>
+            <option value="">Pilih kategori</option>
             {hasil.map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin){k.jenis !== jenis ? ` · ${k.jenis}` : ''}</option>)}
           </Dropdown>
           {dipilih.length ? (
@@ -168,7 +168,7 @@ export function KategoriField({
       ) : (
         <Dropdown className="input mt-2" data-kategori-select="1" value={terpilih[0] || ''}
           onChange={e => onChange(e.target.value ? [Number(e.target.value)] : [])} required={!!required}>
-          <option value="">Pilih kategori ({hasil.length})</option>
+          <option value="">Pilih kategori</option>
           {hasil.map(k => <option key={k.id} value={k.id}>{k.nama} ({k.poin} poin)</option>)}
         </Dropdown>
       )}

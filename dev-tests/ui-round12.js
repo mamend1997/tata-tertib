@@ -90,12 +90,15 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ok('jenis temuan berbentuk tombol (bukan dropdown)',
       (await page.locator('[data-jenis-opt="pelanggaran"]').count()) === 1 &&
       (await page.locator('[data-jenis-opt="prestasi"]').count()) === 1);
-    ok('pemilih siswa multi (chip) tersedia', (await page.locator('[data-multi-picker]').count()) === 1);
+    ok('pemilih siswa memakai dropdown dan tetap mendukung multi pilih',
+      (await page.locator('[data-multi-picker]').count()) === 1 &&
+      (await page.locator('[data-student-select]').count()) === 1 &&
+      (await page.locator('[data-multi-input]').count()) === 0);
     ok('kategori hanya memakai satu dropdown tanpa field pencarian terpisah',
       (await page.locator('[data-kategori-search]').count()) === 0 &&
       (await page.locator('[data-kategori-select]').count()) === 1);
     const kategoriPlaceholder = await page.locator('[data-kategori-select] option[value=""]').first().innerText();
-    ok('placeholder dropdown kategori tanpa tanda pisah', /^Pilih kategori(?: \(\d+\))?$/.test(kategoriPlaceholder), kategoriPlaceholder);
+    ok('placeholder dropdown kategori tanpa jumlah kategori', kategoriPlaceholder === 'Pilih kategori', kategoriPlaceholder);
     const dropdownTextPos = await page.evaluate(() => {
       const lokasiSelect = document.querySelector('[data-lokasi-select]');
       const kategoriSelect = document.querySelector('[data-kategori-select]');
@@ -132,16 +135,12 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.fill('[data-lokasi-manual]', 'Belakang Lab Komputer');
 
     console.log('\n== SIMPAN MULTI-SISWA ==');
-    const nama = await page.evaluate(async () => {
+    const siswa = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?limit=5');
-      return ((await r.json()).rows || []).map(s => s.nama);
+      return ((await r.json()).rows || []).map(s => ({ id: s.id, nama: s.nama }));
     });
-    await page.fill('[data-multi-input]', String(nama[0]).slice(0, 3));
-    await page.waitForTimeout(650);
-    await page.locator('[data-pick]').first().click();
-    await page.fill('[data-multi-input]', String(nama[1] || nama[0]).slice(0, 3));
-    await page.waitForTimeout(650);
-    await page.locator('[data-pick]').first().click();
+    await page.locator('[data-student-select]').selectOption(String(siswa[0].id));
+    await page.locator('[data-student-select]').selectOption(String((siswa[1] || siswa[0]).id));
     ok('dua siswa terpilih (chip)', (await page.locator('[data-chip-list] span').count()) >= 2);
     await page.locator('[data-kategori-select]').selectOption({ index: 1 });
     await page.click('[data-save="kejadian"]');
