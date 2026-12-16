@@ -106,6 +106,31 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     const transformOnHover = await timeOption.evaluate(el => getComputedStyle(el).transform);
     ok('angka pada pemilih jam tidak bergerak saat pointer hover', transformBeforeHover === transformOnHover,
       `${transformBeforeHover} → ${transformOnHover}`);
+    const timeOptionBox = await timeOption.boundingBox();
+    await page.mouse.move(timeOptionBox.x + timeOptionBox.width / 2, timeOptionBox.y + timeOptionBox.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(80);
+    const transformOnPress = await timeOption.evaluate(el => getComputedStyle(el).transform);
+    await page.mouse.up();
+    ok('angka pada pemilih jam tidak bergerak saat ditekan', transformBeforeHover === transformOnPress,
+      `${transformBeforeHover} → ${transformOnPress}`);
+    await page.waitForSelector('[data-time-minute-input]');
+    ok('dial menit menampilkan 60 garis penanda', await page.locator('[data-time-minute-tick]').count() === 60);
+    ok('dial menit menyediakan pengaturan presisi dan tombol ±1',
+      await page.locator('[data-time-minute-precision]').count() === 1
+      && await page.locator('[data-time-minute-step="-1"]').count() === 1
+      && await page.locator('[data-time-minute-step="1"]').count() === 1);
+    await page.locator('[data-time-minute-input]').fill('23');
+    await page.locator('[data-time-minute-step="1"]').click();
+    ok('tombol +1 mengubah menit secara presisi', await page.locator('[data-time-minute-input]').inputValue() === '24');
+    await page.locator('[data-time-minute-step="-1"]').click();
+    ok('tombol -1 mengubah menit secara presisi', await page.locator('[data-time-minute-input]').inputValue() === '23');
+    const face = await page.locator('[data-time-clock-face]').boundingBox();
+    const minuteAngle = 37 * 6 - 90;
+    await page.mouse.click(face.x + face.width / 2 + Math.cos(minuteAngle * Math.PI / 180) * face.width * 0.36,
+      face.y + face.height / 2 + Math.sin(minuteAngle * Math.PI / 180) * face.height * 0.36);
+    ok('klik pada dial memilih menit tepat, bukan hanya kelipatan lima',
+      await page.locator('[data-time-minute-marker]').innerText() === '37');
     await page.keyboard.press('Escape');
     const kejadianText = await page.locator('main').innerText();
     ok('judul halaman, info tahun pelajaran, dan tombol Riwayat Aktivitas disembunyikan',

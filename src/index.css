@@ -170,6 +170,18 @@ button:not(:disabled), .btn:not(:disabled), [role="button"] {
 button:not(:disabled):active, .btn:not(:disabled):active, [role="button"]:active {
   transform: translateY(0) scale(.97);
 }
+[data-time-picker-popover] button {
+  transition: none !important;
+}
+[data-time-picker-popover] button:hover,
+[data-time-picker-popover] button:active {
+  transform: none !important;
+}
+[data-time-picker-popover] button[data-time-option],
+[data-time-picker-popover] button[data-time-option]:hover,
+[data-time-picker-popover] button[data-time-option]:active {
+  transform: translate(-50%, -50%) !important;
+}
 
 /* tabel & kartu tidak boleh membuat halaman melebar */
 .min-w-0 { min-width: 0; }
