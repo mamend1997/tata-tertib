@@ -297,7 +297,24 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.fill('input[autocomplete="username"]', 'admin');
     await page.fill('input[type="password"]', 'admin123');
     await page.click('button[type="submit"]');
-    await page.waitForSelector('aside, nav', { timeout: 15000 });
+    await page.waitForSelector('aside nav button[aria-expanded]', { timeout: 15000 });
+    await page.setViewportSize({ width: 1420, height: 940 });
+    await page.evaluate(() => { window.location.hash = '/jadwal'; });
+    await page.waitForSelector('[data-export-trigger="jadwal"]', { timeout: 15000 });
+    ok('tombol Layout Cetak tersedia di sebelah kiri Export',
+      await page.locator('[data-layout-cetak]').count() === 1
+      && await page.evaluate(() => {
+        const layout = document.querySelector('[data-layout-cetak]');
+        const exportButton = document.querySelector('[data-export-trigger="jadwal"]');
+        return !!layout && !!exportButton
+          && !!(layout.compareDocumentPosition(exportButton) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }));
+    ok('Desain Jadwal Pelajaran tidak lagi muncul di sidebar',
+      !/Desain Jadwal Pelajaran/.test(await page.locator('aside').innerText()));
+    await page.click('[data-layout-cetak]');
+    await page.waitForSelector('[data-page="desain-jadwal"]', { timeout: 15000 });
+    ok('tombol Layout Cetak membuka halaman pengaturan desain jadwal',
+      await page.locator('[data-page="desain-jadwal"]').count() === 1);
     for (const p of ['#/desain_jadwal', '#/asesmen_soal', '#/bk_layanan', '#/jadwal']) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(BASE + '/' + p);

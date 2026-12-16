@@ -424,6 +424,7 @@ function AdminApp({ daftarAwal = false }) {
   const groups = (() => {
     const map = new Map();
     for (const f of boot.features || []) {
+      if (f.key === 'desain_jadwal') continue;
       const item = navItems.find(n => n.key === f.key);
       if (!item) continue;
       if (!map.has(f.grup)) map.set(f.grup, []);

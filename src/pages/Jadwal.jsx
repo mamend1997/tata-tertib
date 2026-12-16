@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle, CalendarDays, CalendarRange, CheckCircle2, Copy, Download, ExternalLink, FileSpreadsheet,
-  Info, Link2, Loader2, Lock, Pencil, Plus, Printer, RefreshCw, Repeat, Search, ShieldCheck, Sparkles, Table2, Trash2, Upload, Users, X
+  FileSignature, Info, Link2, Loader2, Lock, Pencil, Plus, Printer, RefreshCw, Repeat, Search, ShieldCheck, Sparkles, Table2, Trash2, Upload, Users, X
 } from 'lucide-react';
 import { api, tgl } from '../api';
 import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
@@ -163,6 +163,11 @@ export default function Jadwal({ ctx }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {can('jadwal', 'write') ? <button className="btn-ghost" onClick={() => setImportOpen(true)} data-open-import><Upload size={15} /> Impor Jadwal</button> : null}
+          {can('desain_jadwal', 'view') ? (
+            <button className="btn-ghost" onClick={() => ctx.setPage('desain_jadwal')} data-layout-cetak>
+              <FileSignature size={15} /> Layout Cetak
+            </button>
+          ) : null}
           <ExportMenu data-export-menu="jadwal" items={[
             {
               key: 'excel', label: 'Export Excel', icon: FileSpreadsheet, download: true,
