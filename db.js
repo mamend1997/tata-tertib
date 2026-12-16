@@ -1253,12 +1253,12 @@ const DEFAULT_PERMS = {
   },
   guru_umum: {
     view: ['dashboard', 'kejadian', 'kalender', 'deteksi', 'jurnal', 'analitik', 'siswa', 'kelas', 'laporan', 'jadwal', 'absensi_guru', 'absensi_siswa',
-      'rekap_absensi_guru', 'guru_pengganti', 'bk_layanan', 'aduan'],
+      'kalender_akademik', 'rekap_absensi_guru', 'guru_pengganti', 'bk_layanan', 'aduan'],
     write: ['kejadian', 'jurnal', 'absensi_guru', 'absensi_siswa', 'aduan']
   },
   tu: {
     view: ['dashboard', 'kejadian', 'kalender', 'deteksi', 'jurnal', 'analitik', 'siswa', 'kelas', 'laporan', 'jadwal', 'absensi_guru', 'absensi_siswa',
-      'rekap_absensi_guru', 'rekap_absensi_siswa'],
+      'kalender_akademik', 'rekap_absensi_guru', 'rekap_absensi_siswa'],
     write: ['kejadian', 'jurnal']
   }
 };
@@ -1266,7 +1266,6 @@ const DEFAULT_PERMS = {
 const DEFAULT_NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
   { key: 'kejadian', label: 'Kejadian & Poin', icon: 'ClipboardList' },
-  { key: 'jurnal', label: 'Buku Penghubung', icon: 'NotebookPen' },
   { key: 'kalender', label: 'Kalender Disiplin', icon: 'CalendarDays' },
   { key: 'deteksi', label: 'Deteksi Dini', icon: 'ShieldAlert' },
   { key: 'absensi_guru', label: 'Absensi Guru Mapel', icon: 'UserCheck' },
@@ -1576,16 +1575,15 @@ function jurnalConfig() {
    urutan & visibilitasnya disimpan pada setting `bottom_nav` (JSON per role).
    ===================================================================== */
 const BOTTOM_NAV_DEFAULT = {
-  /* WAJIB (permintaan sekolah): Guru Mata Pelajaran → Input Kejadian ·
-     Absensi Guru Mapel (tengah/fokus) · Buku Penghubung */
-  guru: ['kejadian', 'absensi_guru', 'jurnal'],
-  guru_umum: ['kejadian', 'absensi_guru', 'jurnal'],
-  wali_kelas: ['kejadian', 'absensi_guru', 'jurnal'],
-  guru_bk: ['dashboard', 'bk_layanan', 'jurnal'],
+  /* Input Kejadian dan Absensi Guru menjadi akses utama guru di ponsel. */
+  guru: ['kejadian', 'absensi_guru'],
+  guru_umum: ['kejadian', 'absensi_guru'],
+  wali_kelas: ['kejadian', 'absensi_guru'],
+  guru_bk: ['dashboard', 'bk_layanan'],
   kesiswaan: ['dashboard', 'absensi_guru', 'absensi_siswa', 'kejadian', 'tindak_lanjut'],
   wakasek_kurikulum: ['dashboard', 'absensi_guru', 'absensi_siswa', 'laporan'],
   kepala_sekolah: ['dashboard', 'absensi_guru', 'absensi_siswa', 'laporan', 'deteksi'],
-  tu: ['dashboard', 'kejadian', 'jurnal'],
+  tu: ['dashboard', 'kejadian'],
   admin: ['dashboard', 'kejadian', 'laporan']
 };
 const BOTTOM_NAV_MAX = 5;
@@ -1597,7 +1595,7 @@ function bottomNavConfig() {
     const raw = Array.isArray(saved[role]) ? saved[role] : null;
     const list = (raw || BOTTOM_NAV_DEFAULT[role] || [])
       .map(k => String(k || '').trim())
-      .filter(k => FEATURES.some(f => f.key === k));
+      .filter(k => k !== 'jurnal' && FEATURES.some(f => f.key === k));
     out[role] = [...new Set(list)].slice(0, BOTTOM_NAV_MAX);
   }
   return out;
@@ -1628,7 +1626,7 @@ function setBottomNav(role, keys) {
   const cfg = jsonSetting('bottom_nav', {}) || {};
   const list = (Array.isArray(keys) ? keys : [])
     .map(k => String(k || '').trim())
-    .filter(k => FEATURES.some(f => f.key === k));
+    .filter(k => k !== 'jurnal' && FEATURES.some(f => f.key === k));
   cfg[role] = [...new Set(list)].slice(0, BOTTOM_NAV_MAX);
   setSetting('bottom_nav', JSON.stringify(cfg));
   return true;

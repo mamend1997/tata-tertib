@@ -354,7 +354,7 @@ function AdminApp({ daftarAwal = false }) {
 
   const navItems = useMemo(() => {
     const nav = boot?.settings?.nav || [];
-    return nav.filter(n => !n.hidden && !['nav_mobile', 'feedback_admin'].includes(n.key) && can(n.key, 'view')
+    return nav.filter(n => !n.hidden && !['nav_mobile', 'feedback_admin', 'jurnal'].includes(n.key) && can(n.key, 'view')
       && (!['absensi_guru', 'absensi_siswa'].includes(n.key) || boot?.absensi_menu_visible));
   }, [boot, can]);
 
@@ -466,7 +466,7 @@ function AdminApp({ daftarAwal = false }) {
   const bottomNav = (() => {
     const dariServer = Array.isArray(boot.bottom_nav) ? boot.bottom_nav : [];
     const tersedia = dariServer.length ? dariServer : navItems.map(n => ({ key: n.key, label: n.label, icon: n.icon }));
-    return tersedia.filter(n => !['nav_mobile', 'feedback_admin'].includes(n.key)
+    return tersedia.filter(n => !['nav_mobile', 'feedback_admin', 'jurnal'].includes(n.key)
       && (!['absensi_guru', 'absensi_siswa'].includes(n.key) || boot.absensi_menu_visible));
   })();
 

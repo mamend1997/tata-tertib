@@ -46,12 +46,27 @@ const BULAN = TODAY.slice(0, 7);
 
   try {
     await page.goto(BASE + '/');
+    ok('judul halaman login menyambut di EduPoin',
+      (await page.locator('h2').first().innerText()) === 'Selamat Datang di EduPoin');
+    ok('tombol pendaftaran sekolah tampil di bawah tombol masuk',
+      (await page.locator('[data-register-school]').innerText()).includes('Daftarkan Sekolah Anda'));
+    const eye = page.locator('button[aria-label="Tampilkan kata sandi"]');
+    const eyeBefore = await eye.boundingBox();
+    await eye.click();
+    const eyeAfter = await page.locator('button[aria-label="Sembunyikan kata sandi"]').boundingBox();
+    ok('ikon mata tetap diam tanpa animasi saat kata sandi ditampilkan',
+      !!eyeBefore && !!eyeAfter && eyeBefore.x === eyeAfter.x && eyeBefore.y === eyeAfter.y
+        && (await page.locator('button[aria-label="Sembunyikan kata sandi"]').evaluate(el => getComputedStyle(el).animationName)) === 'none');
+    await page.locator('button[aria-label="Sembunyikan kata sandi"]').click();
     await page.fill('input[placeholder*="kode sekolah" i]', KODE);
     await page.fill('input[autocomplete="username"]', 'admin');
     await page.fill('input[type="password"]', 'admin123');
     await page.click('button[type="submit"]');
     await page.waitForSelector('aside, nav', { timeout: 20000 });
     await page.waitForTimeout(900);
+    ok('Buku Penghubung tidak lagi muncul di navigasi',
+      (await page.locator('[data-bottom-nav-item="jurnal"]').count()) === 0
+        && (await page.locator('aside button').filter({ hasText: 'Buku Penghubung' }).count()) === 0);
 
     /* siapkan data: pengaturan jadwal + 2 slot (2 mapel) */
     const setup = await page.evaluate(async ({ today }) => {
@@ -189,7 +204,8 @@ const BULAN = TODAY.slice(0, 7);
     const kalApi = await page.evaluate(async () => (await (await fetch('/api/kalender-akademik', { credentials: 'same-origin' })).json()));
     const adaUjian = (kalApi.rows || []).find(r => r.tanggal === new Date().toISOString().slice(0, 10));
     ok('tanggal berhasil ditandai dari grid', !!(kalApi.rows || []).find(r => r.kategori === 'ujian'), JSON.stringify((kalApi.rows || []).slice(0, 2)));
-    ok('komponen hari pada grid berubah warna kategori', (await page.locator(`[data-day="${TODAY}"].bg-violet-100`).count()) === 1);
+    const warnaHariUjian = await page.locator(`[data-day="${TODAY}"]`).evaluate(el => getComputedStyle(el).backgroundColor);
+    ok('komponen hari pada grid berubah warna kategori', warnaHariUjian === 'rgb(237, 233, 254)', warnaHariUjian);
     /* tandai massal */
     await page.click('[data-tandai-massal]');
     await page.waitForSelector('[data-massal-dari]', { timeout: 10000 });

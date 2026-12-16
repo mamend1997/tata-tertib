@@ -1239,10 +1239,17 @@ get('/api/form-master', (req, res) => {
 });
 
 get('/api/siswa-options', (req, res, q) => {
-  const user = guard(req, res, 'kejadian', 'view'); if (!user) return;
-  /* all=1 → seluruh siswa (dipakai Buku Penghubung / Tindak Lanjut / WhatsApp masal,
-     di mana wali kelas memang boleh mencatat siswa kelas lain). Input Kejadian tetap dibatasi. */
-  const semua = String(q.all || '') === '1' && (dbm.can(user, 'jurnal', 'view') || dbm.can(user, 'tindak_lanjut', 'view'));
+  const session = sessionFrom(req);
+  if (!session) return fail(res, 401, 'Sesi berakhir. Silakan masuk kembali.');
+  const user = session.user;
+  const bolehKejadian = dbm.can(user, 'kejadian', 'view') || dbm.can(user, 'kejadian', 'write');
+  const bolehJurnal = dbm.can(user, 'jurnal', 'view') || dbm.can(user, 'jurnal', 'write');
+  const bolehTindakLanjut = dbm.can(user, 'tindak_lanjut', 'view') || dbm.can(user, 'tindak_lanjut', 'write');
+  if (!bolehKejadian && !bolehJurnal && !bolehTindakLanjut) {
+    return fail(res, 403, 'Anda tidak memiliki izin melihat daftar siswa.');
+  }
+  /* Input Kejadian membutuhkan seluruh siswa, termasuk bagi wali kelas. */
+  const semua = String(q.all || '') === '1' && (bolehKejadian || bolehJurnal || bolehTindakLanjut);
   const scope = semua ? null : dbm.scopeWali(user);
   const kw = String(q.q || '').trim().toLowerCase();
   const kelasId = numOr(q.kelas);
@@ -1257,7 +1264,8 @@ get('/api/siswa-options', (req, res, q) => {
     sql += ' AND (lower(s.nama) LIKE ? OR lower(COALESCE(s.nis,\'\')) LIKE ? OR lower(COALESCE(s.nisn,\'\')) LIKE ? OR lower(COALESCE(k.nama,\'\')) LIKE ?)';
     args.push('%' + kw + '%', '%' + kw + '%', '%' + kw + '%', '%' + kw + '%');
   }
-  sql += ' ORDER BY k.urut, k.nama, s.nama LIMIT ' + limit;
+  sql += ' ORDER BY k.urut, k.nama, s.nama';
+  if (!semua) sql += ' LIMIT ' + limit;
   const rows = db.prepare(sql).all(...args);
   json(res, 200, { ok: true, rows, total: rows.length, q: kw });
 });
@@ -1853,13 +1861,6 @@ post('/api/kejadian/save', async (req, res) => {
   const daftar = ids.map(id => db.prepare('SELECT * FROM siswa WHERE id=?').get(id)).filter(Boolean);
   if (!daftar.length) return fail(res, 404, 'Siswa tidak ditemukan.');
   if (daftar.length !== ids.length) return fail(res, 404, 'Sebagian siswa tidak ditemukan.');
-
-  /* ---------- wali kelas: hanya siswa kelas yang diampu (menu Input Kejadian) ---------- */
-  const scope = dbm.scopeWali(user);
-  if (scope) {
-    const luar = daftar.filter(s => !scope.includes(s.kelas_id));
-    if (luar.length) return fail(res, 403, `Anda hanya dapat mencatat siswa kelas yang Anda ampu sebagai wali kelas (${luar.map(s => s.nama).join(', ')} di luar kelas Anda). Gunakan menu Buku Penghubung untuk mencatat siswa kelas lain.`);
-  }
 
   /* ---------- kategori: boleh LEBIH DARI SATU dalam satu kejadian ----------
      Setiap pasangan (siswa × kategori) dicatat sebagai satu baris kejadian,

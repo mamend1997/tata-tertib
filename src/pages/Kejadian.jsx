@@ -128,7 +128,7 @@ export default function Kejadian({ ctx }) {
               </div>
 
               {/* 2. nama siswa (multi) */}
-              <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all={false}
+              <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all
                 onChange={ids => set({ siswa_ids: ids })} dropdown />
 
               {/* 3. lokasi (dropdown + manual) */}

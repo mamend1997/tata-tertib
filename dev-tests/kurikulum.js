@@ -64,8 +64,17 @@ const BULAN_INI = TODAY.slice(0, 7);
     await login('admin', 'admin123');
     ok('login admin', !!cookie, KODE);
 
+    let r;
+    const siswaAdmin = await req('/api/siswa-options?all=1&limit=1');
+    await login('wali1', 'wali123');
+    r = await req('/api/siswa-options?all=1&limit=1');
+    ok('wali kelas mendapat daftar siswa seluruh sekolah tanpa batas limit',
+      r.status === 200 && r.body.rows.length === siswaAdmin.body.rows.length,
+      `${r.body?.rows?.length} / ${siswaAdmin.body?.rows?.length}`);
+    await login('admin', 'admin123');
+
     /* ---------------- pengaturan jadwal dasar ---------------- */
-    let r = await req('/api/jadwal/pengaturan', {
+    r = await req('/api/jadwal/pengaturan', {
       method: 'POST',
       body: {
         hari: [HARI], max_jam: 8,
@@ -246,6 +255,13 @@ const BULAN_INI = TODAY.slice(0, 7);
     ok('statistik ujian bertambah', Number(r.body.ringkas.ujian) >= 1, JSON.stringify(r.body.ringkas));
     ok('hari efektif berkurang', Number(r.body.ringkas.hari_efektif) < efektifAwal,
       `${efektifAwal} → ${r.body.ringkas.hari_efektif}`);
+
+    await login('guruumum', 'guruumum123');
+    r = await req('/api/kalender-akademik');
+    ok('akun guru umum melihat kalender yang disimpan admin',
+      r.status === 200 && (r.body.rows || []).some(x => x.tanggal === TODAY && x.judul === 'PAS Uji'),
+      r.body?.error || JSON.stringify(r.body?.rows?.length));
+    await login('admin', 'admin123');
 
     /* SINKRONISASI: tanggal libur/ujian → absensi ditutup */
     r = await req('/api/absensi-guru?tanggal=' + TODAY);

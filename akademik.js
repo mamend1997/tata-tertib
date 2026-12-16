@@ -5110,7 +5110,7 @@ ${isi}
 
   /** kalender akademik: daftar + statistik hari efektif */
   get('/api/kalender-akademik', (req, res, q) => {
-    const user = guard(req, res, 'jadwal', 'view'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'view'); if (!user) return;
     const taId = taOf(q);
     const ta = dbm.tahunById(taId) || {};
     const dari = /^\d{4}-\d{2}-\d{2}$/.test(String(q.dari || '')) ? String(q.dari) : (ta.tanggal_mulai || '');
@@ -5156,7 +5156,7 @@ ${isi}
 
   /** simpan tanggal kalender (satuan atau massal per rentang & hari) */
   post('/api/kalender-akademik/save', async (req, res) => {
-    const user = guard(req, res, 'jadwal', 'write'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'write'); if (!user) return;
     const b = await readBody(req);
     const taId = taOf(b);
     const kategori = dbm.KALENDER_KATEGORI.some(k => k.key === b.kategori) ? String(b.kategori) : 'libur';
@@ -5202,7 +5202,7 @@ ${isi}
 
   /** hapus tanggal kalender (satuan / rentang / semua pada rentang) */
   post('/api/kalender-akademik/delete', async (req, res) => {
-    const user = guard(req, res, 'jadwal', 'delete'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'delete'); if (!user) return;
     const b = await readBody(req);
     const TGL = /^\d{4}-\d{2}-\d{2}$/;
     if (Number(b.id)) {
@@ -5224,7 +5224,7 @@ ${isi}
 
   /* ---------- PENGATURAN KALENDER: rentang semester, warna, pengawas ---------- */
   post('/api/kalender-akademik/pengaturan', async (req, res) => {
-    const user = guard(req, res, 'jadwal', 'write'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'write'); if (!user) return;
     const b = await readBody(req);
     const TGL = /^\d{4}-\d{2}-\d{2}$/;
     const teks = (v, maks = 120) => String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, maks);
@@ -5607,14 +5607,14 @@ ${isi}
 </body></html>`;
   }
   get('/api/kalender-akademik/cetak', (req, res, q) => {
-    const user = guard(req, res, 'jadwal', 'view'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'view'); if (!user) return;
     const html = kalenderCetakHtml(q);
     dbm.logAudit(user, 'CETAK', 'jadwal', `Cetak kalender akademik (semester ${q.semester || 'semua'})`, ipOf(req));
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(html);
   });
   get('/api/kalender-akademik/export', (req, res, q) => {
-    const user = guard(req, res, 'jadwal', 'view'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'view'); if (!user) return;
     const d = kalenderDokumen(q);
     const rows = [];
     rows.push([{ v: (d.st.sekolah_nama || '').toUpperCase(), bold: true }]);
@@ -5652,7 +5652,7 @@ ${isi}
     res.end(buf);
   });
   get('/api/kalender-akademik/word', (req, res, q) => {
-    const user = guard(req, res, 'jadwal', 'view'); if (!user) return;
+    const user = guard(req, res, 'kalender_akademik', 'view'); if (!user) return;
     const d = kalenderDokumen(q);
     const esc = lib.esc;
     const kalMap = new Map(d.rows.map(r => [String(r.tanggal), r]));

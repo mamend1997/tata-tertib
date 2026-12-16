@@ -137,7 +137,7 @@ export default function Login({ onDone, initialMode = 'login' }) {
           </div>
 
           <div className="card p-6 sm:p-7">
-            <h2 className="text-[19px] font-extrabold text-slate-800">Masuk ke Dashboard Sekolah</h2>
+            <h2 className="text-[19px] font-extrabold text-slate-800">Selamat Datang di EduPoin</h2>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>
@@ -163,8 +163,9 @@ export default function Login({ onDone, initialMode = 'login' }) {
                   <Lock size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input className="input pl-9 pr-10" type={show ? 'text' : 'password'} value={form.password}
                     autoComplete="current-password" onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="••••••••" />
-                  <button type="button" onClick={() => setShow(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
-                    {show ? <EyeOff size={15} /> : <Eye size={15} />}
+                  <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition-none hover:bg-slate-100">
+                    {show ? <EyeOff size={15} className="shrink-0" /> : <Eye size={15} className="shrink-0" />}
                   </button>
                 </div>
               </div>
@@ -176,6 +177,20 @@ export default function Login({ onDone, initialMode = 'login' }) {
               </button>
             </form>
 
+            {P.pendaftaran_aktif !== false ? (
+              <div className="mt-5">
+                <div className="mb-3 flex items-center gap-2 text-[12px] text-slate-400">
+                  <span className="h-px flex-1 bg-slate-200" />
+                  <span>Belum punya akun?</span>
+                  <span className="h-px flex-1 bg-slate-200" />
+                </div>
+                <button type="button" onClick={() => setMode('daftar')}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-[14px] font-semibold text-slate-700 transition-none hover:bg-slate-50"
+                  data-register-school>
+                  <User size={16} className="shrink-0" /> Daftarkan Sekolah Anda
+                </button>
+              </div>
+            ) : null}
           </div>
           <p className="mt-5 text-center text-[11.5px] text-slate-400">{copyright}</p>
         </div>

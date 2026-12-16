@@ -895,12 +895,10 @@ function LokasiSanksi({ ctx, readOnly }) {
   const [lokasi, setLokasi] = useState([]);
   const [baru, setBaru] = useState('');
   const [rules, setRules] = useState([]);
-  const [jc, setJc] = useState({ wajib_lokasi: 0, auto_poin: 1, tampil_dashboard: 1 });
 
   useEffect(() => {
     setLokasi([...(s.lokasi || [])]);
     setRules((s.sanksi_rules || []).map(r => ({ ...r })));
-    setJc({ wajib_lokasi: 0, auto_poin: 1, tampil_dashboard: 1, ...(s.jurnal_config || {}) });
   }, [s]);
 
   function tambahLokasi() {
@@ -924,14 +922,13 @@ function LokasiSanksi({ ctx, readOnly }) {
   async function simpan() {
     await save({
       lokasi_list: JSON.stringify(lokasi),
-      sanksi_rules: JSON.stringify(rules),
-      jurnal_config: jc
-    }, 'Lokasi kejadian, aturan sanksi & pengaturan buku penghubung disimpan.');
+      sanksi_rules: JSON.stringify(rules)
+    }, 'Lokasi kejadian dan aturan sanksi disimpan.');
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card title="Daftar Lokasi Kejadian" subtitle="Pilihan lokasi pada form input kejadian & buku penghubung">
+      <Card title="Daftar Lokasi Kejadian" subtitle="Pilihan lokasi pada form input kejadian">
         <div className="mb-3 flex gap-2">
           <input className="input" placeholder="Nama lokasi baru, mis. Masjid / Lapangan" value={baru}
             disabled={readOnly} onChange={e => setBaru(e.target.value)}
@@ -989,24 +986,6 @@ function LokasiSanksi({ ctx, readOnly }) {
           </div>
         </Card>
 
-        <Card title="Buku Penghubung Digital" subtitle="Pengaturan modul pencatatan cepat guru piket / TU">
-          <div className="space-y-2">
-            {[
-              ['auto_poin', 'Temuan langsung membuat transaksi poin', 'Jika dimatikan, jurnal hanya mencatat temuan tanpa mengubah poin siswa.'],
-              ['wajib_lokasi', 'Lokasi wajib diisi saat mencatat temuan', 'Membantu kelengkapan analitik lokasi rawan.'],
-              ['tampil_dashboard', 'Tampilkan ringkasan jurnal di dashboard', 'Menampilkan jumlah temuan hari ini.']
-            ].map(([k, t, d]) => (
-              <label key={k} className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-100 px-3 py-2.5">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600" checked={!!jc[k]} disabled={readOnly}
-                  onChange={e => setJc(v => ({ ...v, [k]: e.target.checked ? 1 : 0 }))} />
-                <span>
-                  <span className="block text-[12.5px] font-semibold text-slate-700">{t}</span>
-                  <span className="block text-[11px] text-slate-500">{d}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </Card>
 
         {!readOnly ? <button className="btn-primary w-full" onClick={simpan} disabled={busy}>
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Simpan Lokasi &amp; Sanksi
