@@ -200,7 +200,7 @@ export default function TimePicker({ value = '', onChange, className, disabled, 
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-[2px] origin-left rounded-full bg-orange-500"
               style={{ width: handRadius, transform: `rotate(${handAngle}deg)` }} />
             {part === 'minute' ? (
-              <span className="pointer-events-none absolute z-10 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-orange-600 text-[13px] font-bold text-white shadow-soft"
+              <span className="pointer-events-none absolute z-40 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-orange-600 text-[13px] font-bold text-white shadow-soft"
                 style={minuteMarker} data-time-minute-marker>
                 {pad(draftMinute)}
               </span>
@@ -209,6 +209,10 @@ export default function TimePicker({ value = '', onChange, className, disabled, 
             {values.map(item => {
               const x = dialCenter + Math.cos(item.angle) * item.radius;
               const y = dialCenter + Math.sin(item.angle) * item.radius;
+              const minuteDistance = Math.abs(draftMinute - item.value);
+              const coveredByMinuteMarker = part === 'minute'
+                && Math.min(minuteDistance, 60 - minuteDistance) <= 2;
+              if (coveredByMinuteMarker) return null;
               const active = part === 'hour' && draftHour === item.value;
               return (
                 <button key={item.value} type="button"

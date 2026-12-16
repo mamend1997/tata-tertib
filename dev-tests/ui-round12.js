@@ -120,6 +120,10 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       await page.locator('[data-time-minute-precision]').count() === 1
       && await page.locator('[data-time-minute-step="-1"]').count() === 1
       && await page.locator('[data-time-minute-step="1"]').count() === 1);
+    await page.locator('[data-time-minute-input]').fill('25');
+    ok('angka menit di bawah penanda aktif tidak tampil ganda',
+      await page.locator('[data-time-minute-marker]').innerText() === '25'
+      && await page.locator('[data-time-option="25"]').count() === 0);
     await page.locator('[data-time-minute-input]').fill('23');
     await page.locator('[data-time-minute-step="1"]').click();
     ok('tombol +1 mengubah menit secara presisi', await page.locator('[data-time-minute-input]').inputValue() === '24');

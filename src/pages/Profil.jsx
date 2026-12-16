@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  BadgeCheck, Camera, Eye, EyeOff, IdCard, KeyRound, Loader2, Save, ShieldCheck, Trash2, UserCircle
+  BadgeCheck, Camera, Eye, EyeOff, IdCard, Loader2, Save, ShieldCheck, Trash2
 } from 'lucide-react';
 import { api, compressImage } from '../api';
-import { Alert, Avatar, Card, Field, useToast } from '../ui';
+import { Avatar, Card, Field, useToast } from '../ui';
 
-export default function Profil({ ctx }) {
+export default function Profil({ ctx, hideTitle = false }) {
   const { boot, reloadBoot } = ctx;
   const toast = useToast();
   const u = boot.user;
@@ -58,9 +58,11 @@ export default function Profil({ ctx }) {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Profil Akun</h2>
-      </div>
+      {!hideTitle ? (
+        <div>
+          <h2 className="text-[19px] font-extrabold text-slate-800">Profil Akun</h2>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[340px_1fr]">
         <Card title="Kartu Identitas" subtitle="Tampil pada header aplikasi">
@@ -86,7 +88,6 @@ export default function Profil({ ctx }) {
               <button type="button" onClick={() => { setF(v => ({ ...v, foto: '' })); if (fileRef.current) fileRef.current.value = ''; }}
                 className="btn-danger btn-sm w-full"><Trash2 size={13} /> Hapus foto</button>
             ) : null}
-            <p className="text-[11px] leading-snug text-slate-400">Foto otomatis dikompres ke 512 px dan disimpan melalui penyimpanan media sekolah.</p>
           </div>
         </Card>
 
@@ -127,9 +128,6 @@ export default function Profil({ ctx }) {
               <input type="checkbox" className="h-3.5 w-3.5 accent-orange-600" checked={show} onChange={e => setShow(e.target.checked)} />
               {show ? <Eye size={13} /> : <EyeOff size={13} />} Tampilkan kata sandi
             </label>
-            <Alert tone="info" title="Keamanan akun">
-              Gunakan kombinasi huruf, angka, dan simbol. Kata sandi baru langsung berlaku pada login berikutnya.
-            </Alert>
           </Card>
 
           <div className="flex flex-wrap justify-end gap-2">

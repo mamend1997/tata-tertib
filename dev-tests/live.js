@@ -67,9 +67,12 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ok('import akun guru + hapus masal', (await p.locator('button:has-text("Import Akun Guru")').count()) > 0 &&
       (await p.locator('button:has-text("Hapus Masal")').count()) > 0);
     // Profil
-    await p.click('aside button:has-text("Profil Akun")');
+    await p.click('[data-user-menu-toggle]');
+    await p.click('[data-profile-open]');
     await p.waitForSelector('text=Kartu Identitas');
-    ok('halaman profil akun', (await p.locator('text=Ubah Kata Sandi').count()) > 0);
+    ok('pop-up profil akun',
+      (await p.locator('[data-modal-title="Profil Akun"]').locator('text=Ubah Kata Sandi').count()) > 0);
+    await p.locator('[data-modal-title="Profil Akun"] button[aria-label="Tutup"]').click();
     // Pengaturan: wakasek + lokasi & sanksi
     await p.click('aside nav button:has-text("Pengaturan")');
     await p.waitForTimeout(600);

@@ -10,7 +10,7 @@ import {
 import { api } from './api';
 import { applyTheme } from './theme';
 import { setFavicon } from './branding';
-import { Avatar, Spinner, StatusBadge, ToastProvider, cx, useToast } from './ui';
+import { Avatar, Modal, Spinner, StatusBadge, ToastProvider, cx, useToast } from './ui';
 import GuideHighlight from './components/GuideHighlight';
 import HelpChatWidget from './components/HelpChatWidget';
 import Portal from './pages/Portal';
@@ -214,6 +214,7 @@ function AdminApp({ daftarAwal = false }) {
   });
   const [navOpen, setNavOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [filters, setFilters] = useState(() => {
     try { return JSON.parse(localStorage.getItem('stt:filters') || '{}'); } catch (e) { return {}; }
   });
@@ -525,7 +526,9 @@ function AdminApp({ daftarAwal = false }) {
             </div>
 
             <div className="relative">
-              <button onClick={() => { setUserOpen(v => !v); setNotificationsOpen(false); }} className="flex items-center gap-2 rounded-xl bg-white/15 py-1 pl-1 pr-2.5 ring-1 ring-white/20 transition hover:bg-white/25">
+              <button onClick={() => { setUserOpen(v => !v); setNotificationsOpen(false); }}
+                aria-label="Menu akun" aria-expanded={userOpen} data-user-menu-toggle
+                className="flex items-center gap-2 rounded-xl bg-white/15 py-1 pl-1 pr-2.5 ring-1 ring-white/20 transition hover:bg-white/25">
                 <Avatar nama={boot.user.nama} src={boot.user.foto} size={28} />
                 <span className="block text-left">
                   <span className="block max-w-[86px] truncate text-[11px] font-bold leading-tight sm:max-w-[130px] sm:text-[12px]">{boot.user.nama}</span>
@@ -540,7 +543,8 @@ function AdminApp({ daftarAwal = false }) {
                     <p className="text-[11.5px] text-slate-500">{boot.user.jabatan || boot.user.role_label}</p>
                     {boot.user.nip ? <p className="text-[11px] text-slate-400">NIP. {boot.user.nip}</p> : null}
                   </div>
-                  <button onClick={() => { setUserOpen(false); setPage('profil'); }} className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-semibold hover:bg-slate-50">
+                  <button onClick={() => { setUserOpen(false); setProfileOpen(true); }} data-profile-open
+                    className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-semibold hover:bg-slate-50">
                     <UserCircle size={15} className="text-orange-500" /> Profil Akun
                   </button>
                   <button onClick={logout} className="flex w-full items-center gap-2 border-t border-slate-100 px-3.5 py-2.5 text-left text-[12.5px] font-semibold text-rose-600 hover:bg-rose-50">
@@ -661,10 +665,13 @@ function AdminApp({ daftarAwal = false }) {
                     <span className={cx('min-w-0 flex-1 truncate text-left', sideCollapsed && 'lg:hidden')}>{grup}</span>
                     <ChevronDown size={12} className={cx('shrink-0 transition-transform', showItems && 'rotate-180', sideCollapsed && 'lg:hidden')} />
                   </button>
-                  {showItems && (
-                    <div className="space-y-0.5">
+                  <div className={cx('grid transition-[grid-template-rows,opacity] duration-300 ease-in-out',
+                    showItems ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] pointer-events-none opacity-0')}
+                    aria-hidden={!showItems} data-nav-submenu={grup}>
+                    <div className="min-h-0 overflow-hidden space-y-0.5">
                       {items.map(n => (
-                        <button key={n.key} onClick={() => { setPage(n.key); setNavOpen(false); }}
+                        <button key={n.key} tabIndex={showItems ? 0 : -1}
+                          onClick={() => { setPage(n.key); setNavOpen(false); }}
                           title={n.label}
                           className={cx('nav-item', page === n.key && 'active', sideCollapsed && 'lg:justify-center lg:px-0')}>
                           <NavIcon name={n.icon} />
@@ -672,18 +679,11 @@ function AdminApp({ daftarAwal = false }) {
                         </button>
                       ))}
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
           </nav>
-          <div className="mt-3 border-t border-slate-100 pt-3">
-            <button onClick={() => { setPage('profil'); setNavOpen(false); }} title="Profil Akun"
-              className={cx('nav-item', page === 'profil' && 'active', sideCollapsed && 'lg:justify-center lg:px-0')}>
-              <UserCircle size={17} className="shrink-0" />
-              <span className={cx('truncate', sideCollapsed && 'lg:hidden')}>Profil Akun</span>
-            </button>
-          </div>
           </div>
         </aside>
 
@@ -705,9 +705,11 @@ function AdminApp({ daftarAwal = false }) {
 
       <footer className="no-print mx-auto max-w-[1600px] px-4 pb-28 pt-2 text-center text-[11.5px] text-slate-400 lg:pb-6">
         {appName} v{boot.version} · {settings.sekolah_nama}
-        {boot.tenant ? <> · Kode sekolah <b className="font-mono">{boot.tenant.kode}</b> · Paket {boot.tenant.paket_nama}</> : null}
       </footer>
 
+      <Modal open={profileOpen} onClose={() => setProfileOpen(false)} title="Profil Akun" size="xl">
+        <Profil ctx={ctx} hideTitle />
+      </Modal>
     </div>
   );
 }

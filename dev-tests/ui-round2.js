@@ -47,7 +47,17 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     for (const m of menuBaru) {
       ok('menu "' + m + '" ada di sidebar', (await page.locator(`aside nav button:has-text("${m}")`).count()) > 0);
     }
-    ok('menu Profil Akun di sidebar', (await page.locator('aside button:has-text("Profil Akun")').count()) > 0);
+    ok('tombol Profil Akun tidak lagi tampil di sidebar',
+      (await page.locator('aside button:has-text("Profil Akun")').count()) === 0);
+    const footerText = await page.locator('footer.no-print').innerText();
+    ok('footer tidak menampilkan kode sekolah atau paket tenant',
+      !footerText.includes('Kode sekolah') && !footerText.includes('Paket Lifetime'));
+    const navAnimasi = await page.locator('[data-nav-submenu="Akademik"]').evaluate(el => ({
+      duration: getComputedStyle(el).transitionDuration,
+      property: getComputedStyle(el).transitionProperty
+    }));
+    ok('submenu sidebar menggunakan animasi slide',
+      navAnimasi.duration.includes('0.3s') && navAnimasi.property.includes('grid-template-rows'), JSON.stringify(navAnimasi));
     ok('kartu pola hari rawan', (await page.locator('text=Pola Hari Rawan').count()) > 0);
     ok('kartu rekomendasi sanksi otomatis', (await page.locator('text=Rekomendasi Sanksi Otomatis').count()) > 0);
     await page.waitForTimeout(600);
@@ -108,15 +118,22 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.keyboard.press('Escape');
 
     console.log('\n== PROFIL AKUN ==');
-    await page.click('aside button:has-text("Profil Akun")');
+    await page.click('[data-user-menu-toggle]');
+    await page.click('[data-profile-open]');
+    await page.waitForSelector('[data-modal-title="Profil Akun"]');
     await page.waitForSelector('text=Kartu Identitas');
-    ok('form profil: nama, username, sandi', (await page.locator('text=Ubah Kata Sandi').count()) > 0 &&
-      (await page.locator('text=Data Akun').count()) > 0);
+    const profilModalText = await page.locator('[data-modal-title="Profil Akun"]').innerText();
+    ok('profil akun terbuka sebagai pop-up tanpa teks panduan yang dihilangkan',
+      profilModalText.includes('Ubah Kata Sandi') && profilModalText.includes('Data Akun')
+      && !profilModalText.includes('Keamanan akun')
+      && !profilModalText.includes('Gunakan kombinasi huruf, angka, dan simbol')
+      && !profilModalText.includes('Foto otomatis dikompres'));
     const namaInput = page.locator('form input').first();
     await namaInput.fill('Administrator Sistem');
     await page.click('button:has-text("Simpan Profil")');
     await page.waitForTimeout(1000);
     ok('simpan profil berhasil', (await page.locator('text=Profil akun diperbarui').count()) > 0);
+    await page.locator('[data-modal-title="Profil Akun"] button[aria-label="Tutup"]').click();
 
     console.log('\n== TINDAK LANJUT ==');
     await page.click('aside nav button:has-text("Tindak Lanjut")');
