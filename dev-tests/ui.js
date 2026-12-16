@@ -46,7 +46,24 @@ const ok = (name, cond, extra) => {
     await page.fill('input[placeholder*="kode sekolah"]', KODE);
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Distribusi Status Disiplin', { timeout: 20000 });
-    ok('berhasil masuk dashboard', (await page.locator('text=Dashboard Kedisiplinan').count()) > 0);
+    ok('berhasil masuk dashboard', (await page.locator('main h2:has-text("Selamat datang")').count()) > 0);
+    const dashboardText = await page.locator('main').innerText();
+    const removedDashboardCopy = [
+      'Dashboard Kedisiplinan',
+      'Berdasarkan poin pelanggaran setelah dikurangi poin prestasi',
+      'Ambang batas:',
+      'Akumulasi poin pelanggaran vs prestasi',
+      '10 siswa dengan poin pelanggaran tertinggi',
+      'Siaga ≥',
+      'Tidak ada siswa yang menembus ambang Siaga',
+      'Poin pelanggaran & prestasi tiap kelas',
+      'Catatan kejadian terakhir',
+      'Siswa per tingkat sanksi berdasarkan akumulasi poin pelanggaran',
+      'Catatan dari Input Kejadian & Buku Penghubung',
+      'Catatan otomatis tampil pada kartu siswa & riwayat pembinaan.',
+      'Tindak lanjut yang sudah dicatat guru BK / kesiswaan'
+    ];
+    ok('teks informasi dashboard dihilangkan', removedDashboardCopy.every(text => !dashboardText.includes(text)));
     // tutup pop-up peringatan Siaga/Kritis bila muncul (fitur notifikasi real-time)
     await page.waitForTimeout(700);
     if (await page.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) {

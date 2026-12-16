@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, ArrowRight, ArrowUpRight, Award, CalendarClock, CheckCircle2, ClipboardList, Clock, ExternalLink, FileText,
-  Gavel, HardDrive, HeartHandshake, Loader2, MapPin, Repeat, ShieldAlert, Sparkles, TrendingDown, TrendingUp, Users, XCircle
+  Gavel, HardDrive, Loader2, MapPin, Repeat, ShieldAlert, TrendingDown, TrendingUp, Users, XCircle
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
 import { Alert, Card, Empty, Modal, Spinner, Stat, StatusBadge, cx } from '../ui';
@@ -71,7 +71,7 @@ export default function Dashboard({ ctx }) {
   if (loading && !data) return <Spinner label="Menghitung data kedisiplinan…" />;
   if (!data) return <Empty title="Data dashboard tidak tersedia" />;
 
-  const { kpi, distribusi, top, early, perKelas, terbaru, tren, rules } = data;
+  const { kpi, distribusi, top, early, perKelas, terbaru, tren } = data;
   const maxDist = Math.max(1, ...distribusi.map(d => d.jumlah));
   const maxTren = Math.max(1, ...tren.map(t => Math.max(t.pel, t.pres)));
 
@@ -82,7 +82,6 @@ export default function Dashboard({ ctx }) {
         <div className="relative px-5 py-5" style={{ background: 'linear-gradient(125deg, rgba(255,247,237,.96) 0%, rgba(254,243,199,.7) 55%, rgba(255,255,255,.9) 100%)' }}>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <span className="chip !border-orange-200 !bg-white/90 !text-orange-700"><Sparkles size={13} /> Dashboard Kedisiplinan</span>
               <h2 className="mt-2 text-[20px] font-extrabold leading-tight text-slate-800">
                 Selamat datang, {boot.user.nama.split(',')[0]}
               </h2>
@@ -202,7 +201,7 @@ export default function Dashboard({ ctx }) {
 
       <div className="grid gap-4 xl:grid-cols-3">
         {/* distribusi status */}
-        <Card title="Distribusi Status Disiplin" subtitle="Berdasarkan poin pelanggaran setelah dikurangi poin prestasi" className="xl:col-span-1">
+        <Card title="Distribusi Status Disiplin" className="xl:col-span-1">
           <div className="space-y-2.5">
             {distribusi.map(d => (
               <div key={d.label}>
@@ -220,13 +219,10 @@ export default function Dashboard({ ctx }) {
               </div>
             ))}
           </div>
-          <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
-            Ambang batas: {rules.map(r => `${r.label} ${r.max === null ? `≥${r.min}` : `${r.min}–${r.max}`}`).join(' · ')}
-          </div>
         </Card>
 
         {/* tren */}
-        <Card title="Tren Poin per Bulan" subtitle="Akumulasi poin pelanggaran vs prestasi" className="xl:col-span-2">
+        <Card title="Tren Poin per Bulan" className="xl:col-span-2">
           {tren.length ? (
             <div className="flex h-[210px] items-end gap-2.5 overflow-x-auto pb-1">
               {tren.map(t => (
@@ -251,7 +247,7 @@ export default function Dashboard({ ctx }) {
 
       <div className="grid gap-4 xl:grid-cols-3">
         {/* top ranking */}
-        <Card title="Peringkat Poin Pelanggaran" subtitle="10 siswa dengan poin pelanggaran tertinggi"
+        <Card title="Peringkat Poin Pelanggaran"
           className="xl:col-span-2"
           right={<button onClick={() => setPage('siswa')} className="text-[12px] font-bold text-orange-600 hover:text-orange-700">Lihat semua <ArrowRight size={12} className="inline" /></button>}>
           <div className="tbl-wrap max-h-[420px]">
@@ -279,7 +275,7 @@ export default function Dashboard({ ctx }) {
         </Card>
 
         {/* deteksi dini */}
-        <Card title="Deteksi Dini 14 Hari" subtitle={`Siaga ≥ ${data.dini.siaga} poin · Waspada ≥ ${data.dini.waspada} poin`}
+        <Card title="Deteksi Dini 14 Hari"
           right={<button onClick={() => setPage('deteksi')} className="text-[12px] font-bold text-orange-600 hover:text-orange-700">Detail <ArrowUpRight size={12} className="inline" /></button>}>
           {early.length ? (
             <ul className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
@@ -301,12 +297,12 @@ export default function Dashboard({ ctx }) {
                 </li>
               ))}
             </ul>
-          ) : <Empty icon={ShieldAlert} title="Tidak ada sinyal dini" desc="Tidak ada siswa yang menembus ambang Siaga / Waspada dalam 14 hari terakhir." />}
+          ) : <Empty icon={ShieldAlert} title="Tidak ada sinyal dini" />}
         </Card>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Card title="Ringkasan per Kelas" subtitle="Poin pelanggaran & prestasi tiap kelas" className="xl:col-span-2">
+        <Card title="Ringkasan per Kelas" className="xl:col-span-2">
           <div className="tbl-wrap max-h-[360px]">
             <table className="tbl">
               <thead><tr><th>Kelas</th><th>Wali Kelas</th><th className="text-center">Siswa</th><th className="text-center">Pel</th><th className="text-center">Pres</th><th className="text-center">Kritis+</th></tr></thead>
@@ -329,7 +325,7 @@ export default function Dashboard({ ctx }) {
           </div>
         </Card>
 
-        <Card title="Aktivitas Terbaru" subtitle="Catatan kejadian terakhir">
+        <Card title="Aktivitas Terbaru">
           {terbaru.length ? (
             <ul className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
               {terbaru.map(e => (
@@ -417,7 +413,7 @@ export default function Dashboard({ ctx }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Rekomendasi Sanksi Otomatis" subtitle="Siswa per tingkat sanksi berdasarkan akumulasi poin pelanggaran"
+        <Card title="Rekomendasi Sanksi Otomatis"
           right={ctx.can('laporan', 'view') ? <button onClick={() => setPage('laporan')} className="text-[12px] font-bold text-orange-600">Cetak surat</button> : null}>
           {data.sanksiRekap?.length ? (
             <div className="space-y-2">
@@ -433,7 +429,7 @@ export default function Dashboard({ ctx }) {
           ) : <Empty icon={Gavel} title="Belum ada rekomendasi sanksi" />}
         </Card>
 
-        <Card title="Catatan Pembinaan" subtitle="Tindak lanjut yang sudah dicatat guru BK / kesiswaan"
+        <Card title="Catatan Pembinaan"
           right={ctx.can('tindak_lanjut', 'view') ? <button onClick={() => setPage('tindak_lanjut')} className="text-[12px] font-bold text-orange-600">Buka</button> : null}>
           <div className="grid grid-cols-2 gap-2">
             <MiniStat label="Total Catatan" value={data.tindakStats?.total || 0} />
@@ -441,9 +437,6 @@ export default function Dashboard({ ctx }) {
             <MiniStat label="Pemantauan" value={data.tindakStats?.pemantauan || 0} tone="text-sky-600" />
             <MiniStat label="Perlu Lanjutan" value={data.tindakStats?.lanjutan || 0} tone="text-rose-600" />
           </div>
-          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
-            <HeartHandshake size={12} /> Catatan otomatis tampil pada kartu siswa &amp; riwayat pembinaan.
-          </p>
         </Card>
       </div>
 
@@ -501,7 +494,7 @@ export default function Dashboard({ ctx }) {
       </Modal>
 
       {/* RIWAYAT AKTIVITAS SISWA (jurnal harian + kejadian) — eksklusif di dashboard */}
-      <Card title="Riwayat Aktivitas Siswa" subtitle="Catatan dari Input Kejadian & Buku Penghubung — lengkap dengan nama pelapor"
+      <Card title="Riwayat Aktivitas Siswa"
         data-riwayat-card="1"
         right={<span className="text-[11.5px] font-semibold text-slate-500">{selRiwayat.length} dipilih</span>}>
         {(() => {
