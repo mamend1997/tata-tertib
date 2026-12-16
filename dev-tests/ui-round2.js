@@ -53,12 +53,20 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
         === 'Utama|Akademik|Bimbingan Konseling|Laporan|Data Master|Pengaturan|Layanan',
       strukturMenu.map(group => group.title).join(', '));
     const utama = strukturMenu.find(group => group.title === 'Utama')?.items || [];
+    const akademik = strukturMenu.find(group => group.title === 'Akademik')?.items || [];
     const bk = strukturMenu.find(group => group.title === 'Bimbingan Konseling')?.items || [];
     const master = strukturMenu.find(group => group.title === 'Data Master')?.items || [];
     const pengaturan = strukturMenu.find(group => group.title === 'Pengaturan')?.items || [];
     ok('Buku Penghubung berada setelah Input Kejadian di Utama',
       utama.indexOf('Buku Penghubung') === utama.indexOf('Kejadian & Poin') + 1,
       utama.join(', '));
+    ok('urutan menu Akademik sesuai susunan baru',
+      akademik.slice(0, 7).join('|') === [
+        'Absensi Guru Mapel', 'Absensi Siswa', 'Guru Piket & Pengganti',
+        'Jadwal Pelajaran', 'Kalender Akademik',
+        'Rekap Absensi Guru', 'Rekap Absensi Siswa'
+      ].join('|'),
+      akademik.join(', '));
     ok('Tindak Lanjut berada setelah Program Layanan BK',
       bk.indexOf('Tindak Lanjut') === bk.indexOf('Program Layanan BK') + 1,
       bk.join(', '));
@@ -358,11 +366,16 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
 
     console.log('\n== LAPORAN: KOLOM SANKSI & POLA ==');
     await page.click('aside nav button:has-text("Laporan & Surat")');
-    await page.waitForSelector('text=Rekapitulasi Poin Murid');
+    await page.waitForSelector('[data-tbl="laporan-rekap"]');
     await page.waitForSelector('table.tbl thead th');
     await page.waitForTimeout(900);
     ok('kolom rekomendasi sanksi di rekap', (await page.locator('th:has-text("Rekomendasi Sanksi")').count()) > 0);
-    ok('kartu pola waktu & tempat', (await page.locator('text=Pola Waktu & Tempat Pelanggaran').count()) > 0);
+    ok('ringkasan tampil sebelum filter pencarian',
+      await page.locator('[data-total-laporan]').evaluate(el =>
+        !!(el.compareDocumentPosition(document.querySelector('[data-filter-laporan]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    ok('judul rekap dan panel pola waktu/tempat dihilangkan',
+      await page.locator('main').innerText().then(text =>
+        !text.includes('Rekapitulasi Poin Murid') && !text.includes('Pola Waktu & Tempat Pelanggaran')));
     const laporanText = await page.locator('main').innerText();
     ok('panduan tambahan Laporan & Surat dihilangkan', ![
       'Rekapitulasi poin seluruh siswa', 'Filter berlaku untuk tampilan',

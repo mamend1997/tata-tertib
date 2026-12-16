@@ -160,7 +160,7 @@ const ok = (name, cond, extra) => {
 
     console.log('\n== LAPORAN & SURAT ==');
     await page.click('aside nav button:has-text("Laporan & Surat")');
-    await page.waitForSelector('text=Rekapitulasi Poin Murid');
+    await page.waitForSelector('[data-tbl="laporan-rekap"]');
     ok('tombol Word/Excel/Cetak ada', (await page.locator('button:has-text("Excel")').count()) > 0 && (await page.locator('button:has-text("Cetak / PDF")').count()) > 0);
     await page.locator('table.tbl tbody tr').first().locator('button[title="Buat surat"]').click();
     await page.waitForTimeout(400);

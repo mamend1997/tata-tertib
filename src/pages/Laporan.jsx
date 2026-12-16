@@ -1,7 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarDays, Clock, FileSpreadsheet, FileText, Gavel, Mail, MapPin, Printer, Search, Send
+  FileSpreadsheet, FileText, Gavel, Mail, Printer, Search, Send
 } from 'lucide-react';
 import ExportMenu from '../components/ExportMenu';
 import { api, docUrl, openDoc, tglPendek } from '../api';
@@ -15,7 +15,6 @@ export default function Laporan({ ctx }) {
   const [f, setF] = useState({ kelas: '', status: 'all', q: '' });
   const [surat, setSurat] = useState(null);
   const [wa, setWa] = useState(null);
-  const [pola, setPola] = useState(null);
 
   useEffect(() => { api('/api/master').then(m => setMaster({ kelas: m.kelas })).catch(() => {}); }, []);
 
@@ -29,12 +28,6 @@ export default function Laporan({ ctx }) {
   };
   useEffect(load, [qs, refreshKey]);
 
-  useEffect(() => {
-    if (!ctx.can('analitik', 'view')) return;
-    const p = new URLSearchParams({ ta: filters.ta || '' }).toString();
-    api('/api/analitik?' + p).then(r => setPola(r.pola)).catch(() => {});
-  }, [filters.ta, refreshKey]);
-
   async function kirimWA(id) {
     try { setWa(await api('/api/wa/siswa/' + id, { method: 'POST' })); }
     catch (e) { toast.err(e.message); }
@@ -46,7 +39,7 @@ export default function Laporan({ ctx }) {
   }), { pel: 0, pres: 0, kritis: 0 });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-page="laporan">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Laporan Poin & Surat</h2>
@@ -68,7 +61,12 @@ export default function Laporan({ ctx }) {
       </div>
 
       <Card title="Filter Rekapitulasi">
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-filter-laporan>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3" data-total-laporan>
+          <MiniTotal label="Total Pelanggaran" value={total.pel} tone="rose" />
+          <MiniTotal label="Total Prestasi" value={total.pres} tone="violet" />
+          <MiniTotal label="Siswa Kritis+" value={total.kritis} tone="amber" />
+        </div>
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-filter-laporan>
           <div>
             <label className="label">Cari Nama / NISN</label>
             <div className="relative">
@@ -95,17 +93,12 @@ export default function Laporan({ ctx }) {
             <button className="btn-ghost" onClick={() => setF({ kelas: '', status: 'all', q: '' })}>Reset</button>
           </div>
         </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          <MiniTotal label="Total Pelanggaran" value={total.pel} tone="rose" />
-          <MiniTotal label="Total Prestasi" value={total.pres} tone="violet" />
-          <MiniTotal label="Siswa Kritis+" value={total.kritis} tone="amber" />
-        </div>
       </Card>
 
-      <Card title="Rekapitulasi Poin Murid">
+      <Card>
         {loading ? <Spinner /> : rows.length ? (
           <div className="tbl-wrap max-h-[70vh]">
-            <table className="tbl">
+            <table className="tbl" data-tbl="laporan-rekap">
               <thead>
                 <tr>
                   <th className="w-10 text-center">No</th><th className="w-24">NISN</th><th>Nama Murid</th><th className="w-20">Kelas</th>
@@ -148,29 +141,6 @@ export default function Laporan({ ctx }) {
           </div>
         ) : <Empty icon={FileText} title="Tidak ada data" desc="Ubah filter atau tambahkan data siswa." />}
       </Card>
-
-      {pola ? (
-        <Card title="Pola Waktu & Tempat Pelanggaran"
-          right={ctx.can('analitik', 'view') ? <button className="text-[12px] font-bold text-orange-600" onClick={() => ctx.setPage('analitik')}>Buka analitik</button> : null}>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><CalendarDays size={12} /> Hari Rawan</p>
-              <p className="text-[15px] font-extrabold text-slate-800">{(pola.hariRawan?.[0] || {}).label || '-'}</p>
-              <p className="text-[11px] text-slate-500">{(pola.hariRawan?.[0] || {}).jml || 0} kejadian</p>
-            </div>
-            <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><Clock size={12} /> Jam Rawan</p>
-              <p className="text-[15px] font-extrabold text-slate-800">{pola.jamRawan?.[0] ? String(pola.jamRawan[0].hour).padStart(2, '0') + ':00' : '-'}</p>
-              <p className="text-[11px] text-slate-500">{(pola.jamRawan?.[0] || {}).jml || 0} kejadian</p>
-            </div>
-            <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400"><MapPin size={12} /> Lokasi Rawan</p>
-              <p className="truncate text-[15px] font-extrabold text-slate-800">{(pola.lokasiRawan?.[0] || {}).label || '-'}</p>
-              <p className="text-[11px] text-slate-500">{(pola.lokasiRawan?.[0] || {}).jml || 0} kejadian</p>
-            </div>
-          </div>
-        </Card>
-      ) : null}
 
       <Modal open={!!surat} onClose={() => setSurat(null)} title="Buat Surat untuk Orang Tua"
         subtitle={surat ? `${surat.nama} · ${surat.kelas_nama || '-'} · Status ${surat.status.label}` : ''}>

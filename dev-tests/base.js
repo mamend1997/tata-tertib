@@ -79,7 +79,7 @@ const proxy = http.createServer((req, res) => {
     }
     ok('login & dashboard berjalan di sub-path', (await page.locator('.kpi').count()) >= 4);
     await page.click('aside nav button:has-text("Laporan & Surat")');
-    await page.waitForSelector('text=Rekapitulasi Poin Murid');
+    await page.waitForSelector('[data-page="laporan"]');
     ok('navigasi SPA tidak keluar dari prefix', page.url().startsWith(BASE + SLUG), page.url());
     const cssStatus = await page.evaluate(async () => {
       const href = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).find(h => h.includes('/assets/'));

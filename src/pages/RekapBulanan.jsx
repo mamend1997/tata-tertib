@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Award, CalendarRange, FileSpreadsheet, FileText, Printer, RefreshCw, Search,
+  Award, CalendarRange, FileSpreadsheet, FileText, Printer,
   ShieldAlert, Sparkles, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
@@ -82,7 +82,7 @@ export default function RekapBulanan({ ctx }) {
       </div>
 
       <Card>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <Field label="Bulan">
             <MonthPicker value={bulan} onChange={setBulan} data-filter-bulan />
           </Field>
@@ -94,16 +94,10 @@ export default function RekapBulanan({ ctx }) {
               {!(data?.kelas_list || []).length ? <option value="">(tidak ada kelas)</option> : null}
             </Dropdown>
           </Field>
-          <div className="flex items-end gap-2">
-            <button className="btn-primary flex-1" onClick={load}><Search size={15} /> Tampilkan</button>
-            <button className="btn-ghost" onClick={() => { setBulan(bulanKini()); setKelas(''); }}>
-              <RefreshCw size={14} />
-            </button>
-          </div>
         </div>
       </Card>
 
-      {!data ? <Empty icon={FileText} title="Rekap belum tersedia" desc="Pilih bulan & kelas lalu tekan Tampilkan." /> : (
+      {!data ? <Empty icon={FileText} title="Rekap belum tersedia" desc="Pilih bulan dan kelas; data akan dimuat otomatis." /> : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <Stat label="Siswa" value={siswa.length} sub={data.kelas?.nama} icon={Users} tone="sky" />
