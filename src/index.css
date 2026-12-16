@@ -96,10 +96,9 @@ body.app-bg {
   text-transform: none !important;
 }
 
-@keyframes pageBounceIn {
-  0% { opacity: .65; transform: translate3d(0, 10px, 0); }
-  72% { opacity: 1; transform: translate3d(0, -1px, 0); }
-  100% { opacity: 1; transform: none; }
+@keyframes pageSlideIn {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 .skeleton-shimmer {
   background: linear-gradient(100deg, #e7e5e4 25%, #f8fafc 45%, #e7e5e4 65%);
@@ -110,7 +109,7 @@ body.app-bg {
   to { background-position: -220% 0; }
 }
 .page-motion > :first-child > * {
-  animation: pageBounceIn .42s cubic-bezier(.2, .75, .25, 1) both;
+  animation: pageSlideIn .34s cubic-bezier(.22, .61, .36, 1) both;
 }
 .page-motion > :first-child > :nth-child(2) { animation-delay: 30ms; }
 .page-motion > :first-child > :nth-child(3) { animation-delay: 60ms; }
@@ -122,7 +121,12 @@ body.app-bg {
 .page-motion > :first-child > :nth-child(9) { animation-delay: 240ms; }
 .page-motion > :first-child > :nth-child(10) { animation-delay: 270ms; }
 .page-motion > :first-child > .grid > * {
-  animation: pageBounceIn .42s cubic-bezier(.2, .75, .25, 1) both;
+  animation: pageSlideIn .34s cubic-bezier(.22, .61, .36, 1) both;
+}
+.page-motion .tbl tbody tr,
+.page-motion ul > li,
+.page-motion ol > li {
+  animation: pageSlideIn .28s cubic-bezier(.22, .61, .36, 1) both;
 }
 .page-motion > :first-child > .grid > :nth-child(2) { animation-delay: 30ms; }
 .page-motion > :first-child > .grid > :nth-child(3) { animation-delay: 60ms; }
@@ -159,7 +163,7 @@ button:not(:disabled), .btn:not(:disabled), [role="button"] {
   transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  button:not(:disabled):hover, .btn:not(:disabled):hover, [role="button"]:hover {
+  button:not(:disabled):not([data-time-option]):hover, .btn:not(:disabled):hover, [role="button"]:hover {
     transform: translateY(-2px);
   }
 }

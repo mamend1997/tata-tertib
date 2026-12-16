@@ -169,6 +169,12 @@ function client() {
     await page.waitForTimeout(300);
     const widthCollapsed = await page.evaluate(() => document.querySelector('aside').getBoundingClientRect().width);
     ok('sidebar terlipat menjadi ikon saja (±78px)', widthCollapsed < 120, 'lebar=' + Math.round(widthCollapsed));
+    const sidebarMotion = await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('aside'));
+      return { properties: style.transitionProperty, duration: parseFloat(style.transitionDuration) };
+    });
+    ok('sidebar memakai transisi lebar yang smooth',
+      sidebarMotion.properties.includes('width') && sidebarMotion.duration >= 0.3, JSON.stringify(sidebarMotion));
 
     const collapsedLayout = await page.evaluate(() => {
       const logo = document.querySelector('[data-sidebar-logo]')?.getBoundingClientRect();

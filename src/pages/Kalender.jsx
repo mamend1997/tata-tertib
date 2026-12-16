@@ -94,12 +94,12 @@ export default function Kalender({ ctx }) {
           <div className="cal-grid mt-1 grid grid-cols-7 gap-1">
             {grid.map((c, i) => c === null ? <div key={'x' + i} /> : (
               <button key={c.key} data-day={c.key} onClick={() => setPilih(c.key)}
-                className={cx('relative flex min-h-[62px] flex-col items-start rounded-xl border p-1.5 text-left transition',
+                className={cx('relative flex min-h-[62px] flex-col items-center rounded-xl border p-1.5 text-center transition',
                   pilih === c.key ? 'border-orange-400 ring-2 ring-orange-200' : 'border-slate-100 hover:border-orange-200',
                   c.day ? tone(c.day) : 'bg-white')}>
-                <span className={cx('text-[12px] font-bold', c.day ? 'text-slate-800' : 'text-slate-400')}>{c.d}</span>
+                <span className={cx('w-full text-center text-[12px] font-bold', c.day ? 'text-slate-800' : 'text-slate-400')}>{c.d}</span>
                 {c.day ? (
-                  <span className="mt-0.5 flex flex-wrap gap-1 leading-none">
+                  <span className="mt-0.5 flex w-full flex-wrap justify-center gap-1 text-center leading-none">
                     {c.day.pel ? <span className="rounded-md bg-rose-600/90 px-1.5 py-0.5 text-[10px] font-bold text-white">{c.day.pel} pel</span> : null}
                     {c.day.pres ? <span className="rounded-md bg-violet-500/90 px-1.5 py-0.5 text-[10px] font-bold text-white">{c.day.pres} pres</span> : null}
                   </span>

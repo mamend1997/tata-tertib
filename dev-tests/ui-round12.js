@@ -46,8 +46,23 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== KALENDER KEDISIPLINAN: PEMILIH BULAN CUSTOM ==');
     await page.click('aside nav button:has-text("Kalender Disiplin")');
     await page.waitForSelector('text=Kalender Bulanan', { timeout: 10000 });
+    await page.waitForSelector('[data-day]', { timeout: 10000 });
     ok('petunjuk kalender yang diminta dihilangkan',
       !(await page.locator('main').innerText()).includes('Peta kejadian pelanggaran & prestasi per hari'));
+    const calendarAlignment = await page.evaluate(() => {
+      const cell = document.querySelector('[data-day]');
+      if (!cell) return null;
+      return {
+        items: getComputedStyle(cell).alignItems,
+        text: getComputedStyle(cell).textAlign,
+        number: getComputedStyle(cell.querySelector('span')).textAlign
+      };
+    });
+    ok('angka tanggal rata tengah',
+      !!calendarAlignment && calendarAlignment.items === 'center' && calendarAlignment.text === 'center' &&
+      calendarAlignment.number === 'center', JSON.stringify(calendarAlignment));
+    const pageAnimation = await page.locator('main .page-motion > div > *').first().evaluate(el => getComputedStyle(el).animationName);
+    ok('konten halaman memakai animasi slide yang halus', pageAnimation === 'pageSlideIn', pageAnimation);
     const filterPos = await page.evaluate(() => {
       const main = document.querySelector('main');
       const kelas = main.querySelector('[data-custom-dropdown]')?.getBoundingClientRect();
@@ -81,6 +96,16 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== INPUT KEJADIAN: URUTAN FIELD & KOMPONEN BARU ==');
     await page.click('aside nav button:has-text("Kejadian")');
     await page.waitForSelector('text=Form Input Kejadian');
+    await page.click('[data-time-picker-trigger]');
+    await page.waitForSelector('[data-time-picker-popover]');
+    const timeOption = page.locator('[data-time-option]').first();
+    const transformBeforeHover = await timeOption.evaluate(el => getComputedStyle(el).transform);
+    await timeOption.hover();
+    await page.waitForTimeout(220);
+    const transformOnHover = await timeOption.evaluate(el => getComputedStyle(el).transform);
+    ok('angka pada pemilih jam tidak bergerak saat pointer hover', transformBeforeHover === transformOnHover,
+      `${transformBeforeHover} → ${transformOnHover}`);
+    await page.keyboard.press('Escape');
     const kejadianText = await page.locator('main').innerText();
     ok('judul halaman, info tahun pelajaran, dan tombol Riwayat Aktivitas disembunyikan',
       !kejadianText.includes('Input Kejadian & Poin Siswa') &&
@@ -147,10 +172,21 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(1400);
     ok('tersimpan untuk lebih dari satu siswa',
       (await page.locator('text=/Tercatat untuk \\d+ siswa/').count()) > 0, 'toast tidak muncul');
+    await page.click('aside nav button:has-text("Kalender Disiplin")');
+    await page.waitForSelector('text=Kalender Bulanan', { timeout: 10000 });
+    await page.waitForSelector('[data-day]', { timeout: 10000 });
+    const badgeCentered = await page.evaluate(() => {
+      const cell = [...document.querySelectorAll('[data-day]')].find(day => day.querySelector('span.rounded-md'));
+      const badge = cell?.querySelector('span.flex');
+      return !!cell && !!badge && getComputedStyle(badge).justifyContent === 'center';
+    });
+    ok('badge jumlah pel/pres di kalender rata tengah', badgeCentered);
 
     console.log('\n== DASHBOARD: RIWAYAT AKTIVITAS & HAPUS MASAL ==');
     await page.click('aside nav button:has-text("Dashboard")');
     await page.waitForSelector('text=Riwayat Aktivitas Siswa', { timeout: 15000 });
+    const rowAnimation = await page.locator('[data-tbl="riwayat"] tbody tr').first().evaluate(el => getComputedStyle(el).animationName);
+    ok('baris data ikut memakai animasi slide', rowAnimation === 'pageSlideIn', rowAnimation);
     ok('tabel riwayat tersedia', (await page.locator('[data-tbl="riwayat"]').count()) === 1);
     ok('kolom pelapor ada', (await page.locator('[data-tbl="riwayat"] th:has-text("Pelapor")').count()) === 1);
     const pelapor = await page.locator('[data-tbl="riwayat"] tbody tr td[data-pelapor]').first().innerText();

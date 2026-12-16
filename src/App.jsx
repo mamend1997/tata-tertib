@@ -601,7 +601,7 @@ function AdminApp({ daftarAwal = false }) {
         {/* ================= SIDEBAR (akordeon grup) ================= */}
         {navOpen && <div className="no-print fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden" onClick={() => setNavOpen(false)} />}
         <aside
-          className={cx('no-print fixed inset-y-0 left-0 z-40 w-[268px] shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3 transition-[width] duration-200',
+          className={cx('no-print fixed inset-y-0 left-0 z-40 w-[268px] shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3 transition-[width] duration-300 ease-in-out',
             'lg:static lg:block lg:self-start lg:rounded-2xl lg:border lg:border-white/70 lg:bg-white/80 lg:shadow-card lg:backdrop-blur-xl',
             navOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
             'lg:z-0 lg:overflow-visible',
