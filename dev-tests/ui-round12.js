@@ -222,10 +222,23 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     const pelapor = await page.locator('[data-tbl="riwayat"] tbody tr td[data-pelapor]').first().innerText();
     ok('nama pelapor terisi', String(pelapor).trim().length > 1, pelapor);
     ok('lokasi manual ikut tampil di riwayat', (await page.locator('text=Belakang Lab Komputer').count()) > 0);
+    ok('bar aksi riwayat tersembunyi sebelum memilih', await page.locator('[data-riwayat-bulkbar]').count() === 0);
     await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]').first().check();
-    ok('tombol hapus masal aktif setelah memilih', await page.locator('[data-riwayat-hapus]').isEnabled());
+    ok('bar aksi melayang muncul setelah memilih riwayat',
+      await page.locator('[data-riwayat-bulkbar]').count() === 1
+        && await page.locator('[data-riwayat-hapus]').isEnabled()
+        && await page.locator('[data-riwayat-close]').count() === 1);
     const totalRow = await page.locator('[data-tbl="riwayat"] tbody tr').count();
-    await page.locator('[data-riwayat-all]').check();
+    await page.click('[data-riwayat-all]');
+    ok('Pilih Semua mencentang seluruh baris',
+      (await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count()) === totalRow,
+      `${await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count()}/${totalRow}`);
+    await page.click('[data-riwayat-close]');
+    ok('tombol tutup menyembunyikan bar dan membersihkan pilihan',
+      await page.locator('[data-riwayat-bulkbar]').count() === 0
+        && await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count() === 0);
+    await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]').first().check();
+    await page.click('[data-riwayat-all]');
     ok('pilih semua mencentang seluruh baris',
       (await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count()) === totalRow,
       `${await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count()}/${totalRow}`);

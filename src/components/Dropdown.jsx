@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { cx } from '../ui';
@@ -70,17 +70,31 @@ export default function Dropdown({
     const above = Math.max(0, rect.top - 8);
     const optionRows = filtered.length;
     const groupRows = new Set(filtered.map(option => option.group).filter(Boolean)).size;
-    const wantedHeight = Math.min(390, 58 + optionRows * 36 + groupRows * 20);
+    const wantedHeight = optionRows
+      ? Math.min(390, 72 + optionRows * 36 + groupRows * 20)
+      : 126;
     const openAbove = below < wantedHeight && above > below;
     const available = openAbove ? above : below;
-    const height = Math.min(390, Math.max(80, available));
+    const maxHeight = Math.max(0, Math.min(390, available));
+    const measuredHeight = popoverRef.current?.getBoundingClientRect().height;
+    const sameHeightLimit = position && Math.abs(position.maxHeight - maxHeight) < 1;
+    const height = Math.min(maxHeight, sameHeightLimit && measuredHeight ? measuredHeight : wantedHeight);
     let left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-    let top = openAbove ? rect.top - Math.min(wantedHeight, height) - 6 : rect.bottom + 6;
+    let top = openAbove ? rect.top - height - 6 : rect.bottom + 6;
     top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
-    setPosition({ top: Math.max(8, top), left, width, maxHeight: height });
+    setPosition(previous => {
+      const next = { top, left, width, maxHeight };
+      return previous
+        && Math.abs(previous.top - next.top) < 1
+        && Math.abs(previous.left - next.left) < 1
+        && Math.abs(previous.width - next.width) < 1
+        && Math.abs(previous.maxHeight - next.maxHeight) < 1
+        ? previous
+        : next;
+    });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return undefined;
     const outside = event => {
       if (!rootRef.current?.contains(event.target) && !popoverRef.current?.contains(event.target)) setOpen(false);
@@ -108,7 +122,7 @@ export default function Dropdown({
       window.removeEventListener('resize', reposition);
       window.removeEventListener('scroll', reposition, true);
     };
-  }, [open, search, filtered.length]);
+  }, [open, search, filtered.length, position?.maxHeight]);
 
   function emit(nextValue) {
     const next = multiple ? nextValue : String(nextValue);

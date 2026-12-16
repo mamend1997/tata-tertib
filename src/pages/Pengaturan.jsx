@@ -9,7 +9,7 @@ import {
   GraduationCap, Smartphone
 } from 'lucide-react';
 import { api, compressImage } from '../api';
-import { BackupRestore, ResetTahun, TautanAuditData } from './PengaturanExtra';
+import { BackupRestore, ResetTahun } from './PengaturanExtra';
 import { TingkatJenjang, KenaikanKelas } from './PengaturanTingkat';
 import RekapAbsensiWA from './PengaturanRekap';
 import NavMobile from './NavMobile';
@@ -154,7 +154,6 @@ export default function Pengaturan({ ctx }) {
       {tab === 'backup' ? (
         <div className="space-y-4">
           <BackupRestore ctx={ctx} readOnly={readOnly} />
-          <TautanAuditData ctx={ctx} />
         </div>
       ) : null}
       {tab === 'reset' ? <ResetTahun ctx={ctx} /> : null}
@@ -295,9 +294,6 @@ function Identitas({ ctx, readOnly }) {
             <Field label="NIP Wakasek Kesiswaan">
               <input className="input" value={f.wakasek_nip || ''} disabled={readOnly} onChange={e => setF(v => ({ ...v, wakasek_nip: e.target.value }))} />
             </Field>
-            <p className="rounded-xl bg-orange-50 px-3 py-2 text-[11.5px] leading-relaxed text-orange-800">
-              Tanda tangan cetak menggunakan data resmi di atas — <b>bukan</b> nama akun yang sedang login.
-            </p>
           </div>
         </Card>
         {!readOnly ? <button className="btn-primary w-full" disabled={busy} data-guide-target="setup-profile-save">
@@ -453,9 +449,6 @@ function MenuUI({ ctx, readOnly }) {
           </div>
         ))}
       </div>
-      <Alert tone="info" title="Catatan">
-        Menu yang disembunyikan tetap dapat diakses lewat tautan langsung, namun izin akses tetap ditentukan oleh Matriks Hak Akses role.
-      </Alert>
     </Card>
   );
 }
@@ -600,7 +593,6 @@ function WAGateway({ ctx, readOnly }) {
               data-wa-aktif="1" onChange={e => set({ aktif: e.target.checked })} />
             <span>
               <span className="block text-[12.5px] font-semibold text-slate-700">Aktifkan pengiriman lewat gateway</span>
-              <span className="block text-[11px] text-slate-500">Bila dimatikan: pesan tidak dikirim server, aplikasi hanya membuka tautan wa.me.</span>
             </span>
           </label>
           <div className="space-y-3">
@@ -651,9 +643,6 @@ function WAGateway({ ctx, readOnly }) {
                 data-input-cooldown="1" onChange={e => set({ input_cooldown_jam: e.target.value })} />
             </Field>
           </div>
-          <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11.5px] leading-relaxed text-amber-900">
-            Tombol kirim WhatsApp pada Data Siswa otomatis terkunci untuk siswa yang sudah dikirimi pesan dalam rentang jeda di atas.
-          </div>
         </Card>
       </div>
 
@@ -693,7 +682,6 @@ function WAGateway({ ctx, readOnly }) {
               data-wa-izin-aktif="1" onChange={e => set({ izin_aktif: e.target.checked ? 1 : 0 })} />
             <span>
               <span className="block text-[12.5px] font-semibold text-slate-700">Beri tahu Kepala Sekolah / Wakasek Kurikulum saat guru <b>Sakit / Izin</b></span>
-              <span className="block text-[11px] text-slate-500">Nomor tujuan memakai kolom di kartu “Nomor Penerima Rekap Absensi Guru” di samping.</span>
             </span>
           </label>
           <Field label="Template Pesan Guru Tidak Hadir"
@@ -715,10 +703,6 @@ function WAGateway({ ctx, readOnly }) {
               data-wa-jadwal-ingat="1" onChange={e => set({ jadwal_ingat_aktif: e.target.checked ? 1 : 0 })} />
             <span>
               <span className="block text-[12.5px] font-semibold text-slate-700">Pengingat jadwal mengajar</span>
-              <span className="block text-[11px] text-slate-500">
-                Dikirim ke nomor WhatsApp guru beberapa menit sebelum jam pelajaran dimulai
-                (nomor diambil dari data pengguna → No. HP).
-              </span>
             </span>
           </label>
           <div className="mt-2 grid gap-2.5 sm:grid-cols-[150px_1fr] sm:items-end">
@@ -739,9 +723,6 @@ function WAGateway({ ctx, readOnly }) {
               data-wa-jadwal-telat="1" onChange={e => set({ jadwal_telat_aktif: e.target.checked ? 1 : 0 })} />
             <span>
               <span className="block text-[12.5px] font-semibold text-slate-700">Peringatan guru belum <b>check-in</b></span>
-              <span className="block text-[11px] text-slate-500">
-                Dikirim ke guru bersangkutan bila sampai batas menit setelah jam pelajaran dimulai belum ada check-in.
-              </span>
             </span>
           </label>
           <div className="mt-2 grid gap-2.5 sm:grid-cols-[150px_1fr] sm:items-end">
@@ -762,9 +743,6 @@ function WAGateway({ ctx, readOnly }) {
               data-wa-jadwal-telat-atasan="1" onChange={e => set({ jadwal_telat_atasan_aktif: e.target.checked ? 1 : 0 })} />
             <span>
               <span className="block text-[12.5px] font-semibold text-slate-700">Laporkan juga ke Kepala Sekolah / Wakasek Kurikulum / Guru Piket</span>
-              <span className="block text-[11px] text-slate-500">
-                Nomor tujuan memakai kolom di kartu “Nomor Penerima Rekap Absensi Guru” (termasuk No. WhatsApp Guru Piket).
-              </span>
             </span>
           </label>
           <Field label="Template Laporan ke Manajemen"
@@ -781,10 +759,6 @@ function WAGateway({ ctx, readOnly }) {
             <span className="chip">Pengingat: {d.config.jadwal_ingat_terkirim ?? 0}</span>
             <span className="chip">Peringatan: {d.config.jadwal_telat_terkirim ?? 0}</span>
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-400">
-            Pemeriksaan berjalan otomatis tiap menit di server. Pesan tidak dikirim ulang untuk sesi &amp; tanggal yang sama.
-            Tombol di atas hanya memeriksa kondisi saat ini (simpan pengaturan dulu agar nilai terbaru dipakai).
-          </p>
         </Card>
 
         <Card title="Nomor Penerima Rekap Absensi Guru"
@@ -814,17 +788,11 @@ function WAGateway({ ctx, readOnly }) {
               </label>
             </Field>
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-400">
-            Pesan berisi rekap Hadir / Izin / Sakit / Alpha beserta daftar guru yang mengajar hari itu.
-          </p>
         </Card>
 
         <Card title="Template Pesan Peringatan" subtitle="Variabel otomatis: {nama} {kelas} {pel} {pres} {bersih} {status} {sanksi} {sekolah} {guru}">
           <textarea className="input min-h-[220px] font-mono text-[11.5px]" value={templateUtama} disabled={readOnly}
             data-wa-template="1" onChange={e => setTemplateUtama(e.target.value)} />
-          <p className="mt-1 text-[11px] text-slate-400">
-            Template ini dipakai untuk pengiriman perorangan &amp; masal. Isi pesan akan disesuaikan per siswa.
-          </p>
         </Card>
 
         {!readOnly ? (
@@ -1214,7 +1182,6 @@ function FormTahun({ open, row, onClose, onSaved, toast }) {
               <span className="block text-[12.5px] font-bold text-orange-900">Salin Periodik + Kenaikan Kelas Otomatis</span>
               <span className="block text-[11px] leading-relaxed text-orange-800">
                 Kelas tahun lalu disalin ke tahun pelajaran baru dengan tingkat +1 (mis. X → XI, XI → XII).
-                Siswa di tingkat terakhir otomatis berstatus <b>Lulus / Nonaktif</b>.
                 Riwayat pelanggaran & prestasi tetap tersimpan.
               </span>
             </span>
@@ -1450,9 +1417,6 @@ function KopSurat({ ctx, readOnly }) {
                 );
               })}
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-              Perubahan ukuran langsung terlihat pada pratinjau di samping dan ikut tersimpan ke seluruh hasil cetak.
-            </p>
           </div>
 
           <button className="btn-primary w-full py-2.5" disabled={readOnly || busy} onClick={() => save(f, 'Pengaturan kop surat disimpan.')}>

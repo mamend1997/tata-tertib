@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle, CloudDownload, Database, FileArchive, FileJson, Loader2, RefreshCw, RotateCcw, ShieldAlert,
-  Upload, ListChecks, FileSpreadsheet, Images, Play, Save, Send
+  Upload, FileSpreadsheet, Images, Play, Save, Send
 } from 'lucide-react';
 import { api, docUrl } from '../api';
 import { Alert, Card, Field, Spinner, confirmDialog, cx, useToast } from '../ui';
@@ -98,10 +98,6 @@ export function BackupRestore({ ctx, readOnly }) {
           href={docUrl('/api/backup/json')} download onClick={() => setTimeout(() => load().catch(e => toast.err(e.message)), 1500)}>
           <CloudDownload size={16} /> Unduh Backup (.json)
         </a>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-slate-500">
-          Berkas berisi seluruh tabel (siswa, kelas, kategori, kejadian, pembinaan, jurnal, pengaturan, akun, audit).
-          Simpan berkas ini di tempat aman — ukuran ± {info ? info.ukuran_kb : 0} KB.
-        </p>
       </Card>
 
       <Card title="Ekspor Lengkap (.zip)" subtitle="Satu berkas arsip: database + CSV tiap tabel + daftar berkas">
@@ -115,10 +111,6 @@ export function BackupRestore({ ctx, readOnly }) {
           href={docUrl('/api/backup/zip')} download onClick={() => setTimeout(() => load().catch(e => toast.err(e.message)), 1500)}>
           <FileArchive size={16} /> Ekspor Database Sekarang (.zip)
         </a>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-slate-500">
-          Praktis &amp; aman: arsip dibuat di server (tanpa menyentuh berkas sistem) dan hanya dapat diunduh oleh akun
-          dengan izin Pengaturan. Membutuhkan izin <b>Lihat</b> pada modul Pengaturan.
-        </p>
       </Card>
 
       <Card title="Auto Backup Telegram" subtitle="Kirim arsip ZIP sekolah otomatis setiap hari pada jam yang dipilih">
@@ -158,9 +150,6 @@ export function BackupRestore({ ctx, readOnly }) {
               {busy === 'kirim' ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Kirim Backup Sekarang
             </button>
           </div>
-          <p className="text-[11.5px] leading-relaxed text-slate-500">
-            Backup adalah arsip satu arah, bukan sinkronisasi database dua arah. Arsip ZIP menyertakan database, CSV, dan daftar media; file foto aktual tetap berada di penyimpanan aplikasi.
-          </p>
           {info?.telegram?.terakhir && (
             <p data-backup-telegram-last className="text-[11.5px] text-slate-500">
               Backup terakhir: {info.telegram.terakhir} · Status: {info.telegram.status || 'sukses'}
@@ -195,7 +184,6 @@ export function BackupRestore({ ctx, readOnly }) {
     </div>
   );
 }
-
 /* ================= Reset Data Tahun Ajaran ================= */
 export function ResetTahun({ ctx }) {
   const { boot } = ctx;
@@ -261,9 +249,6 @@ export function ResetTahun({ ctx }) {
             );
           })}
         </div>
-        <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-500">
-          Data siswa, kelas, kategori poin, dan akun <b>tidak</b> dihapus. Snapshot otomatis disimpan (maksimal 3 berkas terakhir) di folder <code>data/snapshots</code>.
-        </p>
       </Card>
 
       <Card title="Konfirmasi Reset" subtitle="Prosedur keamanan agar tidak salah hapus">
@@ -284,23 +269,5 @@ export function ResetTahun({ ctx }) {
         </div>
       </Card>
     </div>
-  );
-}
-
-/* ================= tautan ke halaman audit data (tersembunyi) ================= */
-export function TautanAuditData({ ctx }) {
-  const isAdmin = ctx.boot.user?.role === 'admin';
-  return (
-    <Card title="Audit Data Tersembunyi" subtitle="Halaman khusus Administrator — tidak tampil pada navigasi biasa">
-      <p className="text-[12.5px] leading-relaxed text-slate-600">
-        Memeriksa sisa data sistem yang tidak terikat (riwayat kejadian tanpa siswa, siswa tanpa kelas, catatan
-        pembinaan yatim, dan sejenisnya) lalu membersihkannya secara tuntas dengan ceklis &amp; tombol hapus.
-      </p>
-      {isAdmin ? (
-        <button className="btn-ghost mt-3" onClick={() => ctx.setPage('audit-data')}>
-          <ListChecks size={15} /> Buka Audit Data Tersembunyi
-        </button>
-      ) : <Alert tone="info" title="Hanya Administrator">Menu ini tidak tersedia untuk role Anda.</Alert>}
-    </Card>
   );
 }

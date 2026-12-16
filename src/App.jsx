@@ -40,7 +40,6 @@ import GuruPengganti from './pages/GuruPengganti';
 import RekapBulanan from './pages/RekapBulanan';
 import Sampah from './pages/Sampah';
 import KelolaFile from './pages/KelolaFile';
-import AuditData from './pages/AuditData';
 import Jadwal from './pages/Jadwal';
 import DesainJadwal from './pages/DesainJadwal';
 import AbsensiGuru from './pages/AbsensiGuru';
@@ -71,9 +70,7 @@ const PAGES = {
   kalender: Kalender, sampah: Sampah, berkas: KelolaFile, nav_mobile: NavMobile,
   // menu akun & layanan (selalu tersedia untuk semua role)
   langganan: Langganan, tiket: Tiket, panduan: Panduan, legal: Legal,
-  feedback: Feedback, feedback_admin: FeedbackAdmin,
-  // halaman tersembunyi (tidak ada di daftar fitur/navigasi) — khusus Administrator
-  'audit-data': AuditData
+  feedback: Feedback, feedback_admin: FeedbackAdmin
 };
 
 /** area aplikasi ditentukan oleh hash: #/saas → panel platform, #/super → portal Super Admin */
@@ -361,10 +358,6 @@ function AdminApp({ daftarAwal = false }) {
   useEffect(() => {
     if (!boot?.user) return;
     if (page === 'profil') return;
-    if (page === 'audit-data') {
-      if (boot.user.role !== 'admin') setPage('dashboard');
-      return;
-    }
     if (['absensi_guru', 'absensi_siswa'].includes(page) && !boot.absensi_menu_visible) {
       setPage(navItems[0]?.key || 'dashboard');
       return;

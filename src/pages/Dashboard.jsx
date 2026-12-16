@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, ArrowRight, ArrowUpRight, Award, CalendarClock, CheckCircle2, ClipboardList, Clock, ExternalLink, FileText,
-  Gavel, HardDrive, Loader2, MapPin, Repeat, ShieldAlert, TrendingDown, TrendingUp, Users, XCircle
+  Gavel, HardDrive, Loader2, MapPin, Repeat, ShieldAlert, TrendingDown, TrendingUp, Users, X, XCircle
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
 import { Alert, Card, Empty, Modal, Spinner, Stat, StatusBadge, confirmDialog, cx } from '../ui';
@@ -71,8 +71,28 @@ export default function Dashboard({ ctx }) {
   if (!data) return <Empty title="Data dashboard tidak tersedia" />;
 
   const { kpi, distribusi, top, early, perKelas, terbaru, tren } = data;
+  const listRiwayat = data.riwayat || [];
+  const keyRiwayat = row => row.sumber + ':' + row.id;
+  const semuaRiwayat = listRiwayat.length > 0 && selRiwayat.length === listRiwayat.length;
   const maxDist = Math.max(1, ...distribusi.map(d => d.jumlah));
   const maxTren = Math.max(1, ...tren.map(t => Math.max(t.pel, t.pres)));
+
+  async function hapusRiwayat() {
+    if (!selRiwayat.length) return;
+    if (!await confirmDialog(`Hapus ${selRiwayat.length} riwayat terpilih? Data dipindahkan ke Kotak Sampah.`)) return;
+    setBusyRiwayat(true);
+    try {
+      const items = selRiwayat.map(key => {
+        const [sumber, id] = key.split(':');
+        return { sumber, id: Number(id) };
+      });
+      const result = await api('/api/riwayat/hapus-massal', { method: 'POST', body: { items } });
+      toast.ok(result.pesan);
+      setSelRiwayat([]);
+      ctx.bump();
+    } catch (e) { toast.err(e.message); }
+    finally { setBusyRiwayat(false); }
+  }
 
   return (
     <div className="space-y-4">
@@ -500,91 +520,75 @@ export default function Dashboard({ ctx }) {
       </Modal>
 
       {/* RIWAYAT AKTIVITAS SISWA (jurnal harian + kejadian) — eksklusif di dashboard */}
-      <Card title="Riwayat Aktivitas Siswa"
-        data-riwayat-card="1"
-        right={<span className="text-[11.5px] font-semibold text-slate-500">{selRiwayat.length} dipilih</span>}>
-        {(() => {
-          const list = data.riwayat || [];
-          const semua = list.length > 0 && selRiwayat.length === list.length;
-          const keyOf = r => r.sumber + ':' + r.id;
-          return (
-            <>
-              <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2">
-                <label className="flex items-center gap-2 text-[12px] font-bold text-slate-600">
-                  <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600" checked={semua}
-                    data-riwayat-all="1"
-                    onChange={() => setSelRiwayat(semua ? [] : list.map(keyOf))} />
-                  Pilih Semua
-                </label>
-                {selRiwayat.length ? (
-                  <button className="chip !py-0.5 hover:!border-orange-300" onClick={() => setSelRiwayat([])}>Bersihkan</button>
-                ) : null}
-                <button className="btn-danger btn-sm ml-auto" data-riwayat-hapus="1"
-                  disabled={!selRiwayat.length || busyRiwayat}
-                  onClick={async () => {
-                    if (!selRiwayat.length) return toast.err('Pilih minimal satu riwayat.');
-                    if (!await confirmDialog(`Hapus ${selRiwayat.length} riwayat terpilih? Data dipindahkan ke Kotak Sampah.`)) return;
-                    setBusyRiwayat(true);
-                    try {
-                      const items = selRiwayat.map(k => { const [sumber, id] = k.split(':'); return { sumber, id: Number(id) }; });
-                      const r = await api('/api/riwayat/hapus-massal', { method: 'POST', body: { items } });
-                      toast.ok(r.pesan); setSelRiwayat([]); ctx.bump();
-                    } catch (e) { toast.err(e.message); }
-                    finally { setBusyRiwayat(false); }
-                  }}>
-                  <Gavel size={13} /> Hapus Terpilih
-                </button>
-              </div>
-              {list.length ? (
-                <div className="tbl-wrap max-h-[460px]">
-                  <table className="tbl" data-tbl="riwayat">
-                    <thead>
-                      <tr>
-                        <th className="w-9 text-center"><CheckboxHead /></th>
-                        <th className="w-24">Tanggal</th><th className="w-14">Jam</th><th>Siswa</th>
-                        <th className="hidden md:table-cell">Kelas</th><th>Kategori / Temuan</th>
-                        <th className="w-20 text-center">Poin</th><th>Sumber</th><th>Pelapor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {list.map(r => {
-                        const key = r.sumber + ':' + r.id;
-                        return (
-                          <tr key={key} className={selRiwayat.includes(key) ? 'bg-orange-50/60' : ''}>
-                            <td className="text-center">
-                              <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
-                                checked={selRiwayat.includes(key)}
-                                onChange={() => setSelRiwayat(l => l.includes(key) ? l.filter(x => x !== key) : [...l, key])} />
-                            </td>
-                            <td className="whitespace-nowrap text-[12px]">{tglPendek(r.tanggal)}</td>
-                            <td className="whitespace-nowrap text-[12px]">{r.jam || '-'}</td>
-                            <td>
-                              <p className="font-semibold text-slate-700">{r.siswa_nama || '-'}</p>
-                              {r.lokasi ? <p className="flex items-center gap-1 text-[10.5px] text-orange-600"><MapPin size={10} /> {r.lokasi}</p> : null}
-                            </td>
-                            <td className="hidden whitespace-nowrap md:table-cell">{r.kelas_nama || '-'}</td>
-                            <td className="max-w-[280px]">
-                              <p className="truncate font-medium text-slate-700">{r.kategori_nama || '-'}</p>
-                              {r.keterangan ? <p className="truncate text-[11px] text-slate-400">{r.keterangan}</p> : null}
-                            </td>
-                            <td className="text-center">
-                              <span className={cx('font-bold', r.jenis === 'prestasi' ? 'text-violet-600' : 'text-rose-600')}>
-                                {r.jenis === 'prestasi' ? '+' : '−'}{r.poin}
-                              </span>
-                            </td>
-                            <td><span className="chip !py-0.5">{r.sumber === 'jurnal' ? 'Buku Penghubung' : 'Kejadian'}</span></td>
-                            <td className="whitespace-nowrap text-[12px] font-semibold text-slate-600" data-pelapor={key}>{r.pelapor || '-'}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : <Empty icon={ClipboardList} title="Belum ada riwayat aktivitas" desc="Catat kejadian atau jurnal harian untuk melihat riwayat di sini." />}
-            </>
-          );
-        })()}
+      <Card title="Riwayat Aktivitas Siswa" data-riwayat-card="1">
+        {listRiwayat.length ? (
+          <div className="tbl-wrap max-h-[460px]">
+            <table className="tbl" data-tbl="riwayat">
+              <thead>
+                <tr>
+                  <th className="w-9 text-center"><CheckboxHead /></th>
+                  <th className="w-24">Tanggal</th><th className="w-14">Jam</th><th>Siswa</th>
+                  <th className="hidden md:table-cell">Kelas</th><th>Kategori / Temuan</th>
+                  <th className="w-20 text-center">Poin</th><th>Sumber</th><th>Pelapor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {listRiwayat.map(r => {
+                  const key = keyRiwayat(r);
+                  return (
+                    <tr key={key} className={selRiwayat.includes(key) ? 'bg-orange-50/60' : ''}>
+                      <td className="text-center">
+                        <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                          checked={selRiwayat.includes(key)}
+                          onChange={() => setSelRiwayat(l => l.includes(key) ? l.filter(x => x !== key) : [...l, key])} />
+                      </td>
+                      <td className="whitespace-nowrap text-[12px]">{tglPendek(r.tanggal)}</td>
+                      <td className="whitespace-nowrap text-[12px]">{r.jam || '-'}</td>
+                      <td>
+                        <p className="font-semibold text-slate-700">{r.siswa_nama || '-'}</p>
+                        {r.lokasi ? <p className="flex items-center gap-1 text-[10.5px] text-orange-600"><MapPin size={10} /> {r.lokasi}</p> : null}
+                      </td>
+                      <td className="hidden whitespace-nowrap md:table-cell">{r.kelas_nama || '-'}</td>
+                      <td className="max-w-[280px]">
+                        <p className="truncate font-medium text-slate-700">{r.kategori_nama || '-'}</p>
+                        {r.keterangan ? <p className="truncate text-[11px] text-slate-400">{r.keterangan}</p> : null}
+                      </td>
+                      <td className="text-center">
+                        <span className={cx('font-bold', r.jenis === 'prestasi' ? 'text-violet-600' : 'text-rose-600')}>
+                          {r.jenis === 'prestasi' ? '+' : '−'}{r.poin}
+                        </span>
+                      </td>
+                      <td><span className="chip !py-0.5">{r.sumber === 'jurnal' ? 'Buku Penghubung' : 'Kejadian'}</span></td>
+                      <td className="whitespace-nowrap text-[12px] font-semibold text-slate-600" data-pelapor={key}>{r.pelapor || '-'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty icon={ClipboardList} title="Belum ada riwayat aktivitas" desc="Catat kejadian atau jurnal harian untuk melihat riwayat di sini." />}
       </Card>
+
+      {selRiwayat.length ? (
+        <div className="fixed bottom-24 left-1/2 z-[80] flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-xl lg:bottom-5"
+          data-riwayat-bulkbar>
+          <span className="whitespace-nowrap text-[12px] font-bold text-slate-600" data-riwayat-count>
+            {selRiwayat.length} dipilih
+          </span>
+          <button type="button" className="btn-ghost btn-sm whitespace-nowrap" data-riwayat-all
+            onClick={() => setSelRiwayat(semuaRiwayat ? [] : listRiwayat.map(keyRiwayat))}>
+            {semuaRiwayat ? 'Batal Pilih Semua' : 'Pilih Semua'}
+          </button>
+          <button type="button" className="btn-danger btn-sm whitespace-nowrap" data-riwayat-hapus
+            disabled={busyRiwayat} onClick={hapusRiwayat}>
+            <Gavel size={13} /> Hapus Terpilih
+          </button>
+          <button type="button" className="btn-ghost btn-icon" data-riwayat-close
+            aria-label="Tutup pilihan" title="Tutup pilihan" onClick={() => setSelRiwayat([])}>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
 
       {kpi.dini > 0 ? (
         <Alert tone="warn" title={`${kpi.dini} siswa memerlukan perhatian khusus`} />

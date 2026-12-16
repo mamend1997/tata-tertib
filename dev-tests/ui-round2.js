@@ -240,6 +240,30 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.waitForTimeout(400);
     ok('field Wakasek Kesiswaan pada Identitas Sekolah', (await page.locator('text=Wakasek Kesiswaan').count()) > 0 &&
       (await page.locator('text=Nama Wakasek Kesiswaan').count()) > 0);
+    ok('catatan tanda tangan cetak disembunyikan',
+      !(await page.locator('main').innerText()).includes('Tanda tangan cetak menggunakan data resmi'));
+    await page.click('.tab:has-text("Tampilan Menu & UI")');
+    await page.waitForTimeout(350);
+    ok('catatan menu tersembunyi disembunyikan',
+      !(await page.locator('main').innerText()).includes('Menu yang disembunyikan tetap dapat diakses'));
+    await page.click('.tab:has-text("Backup & Restore")');
+    await page.waitForTimeout(500);
+    const backupText = await page.locator('main').innerText();
+    ok('Audit Data Tersembunyi tidak tampil di Backup & Restore',
+      !backupText.includes('Audit Data Tersembunyi'));
+    ok('panduan backup yang diminta dihapus tidak tampil',
+      !backupText.includes('Berkas berisi seluruh tabel')
+        && !backupText.includes('Backup adalah arsip satu arah')
+        && !backupText.includes('Membutuhkan izin Lihat'));
+    await page.click('.tab:has-text("Reset Tahun Ajaran")');
+    await page.waitForTimeout(350);
+    ok('catatan snapshot reset disembunyikan',
+      !(await page.locator('main').innerText()).includes('Snapshot otomatis disimpan'));
+    await page.click('.tab:has-text("Jenjang & Tingkat Kelas")');
+    await page.waitForTimeout(350);
+    ok('catatan tingkat dan Dampak Perubahan disembunyikan',
+      !(await page.locator('main').innerText()).includes('Dampak Perubahan')
+        && !(await page.locator('main').innerText()).includes('Tingkat terakhir'));
     await page.click('.tab:has-text("Lokasi & Sanksi")');
     await page.waitForTimeout(500);
     ok('editor daftar lokasi', (await page.locator('text=Daftar Lokasi Kejadian').count()) > 0);
@@ -336,7 +360,8 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
           const trigger = document.querySelector('[data-filter-slot-kelas]')?.parentElement?.querySelector('[data-dropdown-trigger]')?.getBoundingClientRect();
           const menu = document.querySelector('[data-dropdown-popover]')?.getBoundingClientRect();
           return !!trigger && !!menu && menu.left >= 8 && menu.right <= innerWidth - 8
-            && (menu.bottom <= trigger.top + 2 || menu.top >= trigger.bottom - 2);
+            && menu.top >= 8 && menu.bottom <= innerHeight - 8
+            && (Math.abs(menu.bottom - trigger.top - 6) <= 2 || Math.abs(menu.top - trigger.bottom - 6) <= 2);
         }));
       await page.keyboard.press('Escape');
     }

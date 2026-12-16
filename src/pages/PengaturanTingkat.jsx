@@ -121,10 +121,6 @@ export function TingkatJenjang({ ctx, readOnly }) {
                 </React.Fragment>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500">
-              Tingkat terakhir ({previewList.slice(-1)[0] || '-'}) adalah tingkat akhir —
-              siswa di tingkat ini otomatis berstatus <b>Lulus</b> saat kenaikan kelas.
-            </p>
           </div>
 
           <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-orange-200 bg-orange-50/60 px-3 py-2.5">
@@ -153,14 +149,6 @@ export function TingkatJenjang({ ctx, readOnly }) {
         </form>
       </Card>
 
-      <Card title="Dampak Perubahan" subtitle="Yang ikut menyesuaikan otomatis">
-        <ul className="space-y-1.5 text-[12.5px] text-slate-600">
-          <li>• <b>Data Kelas</b> — pilihan tingkat pada form & filter memakai daftar di atas.</li>
-          <li>• <b>Kenaikan Kelas</b> — siswa naik ke tingkat berikutnya sesuai urutan; tingkat akhir menjadi Lulus.</li>
-          <li>• <b>Riwayat Siswa</b> — penempatan kelas per tahun pelajaran tersimpan dan tetap dapat dilihat.</li>
-          <li>• <b>Surat & Laporan</b> — label tingkat pada kop/dokumen mengikuti nama kelas yang tersimpan.</li>
-        </ul>
-      </Card>
     </div>
   );
 }
