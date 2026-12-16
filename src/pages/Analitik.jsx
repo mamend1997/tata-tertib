@@ -48,31 +48,43 @@ export default function Analitik({ ctx }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Distribusi per Hari">
           {pola.byDay.some(d => d.jml) ? (
-            <div className="flex h-[190px] items-end gap-2">
-              {pola.byDay.map(d => (
-                <div key={d.label} className="flex flex-1 flex-col items-center gap-1.5">
-                  <span className="text-[10.5px] font-bold text-slate-500">{d.jml || ''}</span>
-                  <div className="w-full rounded-t-md bg-gradient-to-t from-orange-600 to-amber-400 transition-all"
-                    style={{ height: Math.max(3, (d.jml / maxDay) * 140) + 'px' }}
-                    title={`${d.label}: ${d.jml} kejadian, ${d.poin} poin`} />
-                  <span className="text-[10.5px] font-semibold text-slate-500">{d.label.slice(0, 3)}</span>
-                </div>
-              ))}
+            <div className="flex h-[190px] items-end gap-2" data-chart="day">
+              {pola.byDay.map(d => {
+                const height = Math.max(3, (d.jml / maxDay) * 140);
+                return (
+                  <div key={d.label} className="group relative flex flex-1 flex-col items-center gap-1.5" data-chart-bar={d.label}>
+                    <span className="text-[10.5px] font-bold text-slate-500">{d.jml || ''}</span>
+                    <div className="analytic-bar w-full rounded-t-md bg-gradient-to-t from-orange-600 to-amber-400"
+                      style={{ height: height + 'px' }} title={`${d.label}: ${d.jml} kejadian, ${d.poin} poin`} />
+                    <div className="pointer-events-none absolute left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg group-hover:block"
+                      style={{ bottom: `${height + 22}px` }} role="tooltip" data-chart-tooltip>
+                      {d.label}: {d.jml} kejadian · {d.poin} poin
+                    </div>
+                    <span className="text-[10.5px] font-semibold text-slate-500">{d.label.slice(0, 3)}</span>
+                  </div>
+                );
+              })}
             </div>
           ) : <Empty icon={CalendarDays} title="Belum ada data" />}
         </Card>
 
         <Card title="Distribusi per Jam">
           {pola.byHour.some(d => d.jml) ? (
-            <div className="flex h-[190px] items-end gap-1">
-              {pola.byHour.map(d => (
-                <div key={d.hour} className="flex flex-1 flex-col items-center gap-1">
-                  <div className="w-full rounded-t-sm bg-gradient-to-t from-rose-600 to-orange-400"
-                    style={{ height: Math.max(3, (d.jml / maxHour) * 150) + 'px' }}
-                    title={`${String(d.hour).padStart(2, '0')}:00 — ${d.jml} kejadian`} />
-                  <span className="text-[9px] font-semibold text-slate-400">{String(d.hour).padStart(2, '0')}</span>
-                </div>
-              ))}
+            <div className="flex h-[190px] items-end gap-1" data-chart="hour">
+              {pola.byHour.map(d => {
+                const height = Math.max(3, (d.jml / maxHour) * 150);
+                return (
+                  <div key={d.hour} className="group relative flex flex-1 flex-col items-center gap-1" data-chart-bar={String(d.hour).padStart(2, '0')}>
+                    <div className="analytic-bar w-full rounded-t-sm bg-gradient-to-t from-rose-600 to-orange-400"
+                      style={{ height: height + 'px' }} title={`${String(d.hour).padStart(2, '0')}:00 — ${d.jml} kejadian`} />
+                    <div className="pointer-events-none absolute left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg group-hover:block"
+                      style={{ bottom: `${height + 20}px` }} role="tooltip" data-chart-tooltip>
+                      {String(d.hour).padStart(2, '0')}:00 — {d.jml} kejadian
+                    </div>
+                    <span className="text-[9px] font-semibold text-slate-400">{String(d.hour).padStart(2, '0')}</span>
+                  </div>
+                );
+              })}
             </div>
           ) : <Empty icon={Clock} title="Belum ada data jam" desc="Isi jam pada form input kejadian / buku penghubung." />}
         </Card>

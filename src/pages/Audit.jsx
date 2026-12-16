@@ -1,5 +1,5 @@
 import Dropdown from '../components/Dropdown';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, ScrollText, Search, ShieldCheck } from 'lucide-react';
 import { api, waktu } from '../api';
 import { Card, Empty, Spinner, cx, useToast } from '../ui';
@@ -19,13 +19,16 @@ export default function Audit({ ctx }) {
   const [filterModul, setFilterModul] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const load = () => {
+  const load = useCallback(() => {
     setLoading(true);
     const p = new URLSearchParams({ q, modul: filterModul, limit: 300 }).toString();
     api('/api/audit?' + p).then(r => { setRows(r.rows); setModul(r.modul); })
       .catch(e => toast.err(e.message)).finally(() => setLoading(false));
-  };
-  useEffect(load, [refreshKey]);
+  }, [q, filterModul, toast]);
+  useEffect(() => {
+    const timer = window.setTimeout(load, 220);
+    return () => window.clearTimeout(timer);
+  }, [load, refreshKey]);
 
   return (
     <div className="space-y-4">
@@ -35,22 +38,23 @@ export default function Audit({ ctx }) {
 
       <Card title="Riwayat Aktivitas" subtitle={`${rows.length} catatan terakhir`}
         right={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+          <div className="flex w-full flex-nowrap items-center gap-2 sm:w-auto" data-filter-audit>
+            <div className="relative min-w-0 flex-1">
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input className="input !w-[200px] !py-1.5 !pl-8 text-[12px]" placeholder="Cari nama / aksi / detail…"
-                value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') load(); }} />
+              <input className="input !w-full min-w-0 !py-1.5 !pl-8 text-[12px] sm:!w-[240px]" placeholder="Cari nama / aksi / detail…"
+                value={q} onChange={e => setQ(e.target.value)} data-cari-audit />
             </div>
-            <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={filterModul} onChange={e => setFilterModul(e.target.value)}>
-              <option value="">Semua modul</option>
-              {modul.map(m => <option key={m} value={m}>{m}</option>)}
-            </Dropdown>
-            <button className="btn-soft btn-sm" onClick={load}>Terapkan</button>
+            <div className="w-[150px] shrink-0">
+              <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filterModul} onChange={e => setFilterModul(e.target.value)} data-modul-audit>
+                <option value="">Semua modul</option>
+                {modul.map(m => <option key={m} value={m}>{m}</option>)}
+              </Dropdown>
+            </div>
           </div>
         }>
         {loading ? <Spinner /> : rows.length ? (
           <div className="tbl-wrap max-h-[70vh]">
-            <table className="tbl">
+            <table className="tbl" data-tbl="audit">
               <thead><tr><th className="w-40">Waktu</th><th className="w-36">Pengguna</th><th className="w-24">Aksi</th><th className="w-24">Modul</th><th>Detail</th><th className="w-28">IP</th></tr></thead>
               <tbody>
                 {rows.map(r => (

@@ -321,6 +321,30 @@ const ok = (name, cond, extra) => {
     await page.goto(BASE + '/#/guru_pengganti', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-page="guru-pengganti"]', { timeout: 20000 });
     await page.waitForTimeout(1000);
+    ok('toolbar guru pengganti hanya menampilkan field tanggal',
+      await page.locator('[data-tanggal-pengganti]').count() === 1
+        && await page.locator('[data-hari-sebelum], [data-hari-berikut]').count() === 0
+        && await page.locator('[data-page="guru-pengganti"] button:has-text("Muat Ulang")').count() === 0);
+    ok('filter slot tersusun pencarian, kelas, lalu guru dalam satu baris',
+      await page.evaluate(() => {
+        const row = document.querySelector('[data-filter-slot-controls]');
+        if (!row) return false;
+        const items = [row.querySelector('[data-cari-pengganti]'), ...row.querySelectorAll('[data-dropdown-trigger]')];
+        if (items.length !== 3 || items.some(item => !item)) return false;
+        const rects = items.map(item => item.getBoundingClientRect());
+        return rects[0].left < rects[1].left && rects[1].left < rects[2].left
+          && Math.max(...rects.map(rect => rect.top)) - Math.min(...rects.map(rect => rect.top)) < 3;
+      }));
+    await page.locator('[data-filter-slot-kelas]').locator('xpath=..').locator('[data-dropdown-trigger]').click();
+    await page.waitForSelector('[data-dropdown-popover]', { timeout: 5000 });
+    ok('menu dropdown menempel pada field dan tetap di viewport',
+      await page.evaluate(() => {
+        const trigger = document.querySelector('[data-filter-slot-kelas]')?.parentElement?.querySelector('[data-dropdown-trigger]')?.getBoundingClientRect();
+        const menu = document.querySelector('[data-dropdown-popover]')?.getBoundingClientRect();
+        return !!trigger && !!menu && menu.left >= 8 && menu.right <= innerWidth - 8
+          && (menu.bottom <= trigger.top + 2 || menu.top >= trigger.bottom - 2);
+      }));
+    await page.keyboard.press('Escape');
     ok('halaman guru piket & pengganti terbuka', await page.locator('[data-tbl="guru-pengganti"]').count() === 1);
     ok('daftar guru tidak hadir tampil', await page.locator('[data-tidak-hadir]').count() >= 1);
     ok('slot terlewat ditandai oleh server',

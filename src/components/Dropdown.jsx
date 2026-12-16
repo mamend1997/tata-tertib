@@ -66,10 +66,17 @@ export default function Dropdown({
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const width = Math.min(Math.max(rect.width, 220), window.innerWidth - 24);
-    const height = Math.min(390, window.innerHeight - 24);
+    const below = Math.max(0, window.innerHeight - rect.bottom - 8);
+    const above = Math.max(0, rect.top - 8);
+    const optionRows = filtered.length;
+    const groupRows = new Set(filtered.map(option => option.group).filter(Boolean)).size;
+    const wantedHeight = Math.min(390, 58 + optionRows * 36 + groupRows * 20);
+    const openAbove = below < wantedHeight && above > below;
+    const available = openAbove ? above : below;
+    const height = Math.min(390, Math.max(80, available));
     let left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-    let top = rect.bottom + 6;
-    if (top + height > window.innerHeight && rect.top > height) top = rect.top - height - 6;
+    let top = openAbove ? rect.top - Math.min(wantedHeight, height) - 6 : rect.bottom + 6;
+    top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
     setPosition({ top: Math.max(8, top), left, width, maxHeight: height });
   }
 
@@ -101,7 +108,7 @@ export default function Dropdown({
       window.removeEventListener('resize', reposition);
       window.removeEventListener('scroll', reposition, true);
     };
-  }, [open]);
+  }, [open, search, filtered.length]);
 
   function emit(nextValue) {
     const next = multiple ? nextValue : String(nextValue);

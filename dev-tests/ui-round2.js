@@ -150,8 +150,13 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== BUKU PENGHUBUNG ==');
     await page.click('aside nav button:has-text("Buku Penghubung")');
     await page.waitForSelector('text=Catat Temuan Cepat');
-    ok('form buku penghubung: jam & lokasi', (await page.locator('text=Jam Temuan').count()) > 0 &&
-      (await page.locator('text=Lokasi Temuan').count()) > 0);
+    ok('buku penghubung menyembunyikan tanggal/jam dan tetap menampilkan lokasi',
+      (await page.locator('text=Jam Temuan').count()) === 0
+      && (await page.locator('form[data-form="jurnal"] [data-field="tanggal"]').count()) === 0
+      && (await page.locator('form[data-form="jurnal"] [data-field="jam"]').count()) === 0
+      && (await page.locator('text=Lokasi Temuan').count()) > 0
+      && (await page.locator('[data-go-riwayat]').count()) === 0
+      && (await page.locator('text=Temuan Hari Ini').count()) === 0);
     /* ronde 4: siswa dipilih lewat autocomplete, bukan <select> */
     const namaSiswa = await page.evaluate(async () => {
       const r = await fetch((window.__BASE__ || '') + '/api/siswa-options?limit=3');
@@ -183,6 +188,16 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ].some(t => analitikText.includes(t)));
     ok('grafik hari & jam dirender', (await page.locator('text=Distribusi per Hari').count()) > 0 &&
       (await page.locator('text=Distribusi per Jam').count()) > 0);
+    const batangAnalitik = page.locator('[data-chart-bar]').first();
+    if (await batangAnalitik.count()) {
+      await batangAnalitik.hover();
+      ok('hover batang analitik menampilkan rincian tooltip',
+        await batangAnalitik.locator('[data-chart-tooltip]').isVisible());
+      ok('batang analitik memakai animasi naik dan zoom hover',
+        await batangAnalitik.locator('.analytic-bar').evaluate(el =>
+          getComputedStyle(el).animationName === 'analytic-bar-rise'
+          && getComputedStyle(el).transitionProperty.includes('transform')));
+    }
 
     console.log('\n== PENGATURAN: LOKASI & SANKSI ==');
     await page.click('aside nav button:has-text("Pengaturan")');
@@ -216,6 +231,75 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ].some(t => laporanText.includes(t)) &&
       await page.locator('button:has-text("Cetak / PDF")').count() > 0 &&
       await page.locator('text=Rekap Bulanan Kelas').count() > 0);
+    ok('pilihan kertas dihilangkan dan tiga tombol ekspor tetap tersedia',
+      (await page.locator('text=Kertas A4').count()) === 0
+      && (await page.locator('text=Kertas F4 / Legal').count()) === 0
+      && await page.locator('button:has-text("Word")').count() === 1
+      && await page.locator('button:has-text("Excel")').count() === 1
+      && await page.locator('button:has-text("Cetak / PDF")').count() === 1
+      && await page.evaluate(() => {
+        const title = [...document.querySelectorAll('h2')].find(el => el.textContent.includes('Laporan Poin & Surat'));
+        const header = title?.parentElement?.parentElement;
+        const buttons = [...(header?.querySelectorAll('button') || [])];
+        if (buttons.length !== 3) return false;
+        const rects = buttons.map(button => button.getBoundingClientRect());
+        return Math.max(...rects.map(rect => rect.top)) - Math.min(...rects.map(rect => rect.top)) < 3
+          && rects[0].left < rects[1].left && rects[1].left < rects[2].left;
+      }));
+
+    console.log('\n== LOG AKTIVITAS: FILTER OTOMATIS ==');
+    await page.goto(BASE + '/#/audit', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('text=Log Aktivitas Sistem');
+    ok('kolom cari dan modul sejajar tanpa tombol Terapkan',
+      await page.locator('[data-filter-audit] [data-cari-audit]').count() === 1
+      && await page.locator('[data-filter-audit] [data-modul-audit]').count() === 1
+      && await page.locator('[data-filter-audit] button:has-text("Terapkan")').count() === 0);
+    await page.fill('[data-cari-audit]', '__tidak_ada_hasil_uji__');
+    await page.waitForSelector('text=Belum ada aktivitas', { timeout: 5000 });
+    ok('pencarian nama/detail memfilter otomatis tanpa Enter',
+      await page.locator('[data-tbl="audit"]').count() === 0);
+    await page.fill('[data-cari-audit]', '');
+    await page.waitForSelector('[data-tbl="audit"]', { timeout: 5000 });
+    const modulAudit = page.locator('[data-modul-audit]');
+    const opsiModulAudit = await modulAudit.locator('option').nth(1).getAttribute('value');
+    if (opsiModulAudit) {
+      await modulAudit.selectOption(opsiModulAudit);
+      await page.waitForTimeout(500);
+      ok('pemilihan modul langsung memfilter tabel',
+        await page.locator('[data-tbl="audit"] tbody tr').count() > 0
+        && await page.locator('[data-tbl="audit"] tbody tr').evaluateAll((rows, modul) =>
+          rows.every(row => row.children[3]?.textContent.trim() === modul), opsiModulAudit));
+    }
+
+    console.log('\n== GURU PIKET: TOOLBAR & DROPDOWN ==');
+    await page.goto(BASE + '/#/guru_pengganti', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-page="guru-pengganti"]', { timeout: 10000 });
+    ok('toolbar hanya menampilkan tanggal tanpa navigasi atau muat ulang',
+      await page.locator('[data-tanggal-pengganti]').count() === 1
+      && await page.locator('[data-hari-sebelum], [data-hari-berikut]').count() === 0
+      && await page.locator('[data-page="guru-pengganti"] button:has-text("Muat Ulang")').count() === 0);
+    ok('filter slot satu baris berurutan pencarian, kelas, guru',
+      await page.evaluate(() => {
+        const row = document.querySelector('[data-filter-slot-controls]');
+        if (!row) return false;
+        const items = [row.querySelector('[data-cari-pengganti]'), ...row.querySelectorAll('[data-dropdown-trigger]')];
+        if (items.length !== 3 || items.some(item => !item)) return false;
+        const rects = items.map(item => item.getBoundingClientRect());
+        return rects[0].left < rects[1].left && rects[1].left < rects[2].left
+          && Math.max(...rects.map(rect => rect.top)) - Math.min(...rects.map(rect => rect.top)) < 3;
+      }));
+    if (await page.locator('[data-filter-slot-kelas]').count()) {
+      await page.locator('[data-filter-slot-kelas]').locator('xpath=..').locator('[data-dropdown-trigger]').click();
+      await page.waitForSelector('[data-dropdown-popover]', { timeout: 5000 });
+      ok('dropdown terjangkar ke field dan tidak keluar viewport',
+        await page.evaluate(() => {
+          const trigger = document.querySelector('[data-filter-slot-kelas]')?.parentElement?.querySelector('[data-dropdown-trigger]')?.getBoundingClientRect();
+          const menu = document.querySelector('[data-dropdown-popover]')?.getBoundingClientRect();
+          return !!trigger && !!menu && menu.left >= 8 && menu.right <= innerWidth - 8
+            && (menu.bottom <= trigger.top + 2 || menu.top >= trigger.bottom - 2);
+        }));
+      await page.keyboard.press('Escape');
+    }
 
     console.log('\n== PORTAL PUBLIK ==');
     const b2 = await chromium.launch();

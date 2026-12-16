@@ -12,7 +12,6 @@ export default function Laporan({ ctx }) {
   const [loading, setLoading] = useState(true);
   const [master, setMaster] = useState({ kelas: [] });
   const [f, setF] = useState({ kelas: '', status: 'all', q: '' });
-  const [paper, setPaper] = useState(boot.settings.print_paper || 'A4');
   const [surat, setSurat] = useState(null);
   const [wa, setWa] = useState(null);
   const [pola, setPola] = useState(null);
@@ -20,8 +19,8 @@ export default function Laporan({ ctx }) {
   useEffect(() => { api('/api/master').then(m => setMaster({ kelas: m.kelas })).catch(() => {}); }, []);
 
   const qs = useMemo(() => new URLSearchParams({
-    ta: filters.ta || '', kelas: f.kelas || '', status: f.status || 'all', q: f.q || '', paper
-  }).toString(), [filters.ta, f.kelas, f.status, f.q, paper]);
+    ta: filters.ta || '', kelas: f.kelas || '', status: f.status || 'all', q: f.q || ''
+  }).toString(), [filters.ta, f.kelas, f.status, f.q]);
 
   const load = () => {
     setLoading(true);
@@ -51,10 +50,7 @@ export default function Laporan({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Laporan Poin & Surat</h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Dropdown className="input !w-auto !py-1.5 text-[12px]" value={paper} onChange={e => setPaper(e.target.value)}>
-            <option value="A4">Kertas A4</option><option value="F4">Kertas F4 / Legal</option>
-          </Dropdown>
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           <button className="btn-ghost" onClick={() => openDoc('/api/export/rekap.doc?' + qs)}><FileText size={15} /> Word</button>
           <button className="btn-ghost" onClick={() => openDoc('/api/export/rekap.xlsx?' + qs)}><FileSpreadsheet size={15} /> Excel</button>
           <button className="btn-primary" onClick={() => openDoc('/api/rekap/print?' + qs)}><Printer size={15} /> Cetak / PDF</button>
@@ -204,7 +200,7 @@ export default function Laporan({ ctx }) {
               ['sp1', 'Surat Peringatan Pertama (SP 1)', 'Teguran tertulis pertama'],
               ['sp2', 'Surat Peringatan Kedua (SP 2)', 'Peringatan serius'],
               ['sp3', 'Surat Peringatan Ketiga (SP 3)', 'Peringatan terakhir sebelum tindakan lanjutan']].map(([k, l, d]) => (
-                <button key={k} onClick={() => openDoc(`/api/surat/${surat.id}?jenis=${k}&paper=${paper}`)}
+                <button key={k} onClick={() => openDoc(`/api/surat/${surat.id}?jenis=${k}`)}
                   className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left transition hover:border-orange-300 hover:bg-orange-50/50">
                   <span>
                     <span className="block text-[12.5px] font-bold text-slate-700">{l}</span>

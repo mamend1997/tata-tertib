@@ -1,11 +1,9 @@
-import DatePicker from '../components/DatePicker';
-import TimePicker from '../components/TimePicker';
 import React, { useEffect, useState } from 'react';
 import {
-  Award, CheckCircle2, Clock, History, Loader2, NotebookPen, Save, TriangleAlert
+  Loader2, Save
 } from 'lucide-react';
-import { api, tgl } from '../api';
-import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
+import { api } from '../api';
+import { Alert, Card, Field, Spinner, useToast } from '../ui';
 import MultiStudentPicker from '../components/MultiStudentPicker';
 import { JenisField, KategoriField, LokasiField, PhotoField } from '../components/FormParts';
 
@@ -25,13 +23,11 @@ const todayISO = () => {
    Riwayat jurnal ditampilkan di Dashboard (tidak dicampur pada form input).
    ===================================================================== */
 export default function Jurnal({ ctx }) {
-  const { can, refreshKey, toast, boot, setPage } = ctx;
+  const { can, refreshKey, toast, boot } = ctx;
   const [kategori, setKategori] = useState([]);
   const [lokasi, setLokasi] = useState([]);
-  const [ring, setRing] = useState({ total: 0, hari_ini: 0, pelanggaran: 0, prestasi: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [tanggal, setTanggal] = useState(todayISO());
   const [form, setForm] = useState({
     siswa_ids: [], jenis: 'pelanggaran', kategori_ids: [], lokasi: '', jam: jamNow(),
     keterangan: '', tanggal: todayISO(), bukti_url: ''
@@ -42,11 +38,10 @@ export default function Jurnal({ ctx }) {
   const set = patch => setForm(f => ({ ...f, ...patch }));
 
   useEffect(() => {
-    Promise.all([api('/api/form-master'), api('/api/jurnal?tanggal=' + tanggal)])
-      .then(([m, j]) => {
+    api('/api/form-master')
+      .then(m => {
         setKategori(m.kategori || []);
         setLokasi(m.lokasi || []);
-        setRing(j.ringkas || { total: 0, hari_ini: 0, pelanggaran: 0, prestasi: 0 });
       })
       .catch(e => toast.err(e.message))
       .finally(() => setLoading(false));
@@ -65,14 +60,14 @@ export default function Jurnal({ ctx }) {
           siswa_id: form.siswa_ids[0] || '',
           siswa_ids: form.siswa_ids,
           kategori_id: form.kategori_ids[0] || '',
-          kategori_ids: form.kategori_ids
+          kategori_ids: form.kategori_ids,
+          tanggal: todayISO(),
+          jam: jamNow()
         }
       });
       setHasil(r);
       toast.ok(`Temuan tercatat untuk ${r.jumlah} siswa · ${r.jumlah_kategori} kategori · total ${r.poin} poin.`);
       set({ siswa_ids: [], kategori_ids: [], keterangan: '', jam: jamNow(), bukti_url: '' });
-      const j = await api('/api/jurnal?tanggal=' + tanggal);
-      setRing(j.ringkas || ring);
     } catch (e2) { toast.err(e2.message); }
     finally { setSaving(false); }
   }
@@ -85,19 +80,6 @@ export default function Jurnal({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Buku Penghubung Digital</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="chip !border-orange-200 !bg-orange-50 !text-orange-700"><Clock size={12} /> {jamNow()} WIB · {tgl(todayISO(), { long: true })}</span>
-          <button className="btn-ghost" onClick={() => setPage && setPage('dashboard')} data-go-riwayat="1">
-            <History size={15} /> Riwayat Aktivitas
-          </button>
-        </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Mini label="Temuan Hari Ini" value={ring.hari_ini} icon={NotebookPen} tone="orange" />
-        <Mini label="Pelanggaran Hari Ini" value={ring.pelanggaran} icon={TriangleAlert} tone="rose" />
-        <Mini label="Prestasi Hari Ini" value={ring.prestasi} icon={Award} tone="violet" />
-        <Mini label="Total Tercatat" value={ring.total} icon={CheckCircle2} tone="sky" />
       </div>
 
       {hasil ? (
@@ -110,17 +92,6 @@ export default function Jurnal({ ctx }) {
         <Card title="Catat Temuan Cepat" subtitle="Bisa untuk beberapa siswa sekaligus" className="h-fit">
           {can('jurnal', 'write') ? (
             <form onSubmit={simpan} className="space-y-3" data-form="jurnal">
-              <div className="grid grid-cols-2 gap-2.5">
-                <Field label="Tanggal" required>
-                  <DatePicker type="date" className="input" value={form.tanggal} required data-field="tanggal"
-                    onChange={e => set({ tanggal: e.target.value })} />
-                </Field>
-                <Field label="Jam Temuan" required>
-                  <TimePicker type="time" className="input" value={form.jam} required data-field="jam"
-                    onChange={e => set({ jam: e.target.value })} />
-                </Field>
-              </div>
-
               <MultiStudentPicker label="Nama Siswa" required value={form.siswa_ids} all
                 onChange={ids => set({ siswa_ids: ids })}
                 hint="Semua siswa (lintas kelas) dapat dicatat di buku penghubung." />
@@ -153,24 +124,6 @@ export default function Jurnal({ ctx }) {
           )}
         </Card>
 
-      </div>
-    </div>
-  );
-}
-
-function Mini({ label, value, icon: Icon, tone }) {
-  const tones = {
-    orange: 'from-orange-500 to-amber-500', rose: 'from-rose-500 to-orange-500',
-    violet: 'from-violet-500 to-fuchsia-500', sky: 'from-sky-500 to-cyan-500'
-  };
-  return (
-    <div className="card flex items-center gap-3 p-4">
-      <div className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-soft', tones[tone])}>
-        <Icon size={18} />
-      </div>
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-        <p className="text-[19px] font-extrabold leading-tight text-slate-800">{value}</p>
       </div>
     </div>
   );

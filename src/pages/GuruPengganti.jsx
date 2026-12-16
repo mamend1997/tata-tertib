@@ -2,8 +2,8 @@ import Dropdown from '../components/Dropdown';
 import DatePicker from '../components/DatePicker';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight, Eye,
-  FileText, Loader2, Printer, RefreshCw, Repeat, Search, Trash2, UserPlus, Users, XCircle
+  AlertTriangle, BookOpenCheck, CalendarClock, CheckCircle2, Eye,
+  FileText, Loader2, Printer, Repeat, Search, Trash2, UserPlus, Users, XCircle
 } from 'lucide-react';
 import { ModalJurnal } from './AbsensiGuru';
 import { api, hariIni } from '../api';
@@ -16,12 +16,6 @@ import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, use
    tanggal tersebut. Sesi otomatis berpindah ke akun guru pengganti
    (presensi siswa, jurnal, kehadiran otomatis, dan alfa otomatis).
    ===================================================================== */
-const geserTanggal = (iso, n) => {
-  const d = new Date(String(iso) + 'T12:00:00');
-  d.setDate(d.getDate() + n);
-  const p = v => String(v).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
 const NO_RIWAYAT = [];
 
 export default function GuruPengganti({ ctx }) {
@@ -249,15 +243,8 @@ export default function GuruPengganti({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Guru Piket &amp; Pengganti</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button className="btn-ghost btn-sm" onClick={() => setTanggal(t => geserTanggal(t, -1))} data-hari-sebelum>
-            <ChevronLeft size={14} /> Sebelumnya
-          </button>
+        <div className="flex items-center">
           <DatePicker type="date" className="input !w-auto" value={tanggal} onChange={e => setTanggal(e.target.value)} data-tanggal-pengganti />
-          <button className="btn-ghost btn-sm" onClick={() => setTanggal(t => geserTanggal(t, 1))} data-hari-berikut>
-            Berikutnya <ChevronRight size={14} />
-          </button>
-          <button className="btn-ghost btn-sm" onClick={load}><RefreshCw size={14} /> Muat Ulang</button>
         </div>
       </div>
 
@@ -332,28 +319,32 @@ export default function GuruPengganti({ ctx }) {
       ) : null}
 
       <Card title={`Slot Jam Pelajaran — ${data?.tanggal_label || ''}`}
-        subtitle="Klik Tunjuk Pengganti pada slot yang gurunya tidak hadir."
-        right={<div className="flex flex-wrap items-center gap-2">
-          {(data?.kelas || []).length ? (
-            <Dropdown className="input !w-[150px] !py-1.5 text-[12px]" value={filterSlot.kelas}
-              onChange={e => setFilterSlot(v => ({ ...v, kelas: e.target.value }))} data-filter-slot-kelas>
-              <option value="">Semua kelas</option>
-              {data.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-            </Dropdown>
-          ) : null}
-          {(data?.guru || []).length ? (
-            <Dropdown className="input !w-[170px] !py-1.5 text-[12px]" value={filterSlot.guru}
-              onChange={e => setFilterSlot(v => ({ ...v, guru: e.target.value }))} data-filter-slot-guru>
-              <option value="">Semua guru</option>
-              {data.guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-            </Dropdown>
-          ) : null}
-          <div className="relative">
+        subtitle="Klik Tunjuk Pengganti pada slot yang gurunya tidak hadir.">
+        <div className="mb-3 flex flex-wrap items-center gap-2" data-filter-slot-controls>
+          <div className="relative w-[260px] max-w-full">
             <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input className="input !w-[190px] !py-1.5 !pl-8 text-[12px]" value={cari}
+            <input className="input !w-full !py-1.5 !pl-8 text-[12px]" value={cari}
               onChange={e => setCari(e.target.value)} placeholder="Cari mapel / kelas / guru…" data-cari-pengganti />
           </div>
-        </div>}>
+          {(data?.kelas || []).length ? (
+            <div className="w-[190px] max-w-full">
+              <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filterSlot.kelas}
+                onChange={e => setFilterSlot(v => ({ ...v, kelas: e.target.value }))} data-filter-slot-kelas>
+                <option value="">Semua kelas</option>
+                {data.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
+              </Dropdown>
+            </div>
+          ) : null}
+          {(data?.guru || []).length ? (
+            <div className="w-[210px] max-w-full">
+              <Dropdown className="input !w-full !py-1.5 text-[12px]" value={filterSlot.guru}
+                onChange={e => setFilterSlot(v => ({ ...v, guru: e.target.value }))} data-filter-slot-guru>
+                <option value="">Semua guru</option>
+                {data.guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+              </Dropdown>
+            </div>
+          ) : null}
+        </div>
         {!slots.length ? (
           <Empty icon={CalendarClock} title="Tidak ada slot" desc="Belum ada jadwal mengajar pada tanggal ini." />
         ) : (

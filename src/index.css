@@ -149,6 +149,17 @@ body.app-bg {
 
 .text-slate-400 { color: #475569; }
 
+@keyframes analytic-bar-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.analytic-bar {
+  transform-origin: bottom;
+  animation: analytic-bar-rise 650ms cubic-bezier(.22, 1, .36, 1) both;
+  transition: transform 160ms ease;
+}
+.analytic-bar:hover { transform: scale(1.08); }
+
 *, *::before, *::after {
   text-transform: none !important;
 }
