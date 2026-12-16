@@ -3,7 +3,7 @@ import {
   ArrowDown, ArrowUp, Check, Eye, Loader2, RotateCcw, Save, Smartphone, Star, X
 } from 'lucide-react';
 import { api } from '../api';
-import { Alert, Card, Field, PageTitle, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
 
 /* =====================================================================
    PENGATURAN NAVIGASI BAWAH (BOTTOM NAV) PER ROLE — khusus Administrator.
@@ -82,10 +82,6 @@ export default function NavMobile({ ctx }) {
 
   return (
     <div className="space-y-4" data-page="nav-mobile">
-      <div>
-        <PageTitle>Navigasi Mobile &amp; Menu Role</PageTitle>
-      </div>
-
       <Card title="Pilih Role" subtitle="Susunan tombol dapat berbeda untuk tiap role">
         <div className="flex flex-wrap gap-1.5">
           {d.roles.map(r => (

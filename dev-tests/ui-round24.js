@@ -361,6 +361,7 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector('[data-page="nav-mobile"]', { timeout: 20000 });
     await page.waitForTimeout(800);
     ok('halaman pengaturan navigasi mobile terbuka untuk admin', await ke('[data-nav-role]').count() > 3);
+    ok('judul halaman kedua dihilangkan', await page.locator('[data-page="nav-mobile"] [data-page-title]').count() === 0);
     ok('panel pintasan Menu Utama dan Hak Akses dihapus',
       await page.locator('[data-nav-ke-pengaturan], [data-nav-ke-pengguna]').count() === 0
         && await page.locator('text=Menu Utama (Sidebar) & Hak Akses').count() === 0);
