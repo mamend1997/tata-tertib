@@ -212,6 +212,18 @@ function client() {
     await page.waitForTimeout(300);
     const widthBack = await page.evaluate(() => document.querySelector('aside').getBoundingClientRect().width);
     ok('sidebar dapat ditampilkan kembali', widthBack > 180, 'lebar=' + Math.round(widthBack));
+    const expandedToggle = await page.evaluate(() => {
+      const aside = document.querySelector('aside');
+      const side = aside.getBoundingClientRect();
+      const toggle = document.querySelector('[data-nav-collapse]').getBoundingClientRect();
+      const firstGroup = aside.querySelector('nav > div > button')?.getBoundingClientRect();
+      return {
+        rightAligned: Math.abs(toggle.right - (side.right - 12)) < 3,
+        separatedFromMenu: !!firstGroup && firstGroup.top - toggle.bottom >= 20
+      };
+    });
+    ok('tombol minimize berada di kanan atas sidebar dengan jarak dari menu',
+      expandedToggle.rightAligned && expandedToggle.separatedFromMenu, JSON.stringify(expandedToggle));
 
     // mobile: sidebar drawer tetap berfungsi
     await page.setViewportSize({ width: 390, height: 844 });

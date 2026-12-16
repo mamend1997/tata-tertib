@@ -287,22 +287,50 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       'Data siswa & poin terisi otomatis dari sistem', 'Cara membuat surat',
       'Nomor surat dibuat otomatis'
     ].some(t => laporanText.includes(t)) &&
-      await page.locator('button:has-text("Cetak / PDF")').count() > 0 &&
-      await page.locator('text=Rekap Bulanan Kelas').count() > 0);
-    ok('pilihan kertas dihilangkan dan tiga tombol ekspor tetap tersedia',
+      await page.locator('[data-export-trigger="laporan"]').count() === 1 &&
+      await page.locator('[data-ke-rekap-bulanan]').count() === 0);
+    ok('filter laporan berurutan cari nama, kelas, status; tanpa Terapkan',
+      await page.locator('[data-filter-laporan] button:has-text("Terapkan")').count() === 0
+      && await page.evaluate(() => {
+        const getRect = selector => {
+          const el = document.querySelector(selector);
+          const trigger = el?.matches('select') ? el.parentElement?.querySelector('[data-dropdown-trigger]') : el;
+          return trigger?.getBoundingClientRect();
+        };
+        const rects = [
+          getRect('[data-filter-cari]'),
+          getRect('select[data-filter-kelas-laporan]'),
+          getRect('select[data-filter-status-laporan]')
+        ];
+        return rects.every(Boolean) && rects[0].left < rects[1].left && rects[1].left < rects[2].left;
+      }));
+    await page.fill('[data-filter-cari]', '__tidak_ada_hasil_uji__');
+    await page.waitForSelector('text=Tidak ada data', { timeout: 5000 });
+    ok('pencarian langsung memfilter tanpa Enter atau Terapkan',
+      await page.locator('table.tbl').count() === 0);
+    await page.fill('[data-filter-cari]', '');
+    await page.waitForSelector('table.tbl', { timeout: 5000 });
+    ok('kartu pintasan Rekap Bulanan dihapus dari Laporan & Surat',
+      await page.locator('[data-ke-rekap-bulanan]').count() === 0);
+    ok('satu dropdown Export memuat PDF, Excel, Word',
+      await page.locator('[data-export-trigger="laporan"]').count() === 1
+      && await page.locator('[data-export-options]').count() === 0);
+    await page.click('[data-export-trigger="laporan"]');
+    ok('pilihan format ekspor tersedia',
+      await page.locator('[data-export-options] [data-export-laporan-pdf]').count() === 1
+      && await page.locator('[data-export-options] [data-export-laporan-excel]').count() === 1
+      && await page.locator('[data-export-options] [data-export-laporan-word]').count() === 1);
+    await page.keyboard.press('Escape');
+    ok('pilihan kertas dihilangkan dan tombol Export tersedia',
       (await page.locator('text=Kertas A4').count()) === 0
       && (await page.locator('text=Kertas F4 / Legal').count()) === 0
-      && await page.locator('button:has-text("Word")').count() === 1
-      && await page.locator('button:has-text("Excel")').count() === 1
-      && await page.locator('button:has-text("Cetak / PDF")').count() === 1
       && await page.evaluate(() => {
         const title = [...document.querySelectorAll('h2')].find(el => el.textContent.includes('Laporan Poin & Surat'));
         const header = title?.parentElement?.parentElement;
         const buttons = [...(header?.querySelectorAll('button') || [])];
-        if (buttons.length !== 3) return false;
+        if (buttons.length !== 1) return false;
         const rects = buttons.map(button => button.getBoundingClientRect());
-        return Math.max(...rects.map(rect => rect.top)) - Math.min(...rects.map(rect => rect.top)) < 3
-          && rects[0].left < rects[1].left && rects[1].left < rects[2].left;
+        return rects.length === 1 && rects[0].width > 0;
       }));
 
     console.log('\n== LOG AKTIVITAS: FILTER OTOMATIS ==');
@@ -312,6 +340,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       await page.locator('[data-filter-audit] [data-cari-audit]').count() === 1
       && await page.locator('[data-filter-audit] [data-modul-audit]').count() === 1
       && await page.locator('[data-filter-audit] button:has-text("Terapkan")').count() === 0);
+    ok('tombol Hapus Riwayat ada di samping filter Semua modul',
+      await page.locator('[data-hapus-audit]').count() === 1
+        && await page.locator('[data-hapus-audit]').isEnabled());
     await page.fill('[data-cari-audit]', '__tidak_ada_hasil_uji__');
     await page.waitForSelector('text=Belum ada aktivitas', { timeout: 5000 });
     ok('pencarian nama/detail memfilter otomatis tanpa Enter',
@@ -328,6 +359,16 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
         && await page.locator('[data-tbl="audit"] tbody tr').evaluateAll((rows, modul) =>
           rows.every(row => row.children[3]?.textContent.trim() === modul), opsiModulAudit));
     }
+    await page.locator('select[data-modul-audit]').selectOption('');
+    await page.waitForTimeout(350);
+    await page.click('[data-hapus-audit]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-tbl="audit"] tbody tr')]
+      .some(row => row.children[3]?.textContent.trim() === 'audit'
+        && row.children[2]?.textContent.trim() === 'BERSIHKAN'), null, { timeout: 10000 });
+    ok('hapus riwayat membersihkan log dan menyisakan catatan audit penghapusan',
+      await page.locator('[data-tbl="audit"] tbody tr').count() === 1);
 
     console.log('\n== GURU PIKET: TOOLBAR & DROPDOWN ==');
     await page.goto(BASE + '/#/guru_pengganti', { waitUntil: 'domcontentloaded' });

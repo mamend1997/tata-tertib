@@ -1,8 +1,8 @@
 import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, ScrollText, Search, ShieldCheck } from 'lucide-react';
+import { ScrollText, Search, Trash2 } from 'lucide-react';
 import { api, waktu } from '../api';
-import { Card, Empty, Spinner, cx, useToast } from '../ui';
+import { Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const TONE = {
   TAMBAH: 'badge-aman', UBAH: 'badge-pantau', HAPUS: 'badge-siaga', IMPORT: 'badge-perhatian',
@@ -11,13 +11,14 @@ const TONE = {
 };
 
 export default function Audit({ ctx }) {
-  const { refreshKey } = ctx;
+  const { refreshKey, can } = ctx;
   const toast = useToast();
   const [rows, setRows] = useState([]);
   const [modul, setModul] = useState([]);
   const [q, setQ] = useState('');
   const [filterModul, setFilterModul] = useState('');
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -30,6 +31,17 @@ export default function Audit({ ctx }) {
     return () => window.clearTimeout(timer);
   }, [load, refreshKey]);
 
+  async function hapusRiwayat() {
+    if (!await confirmDialog('Hapus seluruh riwayat aktivitas sistem? Tindakan ini tidak dapat dibatalkan.')) return;
+    setDeleting(true);
+    try {
+      const result = await api('/api/audit/delete', { method: 'POST' });
+      toast.ok(result.pesan || 'Riwayat aktivitas dihapus.');
+      load();
+    } catch (e) { toast.err(e.message); }
+    finally { setDeleting(false); }
+  }
+
   return (
     <div className="space-y-4">
       <div>
@@ -38,8 +50,8 @@ export default function Audit({ ctx }) {
 
       <Card title="Riwayat Aktivitas" subtitle={`${rows.length} catatan terakhir`}
         right={
-          <div className="flex w-full flex-nowrap items-center gap-2 sm:w-auto" data-filter-audit>
-            <div className="relative min-w-0 flex-1">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap" data-filter-audit>
+            <div className="relative min-w-0 flex-1 basis-full sm:basis-auto">
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input className="input !w-full min-w-0 !py-1.5 !pl-8 text-[12px] sm:!w-[240px]" placeholder="Cari nama / aksi / detail…"
                 value={q} onChange={e => setQ(e.target.value)} data-cari-audit />
@@ -50,6 +62,12 @@ export default function Audit({ ctx }) {
                 {modul.map(m => <option key={m} value={m}>{m}</option>)}
               </Dropdown>
             </div>
+            {can('audit', 'delete') ? (
+              <button type="button" className="btn-danger btn-sm shrink-0" disabled={deleting}
+                onClick={hapusRiwayat} data-hapus-audit>
+                <Trash2 size={14} /> Hapus Riwayat
+              </button>
+            ) : null}
           </div>
         }>
         {loading ? <Spinner /> : rows.length ? (

@@ -304,10 +304,15 @@ const ok = (name, cond, extra) => {
     await page.click('[data-tab-bulanan="kejadian"]');
     await page.waitForTimeout(400);
     ok('tab catatan kejadian tersedia', await page.locator('[data-tab-bulanan="kejadian"]').count() === 1);
-    ok('tombol ekspor PDF/Excel/Word tersedia',
-      await page.locator('[data-cetak-bulanan]').count() === 1
-      && await page.locator('[data-export-bulanan]').count() === 1
-      && await page.locator('[data-word-bulanan]').count() === 1);
+    ok('satu tombol Export tersedia untuk PDF/Excel/Word',
+      await page.locator('[data-export-trigger="rekap-bulanan"]').count() === 1
+        && await page.locator('[data-cetak-bulanan], [data-export-bulanan], [data-word-bulanan]').count() === 0);
+    await page.click('[data-export-trigger="rekap-bulanan"]');
+    ok('dropdown export memuat PDF, Excel, dan Word',
+      await page.locator('[data-export-options] [data-cetak-bulanan]').count() === 1
+        && await page.locator('[data-export-options] [data-export-bulanan]').count() === 1
+        && await page.locator('[data-export-options] [data-word-bulanan]').count() === 1);
+    await page.keyboard.press('Escape');
 
     /* ---------------- E. GURU PIKET & PENGGANTI ---------------- */
     console.log('\n== E. GURU PIKET & PENGGANTI ==');

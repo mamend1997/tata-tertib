@@ -1,8 +1,9 @@
 import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  CalendarDays, Clock, FileSpreadsheet, FileText, Filter, Gavel, Mail, MapPin, Printer, Search, Send
+  CalendarDays, Clock, FileSpreadsheet, FileText, Gavel, Mail, MapPin, Printer, Search, Send
 } from 'lucide-react';
+import ExportMenu from '../components/ExportMenu';
 import { api, docUrl, openDoc, tglPendek } from '../api';
 import { Alert, Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
 
@@ -50,39 +51,47 @@ export default function Laporan({ ctx }) {
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Laporan Poin & Surat</h2>
         </div>
-        <div className="ml-auto flex flex-wrap justify-end gap-2">
-          <button className="btn-ghost" onClick={() => openDoc('/api/export/rekap.doc?' + qs)}><FileText size={15} /> Word</button>
-          <button className="btn-ghost" onClick={() => openDoc('/api/export/rekap.xlsx?' + qs)}><FileSpreadsheet size={15} /> Excel</button>
-          <button className="btn-primary" onClick={() => openDoc('/api/rekap/print?' + qs)}><Printer size={15} /> Cetak / PDF</button>
-        </div>
+        <ExportMenu data-export-menu="laporan" items={[
+          {
+            key: 'pdf', label: 'PDF / Cetak', icon: Printer, target: '_blank', rel: 'noreferrer',
+            href: docUrl('/api/rekap/print?' + qs), attributes: { 'data-export-laporan-pdf': '' }
+          },
+          {
+            key: 'excel', label: 'Excel (.xlsx)', icon: FileSpreadsheet, download: true,
+            href: docUrl('/api/export/rekap.xlsx?' + qs), attributes: { 'data-export-laporan-excel': '' }
+          },
+          {
+            key: 'word', label: 'Word (.doc)', icon: FileText, download: true,
+            href: docUrl('/api/export/rekap.doc?' + qs), attributes: { 'data-export-laporan-word': '' }
+          }
+        ]} />
       </div>
 
       <Card title="Filter Rekapitulasi">
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4" data-filter-laporan>
+          <div>
+            <label className="label">Cari Nama / NISN</label>
+            <div className="relative">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input className="input pl-9" value={f.q} placeholder="nama atau NISN…"
+                onChange={e => setF(v => ({ ...v, q: e.target.value }))} data-filter-cari />
+            </div>
+          </div>
           <div>
             <label className="label">Kelas</label>
-            <Dropdown className="input" value={f.kelas} onChange={e => setF(v => ({ ...v, kelas: e.target.value }))}>
+            <Dropdown className="input" value={f.kelas} onChange={e => setF(v => ({ ...v, kelas: e.target.value }))} data-filter-kelas-laporan>
               <option value="">Semua kelas</option>
               {master.kelas.map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
             </Dropdown>
           </div>
           <div>
             <label className="label">Status Disiplin</label>
-            <Dropdown className="input" value={f.status} onChange={e => setF(v => ({ ...v, status: e.target.value }))}>
+            <Dropdown className="input" value={f.status} onChange={e => setF(v => ({ ...v, status: e.target.value }))} data-filter-status-laporan>
               <option value="all">Semua status</option>
               {(boot.settings.status_rules || []).map(r => <option key={r.label} value={(r.label || '').toLowerCase()}>{r.label}</option>)}
             </Dropdown>
           </div>
-          <div>
-            <label className="label">Cari Nama / NISN</label>
-            <div className="relative">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input className="input pl-9" value={f.q} placeholder="nama atau NISN…"
-                onChange={e => setF(v => ({ ...v, q: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter') load(); }} />
-            </div>
-          </div>
-          <div className="flex items-end gap-2">
-            <button className="btn-soft flex-1" onClick={load}><Filter size={15} /> Terapkan</button>
+          <div className="flex items-end justify-end">
             <button className="btn-ghost" onClick={() => setF({ kelas: '', status: 'all', q: '' })}>Reset</button>
           </div>
         </div>
@@ -162,26 +171,6 @@ export default function Laporan({ ctx }) {
           </div>
         </Card>
       ) : null}
-
-      <Card title="Rekap Bulanan Kelas"
-        right={ctx.can('rekap_bulanan', 'view') ? (
-          <button className="btn-primary btn-sm" onClick={() => ctx.setPage('rekap_bulanan')} data-ke-rekap-bulanan>
-            <FileSpreadsheet size={13} /> Buka Rekap Bulanan
-          </button>
-        ) : null}>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            ['Kehadiran', 'Persentase Hadir / Sakit / Izin / Alfa / Bolos per siswa'],
-            ['Catatan Kejadian', 'Rekap poin pelanggaran & prestasi (Input Kejadian)'],
-            ['Asesmen BK', 'Ringkasan AKPD, RIASEC, Gaya Belajar, Kesulitan Belajar']
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-              <p className="text-[12.5px] font-bold text-slate-700">{t}</p>
-              <p className="text-[11px] text-slate-500">{d}</p>
-            </div>
-          ))}
-        </div>
-      </Card>
 
       <Modal open={!!surat} onClose={() => setSurat(null)} title="Buat Surat untuk Orang Tua"
         subtitle={surat ? `${surat.nama} · ${surat.kelas_nama || '-'} · Status ${surat.status.label}` : ''}>

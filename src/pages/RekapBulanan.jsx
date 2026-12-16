@@ -1,7 +1,8 @@
 import Dropdown from '../components/Dropdown';
+import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Award, CalendarRange, Download, FileSpreadsheet, FileText, Loader2, Printer, RefreshCw, Search,
+  Award, CalendarRange, FileSpreadsheet, FileText, Printer, RefreshCw, Search,
   ShieldAlert, Sparkles, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
@@ -60,15 +61,23 @@ export default function RekapBulanan({ ctx }) {
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Bulanan Kelas</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-ghost" onClick={() => openDoc('/api/rekap-bulanan/cetak?' + qs())} data-cetak-bulanan>
-            <Printer size={15} /> PDF / Cetak
-          </button>
-          <a className="btn-ghost" href={docUrl('/api/rekap-bulanan/export?' + qs())} data-export-bulanan>
-            <FileSpreadsheet size={15} /> Excel
-          </a>
-          <a className="btn-ghost" href={docUrl('/api/rekap-bulanan/word?' + qs())} data-word-bulanan>
-            <FileText size={15} /> Word
-          </a>
+          <ExportMenu data-export-menu="rekap-bulanan" items={[
+            {
+              key: 'pdf', label: 'PDF / Cetak', icon: Printer,
+              onSelect: () => openDoc('/api/rekap-bulanan/cetak?' + qs()),
+              attributes: { 'data-cetak-bulanan': '' }
+            },
+            {
+              key: 'excel', label: 'Excel (.xlsx)', icon: FileSpreadsheet, download: true,
+              href: docUrl('/api/rekap-bulanan/export?' + qs()),
+              attributes: { 'data-export-bulanan': '' }
+            },
+            {
+              key: 'word', label: 'Word (.doc)', icon: FileText, download: true,
+              href: docUrl('/api/rekap-bulanan/word?' + qs()),
+              attributes: { 'data-word-bulanan': '' }
+            }
+          ]} />
         </div>
       </div>
 

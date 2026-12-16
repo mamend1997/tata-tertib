@@ -2854,6 +2854,16 @@ get('/api/audit', (req, res, q) => {
   const modul = db.prepare('SELECT DISTINCT modul FROM audit ORDER BY modul').all().map(r => r.modul);
   json(res, 200, { ok: true, rows, modul });
 });
+post('/api/audit/delete', (req, res) => {
+  const user = guard(req, res, 'audit', 'delete'); if (!user) return;
+  const jumlah = db.transaction(() => {
+    const total = Number(db.prepare('SELECT COUNT(*) AS n FROM audit').get().n) || 0;
+    db.prepare('DELETE FROM audit').run();
+    dbm.logAudit(user, 'BERSIHKAN', 'audit', `Menghapus seluruh riwayat aktivitas (${total} catatan)`, ipOf(req));
+    return total;
+  })();
+  json(res, 200, { ok: true, jumlah, pesan: `Riwayat aktivitas dibersihkan (${jumlah} catatan).` });
+});
 
 /* ---------- pengaturan ---------- */
 const SETTING_KEYS = [

@@ -622,7 +622,7 @@ function AdminApp({ daftarAwal = false }) {
               <Menu size={12} /> Semua Menu
             </p>
           </div>
-          <div className={cx('mb-1 hidden justify-end lg:flex', sideCollapsed && 'lg:justify-center')}
+          <div className={cx('mt-2 mb-6 hidden justify-end lg:flex', sideCollapsed && 'lg:justify-center')}
             data-sidebar-controls>
             <button type="button" onClick={() => setSideCollapsed(v => !v)}
               title={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
