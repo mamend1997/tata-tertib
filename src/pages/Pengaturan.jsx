@@ -21,7 +21,7 @@ const shadeColor = (hex, amt) => {
     .map(v => Math.max(0, Math.min(255, v + amt)).toString(16).padStart(2, '0')).join('');
 };
 
-const TABS = [
+export const PENGATURAN_TABS = [
   { key: 'identitas', label: 'Identitas Sekolah', icon: Building2 },
   { key: 'branding', label: 'Branding Aplikasi', icon: Palette },
   { key: 'menu', label: 'Tampilan Menu & UI', icon: ListChecks },
@@ -115,9 +115,16 @@ function SlugPortal({ readOnly, onSaved }) {
 
 export default function Pengaturan({ ctx }) {
   const { can, boot, refreshKey, reloadBoot, toast, filters, setFilters } = ctx;
-  const [tab, setTab] = useState('identitas');
+  const [tab, setTab] = useState(() => ctx.page.startsWith('pengaturan_')
+    ? ctx.page.slice('pengaturan_'.length) : 'identitas');
   const readOnly = !can('pengaturan', 'write');
-  const tabs = TABS.filter(t => t.key !== 'nav_mobile' || can('nav_mobile', 'view'));
+  const tabs = PENGATURAN_TABS.filter(t => t.key !== 'nav_mobile' || can('nav_mobile', 'view'));
+  const submenuPage = ctx.page.startsWith('pengaturan_');
+
+  useEffect(() => {
+    if (ctx.page.startsWith('pengaturan_')) setTab(ctx.page.slice('pengaturan_'.length));
+    else setTab('identitas');
+  }, [ctx.page]);
 
   useEffect(() => {
     if (ctx.guide?.page === 'pengaturan' && ctx.guide.tab) setTab(ctx.guide.tab);
@@ -126,17 +133,21 @@ export default function Pengaturan({ ctx }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[19px] font-extrabold text-slate-800">Pengaturan</h2>
+        <h2 className="text-[19px] font-extrabold text-slate-800">
+          {submenuPage ? tabs.find(t => t.key === tab)?.label || 'Pengaturan' : 'Pengaturan'}
+        </h2>
       </div>
 
-      <div className="tabs">
-        {tabs.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={cx('tab flex items-center gap-1.5', tab === t.key && 'active')}
-            data-tour-id={t.key === 'wa' ? 'btn-fonnte-wa' : undefined}>
-            <t.icon size={14} /> {t.label}
-          </button>
-        ))}
-      </div>
+      {!submenuPage ? (
+        <div className="tabs">
+          {tabs.map(t => (
+            <button key={t.key} onClick={() => setTab(t.key)} className={cx('tab flex items-center gap-1.5', tab === t.key && 'active')}
+              data-tour-id={t.key === 'wa' ? 'btn-fonnte-wa' : undefined}>
+              <t.icon size={14} /> {t.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {readOnly ? <Alert tone="info" title="Mode baca saja">Role Anda hanya dapat melihat pengaturan. Perubahan memerlukan izin Tambah/Ubah pada modul Pengaturan.</Alert> : null}
 

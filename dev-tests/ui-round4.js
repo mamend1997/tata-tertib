@@ -91,9 +91,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok('hapus masal mengosongkan daftar berkas', kosong === 1, String(kosong));
 
   /* ---------- pengaturan: kop surat ---------- */
-  await page.click('aside nav button:has-text("Pengaturan")');
+  await page.click('[data-nav-key="pengaturan_identitas"]');
   await page.waitForSelector('text=Identitas Sekolah');
-  await page.click('button.tab:has-text("Kop Surat")');
+  await page.click('[data-nav-key="pengaturan_kop"]');
   await page.waitForTimeout(400);
   ok('tab Kop Surat terbuka', /Pengaturan Kop Surat/i.test(await page.locator('main').innerText()));
   ok('pilihan sumber data kop (auto/manual)', (await page.locator('select').first().locator('option').count()) === 2);
@@ -113,7 +113,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok('teks kop manual tersimpan', /YAYASAN UI/.test(String(setKop.json.settings.kop_baris)));
 
   /* ---------- pengaturan: unggahan & penyimpanan ---------- */
-  await page.click('button.tab:has-text("Unggahan & Penyimpanan")');
+  await page.click('[data-nav-key="pengaturan_unggahan"]');
   await page.waitForTimeout(500);
   ok('tab Unggahan terbuka', /Batas Unggah & Kompresi Foto/i.test(await page.locator('main').innerText()));
   ok('batas unggah default 2 MB ditampilkan', (await page.locator('main input').first().inputValue()) === '2048');
@@ -126,7 +126,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await api('POST', '/api/settings/save', { data: { upload_max_kb: '2048' } });
 
   /* ---------- identitas: website tanpa https ---------- */
-  await page.click('button.tab:has-text("Identitas Sekolah")');
+  await page.click('[data-nav-key="pengaturan_identitas"]');
   await page.waitForTimeout(400);
   const webInput = page.locator('main input').filter({ hasNot: page.locator('[type="file"]') }).nth(4);
   const webVal = await page.evaluate(() => {
@@ -168,9 +168,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok('tindak lanjut memakai autocomplete nama', (await page.locator('form [data-student-picker]').count()) === 1);
 
   /* ---------- pengaturan: ekspor & impor database ---------- */
-  await page.click('aside nav button:has-text("Pengaturan")');
+  await page.click('[data-nav-key="pengaturan_backup"]');
   await page.waitForTimeout(400);
-  await page.click('button.tab:has-text("Backup & Restore")');
   await page.waitForTimeout(600);
   ok('tombol Ekspor Database (.zip) tersedia', (await page.locator('a[href="/api/backup/zip"]').count()) === 1);
   ok('tombol unduh backup .json tetap ada', (await page.locator('a[href="/api/backup/json"]').count()) === 1);

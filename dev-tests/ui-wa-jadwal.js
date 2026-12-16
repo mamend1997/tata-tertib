@@ -100,10 +100,9 @@ const ok = (name, cond, extra) => {
 
     /* ================= 2. PENGATURAN WA: PENGINGAT & PERINGATAN ================= */
     console.log('\n== 2. PENGATURAN: PENGINGAT JADWAL & PERINGATAN CHECK-IN ==');
-    await page.click('aside nav button:has-text("Pengaturan")');
+    await page.click('[data-nav-key="pengaturan_wa"]');
     await page.waitForTimeout(600);
-    await page.click('.tab:has-text("WhatsApp Gateway")');
-    await page.waitForTimeout(600);
+    await page.waitForSelector('main h2:has-text("WhatsApp Gateway")');
     const kartu = await page.locator('text=Pengingat Jadwal & Peringatan Check-in').count();
     ok('kartu pengingat jadwal tampil', kartu >= 1, String(kartu));
     ok('sakelar pengingat sebelum jam pelajaran tersedia', (await page.locator('[data-wa-jadwal-ingat]').count()) === 1);
@@ -124,8 +123,7 @@ const ok = (name, cond, extra) => {
     await page.click('[data-save="wa"]');
     await page.waitForTimeout(1200);
     await page.reload();
-    await page.waitForSelector('.tab:has-text("WhatsApp Gateway")', { timeout: 15000 });
-    await page.click('.tab:has-text("WhatsApp Gateway")');
+    await page.waitForSelector('main h2:has-text("WhatsApp Gateway")', { timeout: 15000 });
     await page.waitForTimeout(700);
     ok('sakelar pengingat tersimpan aktif', await page.locator('[data-wa-jadwal-ingat]').isChecked());
     ok('sakelar laporan manajemen tersimpan aktif', await page.locator('[data-wa-jadwal-telat-atasan]').isChecked());

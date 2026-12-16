@@ -103,7 +103,7 @@ const ok = (name, cond, extra) => {
     ok('lencana status dinamis tampil', badges > 3, String(badges));
 
     console.log('\n== NAVIGASI SEMUA MENU ==');
-    const menus = ['Kejadian & Poin', 'Deteksi Dini', 'Data Siswa', 'Data Kelas', 'Kategori Poin', 'Akun Pengguna', 'Laporan & Surat', 'Log Aktivitas', 'Pengaturan'];
+    const menus = ['Kejadian & Poin', 'Deteksi Dini', 'Data Siswa', 'Data Kelas', 'Kategori Poin', 'Data Pegawai', 'Laporan & Surat', 'Log Aktivitas', 'Pengaturan'];
     for (const m of menus) {
       await page.click(`aside nav button:has-text("${m}")`);
       await page.waitForTimeout(500);
@@ -169,14 +169,16 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(350);
 
     console.log('\n== PENGATURAN ==');
-    await page.click('aside nav button:has-text("Pengaturan")');
-    await page.waitForTimeout(500);
-    for (const t of ['Identitas Sekolah', 'Branding Aplikasi', 'Tampilan Menu & UI', 'Form Input Kejadian', 'Status & Deteksi Dini', 'Tahun Pelajaran']) {
-      await page.click(`.tab:has-text("${t}")`);
+    for (const [t, key] of [
+      ['Identitas Sekolah', 'identitas'], ['Branding Aplikasi', 'branding'],
+      ['Tampilan Menu & UI', 'menu'], ['Form Input Kejadian', 'form'],
+      ['Status & Deteksi Dini', 'poin'], ['Tahun Pelajaran', 'tahun']
+    ]) {
+      await page.click(`[data-nav-key="pengaturan_${key}"]`);
       await page.waitForTimeout(320);
-      ok('tab pengaturan "' + t + '"', (await page.locator('main').count()) > 0);
+      ok('submenu pengaturan "' + t + '"', (await page.locator('main').count()) > 0);
     }
-    await page.click('.tab:has-text("Branding Aplikasi")');
+    await page.click('[data-nav-key="pengaturan_branding"]');
     await page.waitForTimeout(300);
     await page.click('button[title="#4f46e5"]').catch(() => {});
     await page.waitForTimeout(200);
@@ -229,7 +231,7 @@ const ok = (name, cond, extra) => {
     await page.click('aside nav button:has-text("Laporan & Surat")');
     await page.waitForTimeout(900);
     await page.screenshot({ path: '/tmp/stt-laporan.png', fullPage: false });
-    await page.click('aside nav button:has-text("Pengaturan")');
+    await page.click('[data-nav-key="pengaturan_identitas"]');
     await page.waitForTimeout(800);
     await page.screenshot({ path: '/tmp/stt-pengaturan.png', fullPage: false });
   } catch (e) {

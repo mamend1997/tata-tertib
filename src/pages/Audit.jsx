@@ -1,5 +1,5 @@
 import Dropdown from '../components/Dropdown';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollText, Search, Trash2 } from 'lucide-react';
 import { api, waktu } from '../api';
 import { Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
@@ -19,12 +19,21 @@ export default function Audit({ ctx }) {
   const [filterModul, setFilterModul] = useState('');
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const loadSequence = useRef(0);
 
   const load = useCallback(() => {
+    const sequence = ++loadSequence.current;
     setLoading(true);
     const p = new URLSearchParams({ q, modul: filterModul, limit: 300 }).toString();
-    api('/api/audit?' + p).then(r => { setRows(r.rows); setModul(r.modul); })
-      .catch(e => toast.err(e.message)).finally(() => setLoading(false));
+    api('/api/audit?' + p).then(r => {
+      if (sequence !== loadSequence.current) return;
+      setRows(r.rows);
+      setModul(r.modul);
+    }).catch(e => {
+      if (sequence === loadSequence.current) toast.err(e.message);
+    }).finally(() => {
+      if (sequence === loadSequence.current) setLoading(false);
+    });
   }, [q, filterModul, toast]);
   useEffect(() => {
     const timer = window.setTimeout(load, 220);
@@ -33,13 +42,24 @@ export default function Audit({ ctx }) {
 
   async function hapusRiwayat() {
     if (!await confirmDialog('Hapus seluruh riwayat aktivitas sistem? Tindakan ini tidak dapat dibatalkan.')) return;
+    const sequence = ++loadSequence.current;
     setDeleting(true);
+    setLoading(true);
     try {
       const result = await api('/api/audit/delete', { method: 'POST' });
+      const p = new URLSearchParams({ q, modul: filterModul, limit: 300 }).toString();
+      const refreshed = await api('/api/audit?' + p);
+      if (sequence === loadSequence.current) {
+        setRows(refreshed.rows);
+        setModul(refreshed.modul);
+        setLoading(false);
+      }
       toast.ok(result.pesan || 'Riwayat aktivitas dihapus.');
-      load();
     } catch (e) { toast.err(e.message); }
-    finally { setDeleting(false); }
+    finally {
+      if (sequence === loadSequence.current) setLoading(false);
+      setDeleting(false);
+    }
   }
 
   return (

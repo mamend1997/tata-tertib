@@ -289,9 +289,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       'kolom riwayat WA tidak ditemukan');
 
     console.log('\n== PENGATURAN: TAB WHATSAPP GATEWAY ==');
-    await page.click('aside nav button:has-text("Pengaturan")');
-    await page.waitForTimeout(500);
-    await page.click('.tab:has-text("WhatsApp Gateway")');
+    await page.click('[data-nav-key="pengaturan_wa"]');
     await page.waitForTimeout(500);
     ok('form gateway tampil', (await page.locator('[data-wa-url]').count()) === 1);
     ok('setelan jeda WA (24 jam) tampil', (await page.inputValue('[data-wa-cooldown]')) === '24');

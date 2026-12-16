@@ -559,16 +559,47 @@ module.exports = function mount(api) {
     if (!cek.ok) return fail(res, 400, cek.pesan);
     const ids = (Array.isArray(b.ids) ? b.ids : String(b.ids || '').split(','))
       .map(x => Number(x)).filter(n => Number.isInteger(n) && n > 0);
-    if (!ids.length) return fail(res, 400, 'Pilih minimal satu baris riwayat absensi.');
-    if (ids.length > 2000) return fail(res, 400, 'Maksimal 2.000 baris per sekali hapus.');
-    const ph = ids.map(() => '?').join(',');
-    const rows = db.prepare(`SELECT * FROM absensi_siswa WHERE id IN (${ph})`).all(...ids);
-    if (!rows.length) return fail(res, 404, 'Baris yang dipilih sudah tidak ada.');
-    const snap = dbm.snapshotJson('pre-hapus-absensi-siswa', { dibuat: dbm.now(), oleh: user.nama, ids, rows });
-    const n = db.prepare(`DELETE FROM absensi_siswa WHERE id IN (${ph})`).run(...ids).changes;
+    const siswaIds = (Array.isArray(b.siswa_ids) ? b.siswa_ids : [])
+      .map(Number).filter(n => Number.isInteger(n) && n > 0);
+    if (!ids.length && !siswaIds.length) return fail(res, 400, 'Pilih minimal satu baris riwayat absensi.');
+    if (ids.length + siswaIds.length > 2000) return fail(res, 400, 'Maksimal 2.000 baris pilihan per sekali hapus.');
+    const rows = [];
+    if (ids.length) {
+      const ph = ids.map(() => '?').join(',');
+      rows.push(...db.prepare(`SELECT * FROM absensi_siswa WHERE id IN (${ph})`).all(...ids));
+    }
+    if (siswaIds.length) {
+      const q = { ...b, siswa: '', q: '' };
+      const range = rangeOf(q);
+      const where = ['a.siswa_id IN (' + siswaIds.map(() => '?').join(',') + ')',
+        'a.tanggal BETWEEN ? AND ?', 'COALESCE(s.ta_id, j.ta_id)=?'];
+      const args = [...siswaIds, range.dari, range.sampai, range.taId];
+      const kelasId = Number(b.kelas) || 0;
+      const mapelId = Number(b.mapel) || 0;
+      if (kelasId) { where.push('a.kelas_id=?'); args.push(kelasId); }
+      if (mapelId) { where.push('s.mapel_id=?'); args.push(mapelId); }
+      rows.push(...db.prepare(`SELECT a.* FROM absensi_siswa a
+        LEFT JOIN absensi_sesi s ON s.id=a.sesi_id
+        LEFT JOIN jadwal j ON j.id=s.jadwal_id
+        WHERE ${where.join(' AND ')} LIMIT 20001`).all(...args));
+    }
+    const uniqueRows = [...new Map(rows.map(r => [Number(r.id), r])).values()];
+    if (!uniqueRows.length) return fail(res, 404, 'Baris yang dipilih sudah tidak ada.');
+    if (uniqueRows.length > 20000) return fail(res, 400, 'Pilihan melebihi 20.000 baris — persempit periode atau kelas.');
+    const rowIds = uniqueRows.map(r => Number(r.id));
+    const snap = dbm.snapshotJson('pre-hapus-absensi-siswa', {
+      dibuat: dbm.now(), oleh: user.nama, ids: rowIds, siswa_ids: siswaIds, rows: uniqueRows
+    });
+    const ph = rowIds.map(() => '?').join(',');
+    const n = db.prepare(`DELETE FROM absensi_siswa WHERE id IN (${ph})`).run(...rowIds).changes;
     /* sesi yang seluruh barisnya dihapus tetap disimpan (token/QR masih bisa dipakai),
        tetapi penanda pencatat dihapus agar guru dapat mengisi ulang. */
-    try { db.prepare(`DELETE FROM absensi_pencatat WHERE sesi_id IN (${rows.map(() => '?').join(',')})`).run(...[...new Set(rows.map(r => Number(r.sesi_id)))]); } catch (e) { /* opsional */ }
+    const pencatatPairs = uniqueRows.filter(r => Number(r.sesi_id) > 0)
+      .map(r => [Number(r.sesi_id), Number(r.siswa_id)]);
+    if (pencatatPairs.length) {
+      const wherePencatat = pencatatPairs.map(() => '(sesi_id=? AND siswa_id=?)').join(' OR ');
+      db.prepare(`DELETE FROM absensi_pencatat WHERE ${wherePencatat}`).run(...pencatatPairs.flat());
+    }
     dbm.logAudit(user, 'HAPUS', 'rekap_absensi_siswa',
       `Hapus ${n} baris riwayat absensi siswa (terpilih)${snap ? ' — snapshot tersimpan' : ''}`, ipOf(req));
     json(res, 200, { ok: true, dihapus: n, snapshot: snap ? 1 : 0, pesan: `${n} baris riwayat absensi siswa dihapus.` });

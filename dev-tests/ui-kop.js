@@ -51,9 +51,9 @@ const KOP = [
     await page.waitForTimeout(700);
     if (await page.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) await page.keyboard.press('Escape');
 
-    await page.click('aside nav button:has-text("Pengaturan")');
+    await page.click('[data-nav-key="pengaturan_identitas"]');
     await page.waitForTimeout(700);
-    await page.click('.tab:has-text("Kop Surat")');
+    await page.click('[data-nav-key="pengaturan_kop"]');
     await page.waitForTimeout(700);
 
     console.log('\n== TEKS KOP APA ADANYA ==');
@@ -112,9 +112,9 @@ const KOP = [
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForTimeout(900);
     if (await page.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) await page.keyboard.press('Escape');
-    await page.click('aside nav button:has-text("Pengaturan")');
+    await page.click('[data-nav-key="pengaturan_identitas"]');
     await page.waitForTimeout(600);
-    await page.click('.tab:has-text("Kop Surat")');
+    await page.click('[data-nav-key="pengaturan_kop"]');
     await page.waitForTimeout(700);
     ok('lebar logo bertahan setelah muat ulang', (await w.inputValue()) === '200', await w.inputValue());
     ok('teks kop bertahan setelah muat ulang', (await ta.inputValue()).includes('Cikoneng-Ciamis'));
@@ -129,11 +129,11 @@ const KOP = [
     if (await p2.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) await p2.keyboard.press('Escape');
     await p2.setViewportSize({ width: 390, height: 844 });
     await p2.waitForTimeout(400);
-    await p2.click('header button:has-text("Menu"), aside nav button:has-text("Pengaturan")').catch(() => {});
+    await p2.click('header button:has-text("Menu"), aside nav [data-nav-key="pengaturan_identitas"]').catch(() => {});
     await p2.waitForTimeout(500);
-    await p2.click('aside nav button:has-text("Pengaturan")').catch(() => {});
+    await p2.click('aside nav [data-nav-key="pengaturan_identitas"]').catch(() => {});
     await p2.waitForTimeout(700);
-    await p2.click('.tab:has-text("Kop Surat")').catch(() => {});
+    await p2.click('[data-nav-key="pengaturan_kop"]').catch(() => {});
     await p2.waitForTimeout(700);
     const overflow = await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok('tanpa overflow horizontal di mobile', overflow <= 2, String(overflow));

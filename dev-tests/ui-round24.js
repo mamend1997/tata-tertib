@@ -320,10 +320,10 @@ const ok = (name, cond, extra) => {
         && !navAdmin.some(label => /Monitoring KBM.*Real-Time/.test(label))
         && indexAbsensiGuru >= 0
         && navAdmin[indexAbsensiGuru + 1]?.includes('Guru Piket & Pengganti'));
-    ok('menu Navigasi Mobile dan Masukan & Kendala User disembunyikan dari sidebar',
-      !navAdmin.some(label => /Navigasi Mobile|Masukan & Kendala User/.test(label)));
-    await page.locator('aside nav button:has-text("Pengaturan")').click();
-    await page.locator('.tab:has-text("Navigasi Mobile")').click();
+    ok('menu Navigasi Mobile dipindah menjadi submenu Pengaturan',
+      await page.locator('[data-nav-key="pengaturan_nav_mobile"]').count() === 1
+        && !navAdmin.some(label => /Masukan & Kendala User/.test(label)));
+    await page.locator('[data-nav-key="pengaturan_nav_mobile"]').click();
     await page.waitForSelector('[data-page="nav-mobile"]', { timeout: 20000 });
     await page.waitForTimeout(800);
     ok('halaman pengaturan navigasi mobile terbuka untuk admin', await ke('[data-nav-role]').count() > 3);

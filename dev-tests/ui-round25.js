@@ -2,8 +2,7 @@
 /* Uji UI ronde 25 (Playwright, tata-tertib):
    A. Akun guru — daftar jadwal mengajar (hari ini + hari berikutnya),
       tombol terkunci + hitung mundur, tombol check-in hanya saat sesi aktif
-   B. Rekap Absensi Siswa — tab "Hapus Riwayat": ceklis + bar hapus +
-      hapus terpilih (modal PIN) & form hapus per tanggal/kelas
+   B. Rekap Absensi Siswa — hapus dari ringkasan & rincian lewat bar pilihan (modal PIN)
    C. Rekap Absensi Guru — checkbox pada ringkasan + bar hapus
    D. Rekap Bulanan Kelas — filter, tab kehadiran/asesmen/kejadian, tombol ekspor
    E. Guru Piket & Pengganti — tabel slot, penunjukan, pilih semua & hapus riwayat
@@ -204,31 +203,47 @@ const ok = (name, cond, extra) => {
     await page.goto(BASE + '/#/rekap_absensi_siswa', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-page="rekap-absensi-siswa"]', { timeout: 20000 });
     await page.waitForTimeout(900);
-    await page.click('[data-tab="hapus"]');
-    await page.waitForSelector('[data-hapus-riwayat-siswa]', { timeout: 20000 });
-    await page.waitForTimeout(800);
-    ok('tab Hapus Riwayat (siswa) tampil', await page.locator('[data-hapus-riwayat-siswa]').count() === 1);
-    ok('pilih semua, hapus, dan Muat Ulang tidak tampil sebelum ada pilihan',
-      await page.locator('[data-pilih-semua-bulk]').count() === 0
-        && await page.locator('[data-hapus-terpilih]').count() === 0
-        && await page.locator('[data-hapus-riwayat-siswa] button:has-text("Muat Ulang")').count() === 0);
-    const adaBarisSiswa = await page.locator('[data-pilih]').count() >= 1;
-    if (adaBarisSiswa) ok('checkbox baris riwayat tersedia', true);
-    else console.log('  · uji checkbox siswa dilewati: fixture tidak membuat riwayat di luar jendela absensi');
-    ok('form hapus per tanggal & kelas tersedia', await page.locator('[data-hapus-dari]').count() === 1
-      && await page.locator('[data-hapus-kelas]').count() === 1 && await page.locator('[data-hapus-filter]').count() === 1);
-    if (adaBarisSiswa) {
-      await page.locator('[data-pilih]').first().check();
-      await page.waitForSelector('[data-bulk-hapus-siswa]', { timeout: 5000 });
-      ok('bar melayang siswa menampilkan Pilih Semua, Hapus Terpilih, dan close',
-        await page.locator('[data-pilih-semua-bulk]').count() === 1
-          && await page.locator('[data-hapus-terpilih]').count() === 1
-          && await page.locator('[data-batal-pilih]').count() === 1);
-      await page.locator('[data-pilih-semua-bulk]').click();
-      await page.waitForTimeout(200);
-      const terpilih = await page.locator('[data-pilih]:checked').count();
-      ok('Pilih Semua mencentang seluruh baris', terpilih >= 1, String(terpilih));
-      await page.click('[data-hapus-terpilih]');
+    ok('tab Hapus Riwayat dihilangkan', await page.locator('[data-tab="hapus"]').count() === 0);
+    ok('toolbar hapus tersembunyi sampai checkbox dipilih',
+      await page.locator('[data-bulk-rekap-siswa]').count() === 0);
+    const ringkasanPilih = page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]');
+    const adaRingkasan = await ringkasanPilih.count() >= 1;
+    if (adaRingkasan) {
+      await ringkasanPilih.first().check();
+      await page.waitForSelector('[data-bulk-rekap-siswa]', { timeout: 5000 });
+      ok('rekap per kelas memakai checkbox dan bar melayang',
+        await page.locator('[data-rekap-pilih-semua]').count() === 1
+          && await page.locator('[data-rekap-hapus-terpilih]').count() === 1
+          && await page.locator('[data-rekap-pilih-close]').count() === 1);
+      await page.locator('[data-rekap-pilih-semua]').click();
+      ok('pilih semua memilih baris ringkasan yang tampil',
+        await page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]:checked').count()
+          === await ringkasanPilih.count());
+      await page.locator('[data-rekap-pilih-close]').click();
+    } else console.log('  · checkbox ringkasan dilewati: tidak ada data pada periode ini');
+
+    await page.locator('[data-tab="siswa"]').click();
+    await page.waitForTimeout(700);
+    ok('kolom cari siswa tunggal tanpa opsi semua siswa',
+      await page.locator('[data-filter-siswa]').count() === 1
+        && (await page.locator('text=Semua siswa (akumulasi)').count()) === 0);
+    ok('rekap per siswa dan rincian detail menyediakan checkbox',
+      await page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]').count() >= 1
+        && (await page.locator('[data-tbl="rekap-siswa-detail"] [data-pilih-detail]').count()) >= 1);
+    await page.locator('[data-tbl="rekap-siswa-detail"] [data-pilih-detail]').first().check();
+    await page.waitForSelector('[data-bulk-rekap-siswa]', { timeout: 5000 });
+    ok('bar melayang tersedia pada rincian absensi detail',
+      await page.locator('[data-rekap-pilih-semua]').count() === 1
+        && await page.locator('[data-rekap-hapus-terpilih]').count() === 1
+        && await page.locator('[data-rekap-pilih-close]').count() === 1);
+    await page.locator('[data-rekap-pilih-close]').click();
+
+    await page.locator('[data-tab="kelas"]').click();
+    await page.waitForTimeout(700);
+    const rowToDelete = page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]').first();
+    if (await rowToDelete.count()) {
+      await rowToDelete.check();
+      await page.click('[data-rekap-hapus-terpilih]');
       await page.waitForSelector('[data-modal-hapus]', { timeout: 15000 });
       ok('dialog konfirmasi hapus muncul (wajib PIN)', await page.locator('[data-pin-hapus]').count() === 1
         && await page.locator('[data-cek-hapus]').count() === 1);
@@ -242,10 +257,8 @@ const ok = (name, cond, extra) => {
       await page.fill('[data-pin-hapus]', 'admin123');
       await page.click('[data-konfirmasi-hapus]');
       await page.waitForTimeout(1600);
-      ok('hapus terpilih berhasil (modal tertutup)', await page.locator('[data-modal-hapus]').count() === 0);
-    } else {
-      console.log('  · uji aksi hapus siswa dilewati: fixture tidak membuat riwayat di luar jendela absensi');
-    }
+      ok('hapus dari ringkasan sukses (modal tertutup)', await page.locator('[data-modal-hapus]').count() === 0);
+    } else console.log('  · uji aksi hapus siswa dilewati: tidak ada baris rekap');
 
     /* ---------------- C. HAPUS RIWAYAT ABSENSI GURU ---------------- */
     console.log('\n== C. HAPUS RIWAYAT ABSENSI GURU ==');

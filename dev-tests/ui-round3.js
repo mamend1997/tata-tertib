@@ -116,15 +116,15 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ok('pulihkan data dari kotak sampah', (await page.locator('text=/dipulihkan/').count()) > 0);
 
     console.log('\n== PENGATURAN: BACKUP, RESET, DATA CONTOH, AUDIT ==');
-    await page.click('aside nav button:has-text("Pengaturan")');
+    await page.click('[data-nav-key="pengaturan_identitas"]');
     await page.waitForTimeout(600);
-    await page.click('.tab:has-text("Backup & Restore")');
+    await page.click('[data-nav-key="pengaturan_backup"]');
     await page.waitForTimeout(900);
     ok('kartu backup & restore', (await page.locator('text=Unduh Backup (.json)').count()) > 0 &&
       (await page.locator('text=Pulihkan Database Sekarang').count()) > 0);
     ok('tautan audit data tersembunyi', (await page.locator('button:has-text("Buka Audit Data Tersembunyi")').count()) > 0);
 
-    await page.click('.tab:has-text("Reset Tahun Ajaran")');
+    await page.click('[data-nav-key="pengaturan_reset"]');
     await page.waitForTimeout(900);
     ok('kartu reset tahun ajaran', (await page.locator('text=Konfirmasi Reset').count()) > 0 &&
       (await page.locator('input[placeholder="RESET"]').count()) > 0);
@@ -134,7 +134,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await page.locator('text=Muat Data Contoh').count()) === 0);
 
     console.log('\n== KOP SURAT INTERAKTIF ==');
-    await page.click('.tab:has-text("Kop Surat")');
+    await page.click('[data-nav-key="pengaturan_kop"]');
     await page.waitForTimeout(800);
     const taKop = page.locator('[data-kop-manual]');
     ok('textarea teks kop bisa diketik (tidak terkunci)', !(await taKop.isDisabled()));
@@ -152,7 +152,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.click('button:has-text("Simpan Kop Surat")');
     await page.waitForTimeout(1400);
 
-    await page.click('.tab:has-text("Backup & Restore")');
+    await page.click('[data-nav-key="pengaturan_backup"]');
     await page.waitForTimeout(500);
     await page.click('button:has-text("Buka Audit Data Tersembunyi")');
     await page.waitForTimeout(1100);

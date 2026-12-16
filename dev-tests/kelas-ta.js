@@ -140,9 +140,9 @@ async function req(p, body) {
   ok('form kelas punya pilihan tingkat', optTingkat >= 2, 'opsi=' + optTingkat);
   await page.locator('[data-modal] button[aria-label="Tutup"]').first().click();
 
-  await page.click('aside nav button:has-text("Pengaturan")');
+  await page.click('[data-nav-key="pengaturan_identitas"]');
   await page.waitForSelector('text=Identitas Sekolah', { timeout: 15000 });
-  await page.click('button.tab:has-text("Tahun Pelajaran")');
+  await page.click('[data-nav-key="pengaturan_tahun"]');
   await page.waitForSelector('[data-ta-row]', { timeout: 15000 });
 
   // modal tahun pelajaran harus utuh di layar pendek

@@ -137,9 +137,8 @@ const ok = (n, c, x) => {
     await page.waitForTimeout(800);
     if (await page.locator('text=Peringatan Dini — Siswa Siaga & Kritis').count()) await page.keyboard.press('Escape');
 
-    await page.click('aside nav button:has-text("Pengaturan")');
+    await page.click('[data-nav-key="pengaturan_branding"]');
     await page.waitForTimeout(900);
-    await page.click('button[role="tab"]:has-text("Branding Aplikasi"), .tab:has-text("Branding Aplikasi")').catch(() => {});
     await page.waitForTimeout(600);
     const slugInput = page.locator('[data-portal-slug]').first();
     ok('form "Slug Khusus Portal Sekolah" tersedia di Pengaturan',

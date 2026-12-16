@@ -5,7 +5,7 @@ import {
   HeartHandshake, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, NotebookPen, Scale, School,
   ScrollText, Server, Settings, ShieldAlert, ShieldCheck, Trash2, UserCheck, UserCircle, UserCog, Users, X, FolderOpen,
   Inbox, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, FileSignature, Table2,
-  Smartphone, Repeat, UserRoundCheck, FileSpreadsheet, UserPlus, CalendarClock, Activity
+  Smartphone, Repeat, UserRoundCheck, FileSpreadsheet, UserPlus, CalendarClock, Activity, Search
 } from 'lucide-react';
 import { api } from './api';
 import { applyTheme } from './theme';
@@ -27,7 +27,7 @@ import Pengguna from './pages/Pengguna';
 import Laporan from './pages/Laporan';
 import Deteksi from './pages/Deteksi';
 import Audit from './pages/Audit';
-import Pengaturan from './pages/Pengaturan';
+import Pengaturan, { PENGATURAN_TABS } from './pages/Pengaturan';
 import Profil from './pages/Profil';
 import TindakLanjut from './pages/TindakLanjut';
 import Jurnal from './pages/Jurnal';
@@ -62,6 +62,7 @@ const PAGES = {
   dashboard: Dashboard, kejadian: Kejadian, deteksi: Deteksi, jurnal: Jurnal, tindak_lanjut: TindakLanjut,
   analitik: Analitik, siswa: Siswa, kelas: Kelas, kategori: Kategori, pengguna: Pengguna,
   laporan: Laporan, audit: Audit, pengaturan: Pengaturan, profil: Profil,
+  ...Object.fromEntries(PENGATURAN_TABS.map(t => [`pengaturan_${t.key}`, Pengaturan])),
   jadwal: Jadwal, kalender_akademik: KalenderAkademik, monitor_kbm: MonitorKBM, desain_jadwal: DesainJadwal,
   absensi_guru: AbsensiGuru, absensi_siswa: AbsensiSiswa,
   rekap_absensi_guru: RekapAbsensiGuru, rekap_absensi_siswa: RekapAbsensiSiswa,
@@ -224,6 +225,7 @@ function AdminApp({ daftarAwal = false }) {
   const [sideCollapsed, setSideCollapsed] = useState(() => {
     try { return localStorage.getItem('stt:nav-collapsed') === '1'; } catch (e) { return false; }
   });
+  const [navSearch, setNavSearch] = useState('');
   /* null = semua grup terbuka (bawaan). Array = pilihan pengguna yang disimpan. */
   const [openGroups, setOpenGroups] = useState(() => {
     try {
@@ -362,7 +364,9 @@ function AdminApp({ daftarAwal = false }) {
       setPage(navItems[0]?.key || 'dashboard');
       return;
     }
-    if (!can(page, 'view')) {
+    const feature = page === 'pengaturan_nav_mobile' ? 'nav_mobile'
+      : page.startsWith('pengaturan_') ? 'pengaturan' : page;
+    if (!can(feature, 'view')) {
       const first = navItems[0]?.key;
       if (first && first !== page) setPage(first);
     }
@@ -416,14 +420,25 @@ function AdminApp({ daftarAwal = false }) {
   // dikelompokkan per grup menu (bukan hook — dipanggil setelah early return)
   const groups = (() => {
     const map = new Map();
+    const query = navSearch.trim().toLocaleLowerCase();
     for (const f of boot.features || []) {
       if (f.key === 'desain_jadwal') continue;
       const item = navItems.find(n => n.key === f.key);
       if (!item) continue;
       if (!map.has(f.grup)) map.set(f.grup, []);
-      map.get(f.grup).push(item);
+      if (f.key === 'pengaturan') {
+        map.get(f.grup).push(...PENGATURAN_TABS
+          .filter(t => t.key !== 'nav_mobile' || can('nav_mobile', 'view'))
+          .map(t => ({ key: `pengaturan_${t.key}`, label: t.label, Icon: t.icon })));
+      } else {
+        map.get(f.grup).push(item);
+      }
     }
-    return [...map.entries()];
+    return [...map.entries()]
+      .map(([group, items]) => [group, query
+        ? items.filter(n => n.label.toLocaleLowerCase().includes(query))
+        : items])
+      .filter(([, items]) => items.length);
   })();
 
   /* tombol navigasi bawah: dari server (sesuai role & pengaturan admin),
@@ -622,8 +637,17 @@ function AdminApp({ daftarAwal = false }) {
               <Menu size={12} /> Semua Menu
             </p>
           </div>
-          <div className={cx('mt-2 mb-6 hidden justify-end lg:flex', sideCollapsed && 'lg:justify-center')}
+          <div className={cx('mt-2 mb-6 hidden items-center gap-2 lg:flex',
+            sideCollapsed ? 'lg:justify-center' : 'lg:justify-between')}
             data-sidebar-controls>
+            {!sideCollapsed ? (
+              <label className="relative min-w-0 flex-1">
+                <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input className="input !w-full !py-2 !pl-8 text-[12px]" type="search"
+                  placeholder="Cari menu…" value={navSearch} onChange={e => setNavSearch(e.target.value)}
+                  aria-label="Cari menu sidebar" data-nav-search />
+              </label>
+            ) : null}
             <button type="button" onClick={() => setSideCollapsed(v => !v)}
               title={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
               aria-label={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
@@ -636,7 +660,7 @@ function AdminApp({ daftarAwal = false }) {
             {groups.map(([grup, items]) => {
               const isOpen = openGroups === null ? true : openGroups.includes(grup);
               /* saat menu dilipat (ikon saja) sub-menu selalu ditampilkan */
-              const showItems = sideCollapsed ? true : isOpen;
+              const showItems = sideCollapsed || !!navSearch.trim() ? true : isOpen;
               /* AKORDEON EKSKLUSIF: membuka satu grup otomatis menutup grup lain */
               const toggleGroup = () => {
                 const aktif = openGroups === null ? groups.map(g => g[0]) : openGroups.slice();
@@ -660,8 +684,11 @@ function AdminApp({ daftarAwal = false }) {
                         <button key={n.key} tabIndex={showItems ? 0 : -1}
                           onClick={() => { setPage(n.key); setNavOpen(false); }}
                           title={n.label}
-                          className={cx('nav-item', page === n.key && 'active', sideCollapsed && 'lg:justify-center lg:px-0')}>
-                          <NavIcon name={n.icon} />
+                          data-nav-key={n.key}
+                          className={cx('nav-item',
+                            (page === n.key || (page === 'pengaturan' && n.key === 'pengaturan_identitas')) && 'active',
+                            sideCollapsed && 'lg:justify-center lg:px-0')}>
+                          {n.Icon ? <n.Icon size={15} /> : <NavIcon name={n.icon} />}
                           <span className={cx('truncate', sideCollapsed && 'lg:hidden')}>{n.label}</span>
                         </button>
                       ))}

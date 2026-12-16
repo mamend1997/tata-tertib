@@ -38,10 +38,11 @@ export default function RekapAbsensiSiswa({ ctx }) {
   const [ranking, setRanking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [rankLoad, setRankLoad] = useState(false);
-  /* ---- hapus riwayat (ceklis & filter) ---- */
+  /* ---- pemilihan baris untuk hapus riwayat ---- */
   const [pilih, setPilih] = useState([]);
-  const [fHapus, setFHapus] = useState({ dari: '', sampai: '', kelas: '' });
-  const [hapusKey, setHapusKey] = useState(0);
+  const [scopePilih, setScopePilih] = useState('ringkasan');
+  const [konfirmHapus, setKonfirmHapus] = useState(false);
+  const [hapusBusy, setHapusBusy] = useState(false);
 
   const qs = useCallback((extra = {}) => {
     const q = new URLSearchParams();
@@ -64,7 +65,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
       .then(r => setData(r)).catch(e => toast.err(e.message)).finally(() => setLoading(false));
   }, [qs, mode, f.siswa]);
   useEffect(() => { if (tab !== 'whatsapp' && tab !== 'peringkat') load(); }, [tab, load]);
-  useEffect(() => { setPilih([]); }, [tab, f.periode, f.tanggal, f.dari, f.sampai, f.kelas, f.mapel]);
+  useEffect(() => { setPilih([]); }, [tab, f.periode, f.tanggal, f.dari, f.sampai, f.kelas, f.mapel, f.q, f.siswa]);
 
   const loadRanking = useCallback(() => {
     setRankLoad(true);
@@ -82,6 +83,46 @@ export default function RekapAbsensiSiswa({ ctx }) {
 
   const total = data?.total || {};
   const persenHadir = total.total ? Math.round((total.H / total.total) * 1000) / 10 : 0;
+  const siswaTerpilih = pilih.filter(x => x.startsWith('s:')).map(x => Number(x.slice(2)));
+  const barisTerpilih = pilih.filter(x => x.startsWith('r:')).map(x => Number(x.slice(2)));
+  const rowsRingkasan = data?.siswa || [];
+  const rowsDetail = data?.rows || [];
+  const keysForRow = (row, scope) => scope === 'ringkasan'
+    ? [`s:${Number(row.siswa_id)}`]
+    : (Array.isArray(row.ids) && row.ids.length ? row.ids : [row.id]).map(id => `r:${Number(id)}`);
+  const keysForRows = (rows, scope) => rows.flatMap(row => keysForRow(row, scope));
+  const activeRows = scopePilih === 'ringkasan' ? rowsRingkasan : rowsDetail;
+  const activeKeys = keysForRows(activeRows, scopePilih);
+  const semuaTerpilih = activeKeys.length > 0 && activeKeys.every(key => pilih.includes(key));
+  const togglePilihan = (keys, scope) => {
+    setScopePilih(scope);
+    setPilih(current => keys.every(key => current.includes(key))
+      ? current.filter(item => !keys.includes(item))
+      : [...new Set([...current, ...keys])]);
+  };
+  const toggleSemuaPilihan = () => {
+    setPilih(current => semuaTerpilih
+      ? current.filter(key => !activeKeys.includes(key))
+      : [...new Set([...current, ...activeKeys])]);
+  };
+
+  async function hapusPilihan(pin) {
+    setHapusBusy(true);
+    try {
+      const body = {
+        ids: barisTerpilih,
+        siswa_ids: siswaTerpilih,
+        ...f,
+        pin
+      };
+      const r = await api('/api/rekap/absensi-siswa/hapus', { method: 'POST', body });
+      toast.ok(r.pesan || 'Riwayat absensi terpilih dihapus.');
+      setKonfirmHapus(false);
+      setPilih([]);
+      load();
+    } catch (e) { toast.err(e.message); throw e; }
+    finally { setHapusBusy(false); }
+  }
 
   return (
     <div className="space-y-4" data-page="rekap-absensi-siswa">
@@ -126,11 +167,6 @@ export default function RekapAbsensiSiswa({ ctx }) {
             <MessageCircle size={14} /> WhatsApp Wali Kelas
           </button>
         ) : null}
-        {can('rekap_absensi_siswa', 'write') ? (
-          <button className={cx('tab flex items-center gap-1.5', tab === 'hapus' && 'active')} onClick={() => setTab('hapus')} data-tab="hapus">
-            <Trash2 size={14} /> Hapus Riwayat
-          </button>
-        ) : null}
       </div>
 
       {tab !== 'whatsapp' ? (
@@ -170,11 +206,27 @@ export default function RekapAbsensiSiswa({ ctx }) {
             </Field>
             {mode === 'siswa' ? (
               <Field label="Cari / Pilih Siswa">
-                <input className="input" placeholder="Ketik nama / NISN…" value={siswaQ} onChange={e => setSiswaQ(e.target.value)} />
-                <Dropdown className="input mt-2" value={f.siswa} onChange={e => setF(s => ({ ...s, siswa: e.target.value }))} data-filter-siswa>
-                  <option value="">Semua siswa (akumulasi)</option>
-                  {siswaOptions.map(s => <option key={s.id} value={s.id}>{s.nama} — {s.kelas_nama || '-'}</option>)}
-                </Dropdown>
+                <div className="relative">
+                  <input className="input" placeholder="Ketik nama / NISN…" value={siswaQ || (
+                    (data?.siswa_list || []).find(s => String(s.id) === String(f.siswa))?.nama || ''
+                  )}
+                    onChange={e => {
+                      setSiswaQ(e.target.value);
+                      setF(s => ({ ...s, siswa: '' }));
+                    }} data-filter-siswa />
+                  {siswaQ.trim().length >= 2 ? (
+                    <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl">
+                      {siswaOptions.length ? siswaOptions.map(s => (
+                        <button key={s.id} type="button"
+                          className="block w-full rounded-lg px-3 py-2 text-left text-[13px] text-slate-700 hover:bg-orange-50"
+                          onClick={() => { setF(v => ({ ...v, siswa: String(s.id) })); setSiswaQ(''); }}>
+                          <span className="font-semibold">{s.nama}</span>
+                          <span className="ml-1 text-slate-500">— {s.kelas_nama || '-'}</span>
+                        </button>
+                      )) : <p className="px-3 py-2 text-[12px] text-slate-500">Siswa tidak ditemukan.</p>}
+                    </div>
+                  ) : null}
+                </div>
               </Field>
             ) : (
               <Field label="Cari Nama / NISN">
@@ -194,10 +246,6 @@ export default function RekapAbsensiSiswa({ ctx }) {
 
       {tab === 'whatsapp' ? (
         <RekapAbsensiWA ctx={ctx} readOnly={!can('rekap_absensi_siswa', 'write')} compact />
-      ) : tab === 'hapus' ? (
-        <HapusRiwayatSiswa key={hapusKey} data={data} loading={loading} kelasList={data?.kelas_list || []}
-          pilih={pilih} setPilih={setPilih} fHapus={fHapus} setFHapus={setFHapus}
-          onSelesai={() => { setPilih([]); setHapusKey(k => k + 1); load(); }} />
       ) : tab === 'peringkat' ? (
         <>
           {ranking ? (
@@ -240,7 +288,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
             </>
           ) : <Spinner />}
         </>
-      ) : tab === 'hapus' ? null : loading ? <Spinner /> : (
+      ) : loading ? <Spinner /> : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <Stat label="Hadir" value={total.H || 0} sub={`${persenHadir}% kehadiran`} icon={Users} tone="emerald" />
@@ -257,6 +305,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
                 <table className="tbl" data-tbl="rekap-siswa">
                   <thead>
                     <tr>
+                      {can('rekap_absensi_siswa', 'write') ? <th className="w-9 text-center"></th> : null}
                       <th className="w-10">No</th><th>NISN</th><th>Nama Siswa</th><th>Kelas</th>
                       <th className="c">Hadir</th><th className="c">Sakit</th><th className="c">Izin</th>
                       <th className="c">Alpha</th><th className="c">Bolos</th><th className="c">Total</th><th className="c">% Hadir</th>
@@ -264,7 +313,15 @@ export default function RekapAbsensiSiswa({ ctx }) {
                   </thead>
                   <tbody>
                     {data.siswa.map((s, i) => (
-                      <tr key={s.siswa_id}>
+                      <tr key={s.siswa_id} className={pilih.includes(`s:${Number(s.siswa_id)}`) ? 'bg-orange-50/60' : ''}>
+                        {can('rekap_absensi_siswa', 'write') ? (
+                          <td className="text-center">
+                            <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                              checked={pilih.includes(`s:${Number(s.siswa_id)}`)}
+                              onChange={() => togglePilihan([`s:${Number(s.siswa_id)}`], 'ringkasan')}
+                              data-pilih-siswa={s.siswa_id} />
+                          </td>
+                        ) : null}
                         <td className="c">{i + 1}</td>
                         <td className="text-[11.5px]">{s.nisn || '-'}</td>
                         <td className="font-semibold text-slate-700">{s.nama}</td>
@@ -285,7 +342,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
                   </tbody>
                   <tfoot>
                     <tr>
-                      <td colSpan={4}>JUMLAH</td>
+                      <td colSpan={can('rekap_absensi_siswa', 'write') ? 5 : 4}>JUMLAH</td>
                       <td className="c">{total.H}</td><td className="c">{total.S}</td><td className="c">{total.I}</td>
                       <td className="c">{total.A}</td><td className="c">{total.B}</td><td className="c">{total.total}</td><td className="c">{persenHadir}%</td>
                     </tr>
@@ -298,12 +355,21 @@ export default function RekapAbsensiSiswa({ ctx }) {
           {mode === 'siswa' && (data?.rows || []).length ? (
             <Card title="Riwayat Absensi Detail" subtitle={`${data.rows.length} catatan presensi`}>
               <div className="tbl-wrap" style={{ maxHeight: '52vh' }}>
-                <table className="tbl">
-                  <thead><tr><th>No</th><th>Tanggal</th><th>Siswa</th><th>Kelas</th><th>Mata Pelajaran</th>
+                <table className="tbl" data-tbl="rekap-siswa-detail">
+                  <thead><tr>{can('rekap_absensi_siswa', 'write') ? <th className="w-9"></th> : null}
+                    <th>No</th><th>Tanggal</th><th>Siswa</th><th>Kelas</th><th>Mata Pelajaran</th>
                     <th>Status</th><th>Keterangan</th><th>Pencatat</th></tr></thead>
                   <tbody>
                     {data.rows.map((r, i) => (
-                      <tr key={r.id}>
+                      <tr key={r.id} className={keysForRow(r, 'detail').every(key => pilih.includes(key)) ? 'bg-orange-50/60' : ''}>
+                        {can('rekap_absensi_siswa', 'write') ? (
+                          <td className="text-center">
+                            <input type="checkbox" className="h-4 w-4 cursor-pointer accent-orange-600"
+                              checked={keysForRow(r, 'detail').every(key => pilih.includes(key))}
+                              onChange={() => togglePilihan(keysForRow(r, 'detail'), 'detail')}
+                              data-pilih-detail={r.id} />
+                          </td>
+                        ) : null}
                         <td className="c">{i + 1}</td>
                         <td className="whitespace-nowrap">{r.tanggal}</td>
                         <td className="font-semibold">{r.siswa_nama}</td>
@@ -325,6 +391,28 @@ export default function RekapAbsensiSiswa({ ctx }) {
           ) : null}
         </>
       )}
+
+      {pilih.length > 0 && can('rekap_absensi_siswa', 'write') ? (
+        <div className="fixed bottom-24 left-1/2 z-[90] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2.5 shadow-xl backdrop-blur lg:bottom-5"
+          data-bulk-rekap-siswa>
+          <span className="chip" data-rekap-pilih-count>{pilih.length} dipilih</span>
+          <button type="button" className="btn-ghost btn-sm" onClick={toggleSemuaPilihan} data-rekap-pilih-semua>
+            <CheckCircle2 size={14} /> {semuaTerpilih ? 'Batalkan pilih semua' : 'Pilih Semua'}
+          </button>
+          <button type="button" className="btn bg-rose-600 text-white hover:brightness-95 btn-sm"
+            onClick={() => setKonfirmHapus(true)} data-rekap-hapus-terpilih>
+            <Trash2 size={13} /> Hapus Terpilih
+          </button>
+          <button type="button" className="btn-ghost btn-sm !px-2.5" aria-label="Batalkan pilihan"
+            title="Batalkan pilihan" onClick={() => setPilih([])} data-rekap-pilih-close>
+            <X size={15} />
+          </button>
+        </div>
+      ) : null}
+      <HapusKonfirmasi open={konfirmHapus} busy={hapusBusy}
+        judul="Hapus Riwayat Absensi Terpilih"
+        ringkas={[`${siswaTerpilih.length} siswa terpilih dan ${barisTerpilih.length} baris rincian akan dihapus sesuai periode/filter aktif.`]}
+        onClose={() => setKonfirmHapus(false)} onConfirm={hapusPilihan} />
     </div>
   );
 }

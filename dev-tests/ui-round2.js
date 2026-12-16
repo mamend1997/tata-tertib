@@ -41,6 +41,47 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Distribusi Status Disiplin', { timeout: 20000 });
 
+    const strukturMenu = await page.evaluate(() => {
+      const groups = [...document.querySelectorAll('aside nav > div')];
+      return groups.map(group => ({
+        title: group.querySelector(':scope > button')?.innerText.trim(),
+        items: [...group.querySelectorAll('.nav-item span')].map(item => item.innerText.trim())
+      }));
+    });
+    ok('judul grup dan urutannya sesuai permintaan',
+      strukturMenu.map(group => group.title).join('|')
+        === 'Utama|Akademik|Bimbingan Konseling|Laporan|Data Master|Pengaturan|Layanan',
+      strukturMenu.map(group => group.title).join(', '));
+    const utama = strukturMenu.find(group => group.title === 'Utama')?.items || [];
+    const bk = strukturMenu.find(group => group.title === 'Bimbingan Konseling')?.items || [];
+    const master = strukturMenu.find(group => group.title === 'Data Master')?.items || [];
+    const pengaturan = strukturMenu.find(group => group.title === 'Pengaturan')?.items || [];
+    ok('Buku Penghubung berada setelah Input Kejadian di Utama',
+      utama.indexOf('Buku Penghubung') === utama.indexOf('Kejadian & Poin') + 1,
+      utama.join(', '));
+    ok('Tindak Lanjut berada setelah Program Layanan BK',
+      bk.indexOf('Tindak Lanjut') === bk.indexOf('Program Layanan BK') + 1,
+      bk.join(', '));
+    ok('Data Pegawai tepat setelah Data Siswa',
+      master.indexOf('Data Pegawai') === master.indexOf('Data Siswa') + 1,
+      master.join(', '));
+    ok('tab Pengaturan menjadi submenu tersendiri sebelum Kotak Sampah',
+      pengaturan.indexOf('Identitas Sekolah') === 0
+        && pengaturan.indexOf('WhatsApp Gateway') > 0
+        && pengaturan.indexOf('Kotak Sampah') > pengaturan.indexOf('Tahun Pelajaran'),
+      pengaturan.join(', '));
+    const navSearch = page.locator('[data-nav-search]');
+    ok('pencarian menu berada di samping kontrol lipat sidebar', await navSearch.count() === 1);
+    await navSearch.fill('data pegawai');
+    ok('pencarian menu menyaring daftar secara langsung',
+      await page.locator('[data-nav-key="pengguna"]').count() === 1
+        && await page.locator('[data-nav-key="siswa"]').count() === 0);
+    await navSearch.fill('');
+    await page.click('[data-nav-key="pengaturan_wa"]');
+    await page.waitForSelector('main h2:has-text("WhatsApp Gateway")');
+    ok('submenu Pengaturan membuka halaman tab tanpa tab bar duplikat',
+      await page.locator('main .tabs').count() === 0);
+
     console.log('\n== DASHBOARD: ALERT & ANALITIK ==');
     ok('banner peringatan berkedip tampil', await page.locator('.alert-blink').isVisible());
     const menuBaru = ['Buku Penghubung', 'Tindak Lanjut', 'Analitik Pola'];
@@ -125,7 +166,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     await page.keyboard.press('Escape');
 
     console.log('\n== IMPORT AKUN GURU & HAPUS MASAL ==');
-    await page.click('aside nav button:has-text("Akun Pengguna")');
+    await page.click('aside nav button:has-text("Data Pegawai")');
     await page.waitForSelector('text=Daftar Akun');
     ok('tombol Import Akun tanpa template terpisah',
       await page.locator('button:has-text("Import Akun")').count() === 1
@@ -252,19 +293,17 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     }
 
     console.log('\n== PENGATURAN: LOKASI & SANKSI ==');
-    await page.click('aside nav button:has-text("Pengaturan")');
-    await page.waitForTimeout(500);
-    await page.click('.tab:has-text("Identitas Sekolah")');
+    await page.click('[data-nav-key="pengaturan_identitas"]');
     await page.waitForTimeout(400);
     ok('field Wakasek Kesiswaan pada Identitas Sekolah', (await page.locator('text=Wakasek Kesiswaan').count()) > 0 &&
       (await page.locator('text=Nama Wakasek Kesiswaan').count()) > 0);
     ok('catatan tanda tangan cetak disembunyikan',
       !(await page.locator('main').innerText()).includes('Tanda tangan cetak menggunakan data resmi'));
-    await page.click('.tab:has-text("Tampilan Menu & UI")');
+    await page.click('[data-nav-key="pengaturan_menu"]');
     await page.waitForTimeout(350);
     ok('catatan menu tersembunyi disembunyikan',
       !(await page.locator('main').innerText()).includes('Menu yang disembunyikan tetap dapat diakses'));
-    await page.click('.tab:has-text("Backup & Restore")');
+    await page.click('[data-nav-key="pengaturan_backup"]');
     await page.waitForTimeout(500);
     const backupText = await page.locator('main').innerText();
     ok('Audit Data Tersembunyi tidak tampil di Backup & Restore',
@@ -273,16 +312,16 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       !backupText.includes('Berkas berisi seluruh tabel')
         && !backupText.includes('Backup adalah arsip satu arah')
         && !backupText.includes('Membutuhkan izin Lihat'));
-    await page.click('.tab:has-text("Reset Tahun Ajaran")');
+    await page.click('[data-nav-key="pengaturan_reset"]');
     await page.waitForTimeout(350);
     ok('catatan snapshot reset disembunyikan',
       !(await page.locator('main').innerText()).includes('Snapshot otomatis disimpan'));
-    await page.click('.tab:has-text("Jenjang & Tingkat Kelas")');
+    await page.click('[data-nav-key="pengaturan_tingkat"]');
     await page.waitForTimeout(350);
     ok('catatan tingkat dan Dampak Perubahan disembunyikan',
       !(await page.locator('main').innerText()).includes('Dampak Perubahan')
         && !(await page.locator('main').innerText()).includes('Tingkat terakhir'));
-    await page.click('.tab:has-text("Lokasi & Sanksi")');
+    await page.click('[data-nav-key="pengaturan_lokasi"]');
     await page.waitForTimeout(500);
     ok('editor daftar lokasi', (await page.locator('text=Daftar Lokasi Kejadian').count()) > 0);
     ok('editor aturan sanksi', (await page.locator('text=Aturan Sanksi Otomatis').count()) > 0);

@@ -67,7 +67,7 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await p.locator('[data-hapus-siswa-terpilih]').count()) === 1);
     await p.locator('[data-tutup-pilihan-siswa]').click();
     // Pengguna: import akun
-    await p.click('aside nav button:has-text("Akun Pengguna")');
+    await p.click('aside nav button:has-text("Data Pegawai")');
     await p.waitForSelector('text=Daftar Akun');
     const userSelect = p.locator('[data-users-table] tbody input[type="checkbox"]:not(:disabled)').first();
     await userSelect.check();
@@ -84,12 +84,10 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       (await p.locator('[data-modal-title="Profil Akun"]').locator('text=Ubah Kata Sandi').count()) > 0);
     await p.locator('[data-modal-title="Profil Akun"] button[aria-label="Tutup"]').click();
     // Pengaturan: wakasek + lokasi & sanksi
-    await p.click('aside nav button:has-text("Pengaturan")');
-    await p.waitForTimeout(600);
-    await p.click('.tab:has-text("Identitas Sekolah")');
+    await p.click('[data-nav-key="pengaturan_identitas"]');
     await p.waitForTimeout(500);
     ok('field Wakasek Kesiswaan di Identitas Sekolah', (await p.locator('text=Nama Wakasek Kesiswaan').count()) > 0);
-    await p.click('.tab:has-text("Lokasi & Sanksi")');
+    await p.click('[data-nav-key="pengaturan_lokasi"]');
     await p.waitForTimeout(500);
     ok('editor lokasi & aturan sanksi', (await p.locator('text=Daftar Lokasi Kejadian').count()) > 0 &&
       (await p.locator('text=Aturan Sanksi Otomatis').count()) > 0);

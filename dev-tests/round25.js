@@ -554,6 +554,15 @@ function startWa() {
     /* hapus per filter tanggal + kelas */
     const sesi2 = await req('/api/absensi-siswa/sesi', { method: 'POST', body: { jadwal_id: slotKini, tanggal: TODAY } });
     await req('/api/absensi-siswa/simpan', { method: 'POST', body: { sesi_id: sesi2.body.sesi.id, items: [{ siswa_id: s1.id, status: 'H' }] } });
+    r = await req('/api/rekap/absensi-siswa/hapus', {
+      method: 'POST', body: {
+        siswa_ids: [s1.id], periode: 'harian', tanggal: TODAY, kelas: kelas1, pin: 'admin123'
+      }
+    });
+    ok('hapus siswa terpilih dari rekap akumulasi mengikuti filter aktif',
+      r.status === 200 && Number(r.body.dihapus) >= 1, JSON.stringify(r.body));
+    const sesi3 = await req('/api/absensi-siswa/sesi', { method: 'POST', body: { jadwal_id: slotKini, tanggal: TODAY } });
+    await req('/api/absensi-siswa/simpan', { method: 'POST', body: { sesi_id: sesi3.body.sesi.id, items: [{ siswa_id: s1.id, status: 'H' }] } });
     r = await req('/api/rekap/absensi-siswa/hapus-filter', {
       method: 'POST', body: { dari: TODAY, sampai: TODAY, kelas: kelas1, pin: 'admin123' }
     });
