@@ -31,6 +31,66 @@ const jamLengkap = (stamp) => {
   return s ? s.slice(11, 19) || s.slice(11, 16) : '-';
 };
 
+function AbsensiGuruLoading() {
+  return (
+    <div className="space-y-4" role="status" aria-label="Memuat absensi guru" aria-busy="true"
+      data-absensi-guru-loading>
+      <span className="sr-only">Memuat absensi guru</span>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="skeleton-shimmer h-7 w-56 rounded-lg" />
+        <div className="flex gap-2">
+          <div className="skeleton-shimmer h-10 w-36 rounded-xl" />
+          <div className="skeleton-shimmer h-10 w-40 rounded-xl" />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[1, 2, 3, 4].map(item => (
+          <div key={item} className="card space-y-3 p-4">
+            <div className="skeleton-shimmer h-3 w-24 rounded" />
+            <div className="skeleton-shimmer h-7 w-14 rounded" />
+            <div className="skeleton-shimmer h-3 w-32 rounded" />
+          </div>
+        ))}
+      </div>
+      <div className="card space-y-3 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="skeleton-shimmer h-5 w-56 rounded" />
+          <div className="skeleton-shimmer h-8 w-20 rounded-lg" />
+        </div>
+        {[1, 2, 3].map(item => (
+          <div key={item} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-100 p-3">
+            <div className="skeleton-shimmer h-9 w-20 rounded-lg" />
+            <div className="min-w-36 flex-1 space-y-2">
+              <div className="skeleton-shimmer h-4 w-2/3 rounded" />
+              <div className="skeleton-shimmer h-3 w-1/2 rounded" />
+            </div>
+            <div className="skeleton-shimmer h-7 w-24 rounded-full" />
+            <div className="skeleton-shimmer h-8 w-28 rounded-lg" />
+          </div>
+        ))}
+      </div>
+      <div className="card space-y-3 p-4">
+        <div className="skeleton-shimmer h-5 w-48 rounded" />
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map(item => (
+            <div key={item} className="space-y-3 rounded-xl border border-slate-100 p-3">
+              <div className="flex justify-between gap-3">
+                <div className="skeleton-shimmer h-4 w-2/3 rounded" />
+                <div className="skeleton-shimmer h-6 w-20 rounded-full" />
+              </div>
+              <div className="skeleton-shimmer h-3 w-1/2 rounded" />
+              <div className="skeleton-shimmer h-10 w-full rounded-lg" />
+              <div className="grid grid-cols-3 gap-2">
+                {[1, 2, 3].map(action => <div key={action} className="skeleton-shimmer h-8 rounded-lg" />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AbsensiGuru({ ctx }) {
   const { can, toast, filters } = ctx;
   const [data, setData] = useState(null);
@@ -139,7 +199,7 @@ export default function AbsensiGuru({ ctx }) {
     } catch (e) { toast.err(e.message); }
     finally { setTukarBusy(0); }
   }
-  if (loading && !data) return <Spinner label="Memuat absensi guru…" />;
+  if (loading && !data) return <AbsensiGuruLoading />;
 
   return (
     <div className="flex flex-col gap-4" data-page="absensi-guru">

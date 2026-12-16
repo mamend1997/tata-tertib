@@ -480,7 +480,18 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.fill('input[type="password"]', 'guru123');
     await page.click('button[type="submit"]');
     await page.waitForSelector('aside, nav', { timeout: 15000 });
+    let delayAbsensiRequest = true;
+    await page.route('**/api/absensi-guru?*', async route => {
+      if (!delayAbsensiRequest) return route.continue();
+      delayAbsensiRequest = false;
+      await new Promise(resolve => setTimeout(resolve, 800));
+      await route.continue();
+    });
     await page.goto(BASE + '/#/absensi_guru');
+    await page.waitForSelector('[data-absensi-guru-loading]', { timeout: 10000 });
+    ok('loading absensi guru menampilkan skeleton, bukan spinner',
+      await page.locator('[data-absensi-guru-loading][aria-busy="true"] .skeleton-shimmer').count() > 0
+        && await page.locator('[data-absensi-guru-loading] .animate-spin').count() === 0);
     await page.waitForSelector('[data-page="absensi-guru"]', { timeout: 15000 });
     await page.waitForTimeout(1500);
     ok('sesi mengajar hari ini langsung tampil', await page.locator('[data-slot-absensi]').count() >= 1,

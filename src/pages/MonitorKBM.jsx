@@ -635,6 +635,10 @@ export default function MonitorKBM({ ctx }) {
             data-monitor-nonaktif-all>
             <CheckCircle2 size={14} /> Pilih Semua
           </button>
+          <span className="whitespace-nowrap px-1 text-[12px] font-semibold text-slate-600"
+            aria-live="polite" data-monitor-nonaktif-count>
+            {selectedIds.size} terpilih
+          </span>
           <button type="button" className="btn-sm bg-amber-600 text-white hover:bg-amber-700"
             disabled={!selectedIds.size || nonaktifBusy}
             onClick={bukaNonaktifkanMasal} data-monitor-nonaktif-masal-buka>

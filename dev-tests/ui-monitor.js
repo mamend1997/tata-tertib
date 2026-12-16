@@ -312,7 +312,7 @@ const S1 = Math.max(1, Math.min(cur - 10, 1300));
         el.parentElement?.querySelector('[data-monitor-nonaktif]')?.textContent.includes('Nonaktifkan KBM'))
         && !(await page.locator('body').innerText()).includes('Pilih untuk nonaktif massal')
         && !(await page.locator('body').innerText()).includes('Pilih semua slot mapel yang akan datang')
-        && await page.locator('[data-monitor-nonaktif-count]').count() === 0);
+        && (await page.locator('[data-monitor-nonaktif-count]').innerText()).trim() === '1 terpilih');
     ok('bar melayang muncul setelah memilih checkbox',
       await page.locator('[data-monitor-nonaktif-bar]').count() === 1
         && await page.locator('[data-monitor-nonaktif-all]').count() === 1
@@ -326,7 +326,8 @@ const S1 = Math.max(1, Math.min(cur - 10, 1300));
     await page.locator('[data-monitor-nonaktif-all]').click();
     ok('tombol Pilih Semua menandai slot mendatang yang tersedia',
       await page.locator(`[data-monitor-nonaktif-pilih="${setup.s3id}"]`).isChecked()
-        && await page.locator(`[data-monitor-nonaktif-pilih="${setup.s4id}"]`).isChecked());
+        && await page.locator(`[data-monitor-nonaktif-pilih="${setup.s4id}"]`).isChecked()
+        && (await page.locator('[data-monitor-nonaktif-count]').innerText()).trim() === '2 terpilih');
     await page.locator('[data-monitor-nonaktif-masal-buka]').click();
     await page.waitForSelector('[data-monitor-nonaktif-ringkasan]', { timeout: 10000 });
     ok('dialog massal menampilkan jumlah dan ringkasan mapel terpilih',
