@@ -6,8 +6,7 @@ import { Alert, Card, Field, Spinner, confirmDialog, useToast } from '../../ui';
 const EMPTY = {
   base_url: '', model: '', api_key_set: false, env_key_set: false, database_key_set: false,
   fallback_base_url: 'https://api.groq.com/openai/v1', fallback_model: 'llama-3.3-70b-versatile',
-  fallback_key_set: false, fallback_env_key_set: false, fallback_database_key_set: false,
-  assistant_widget_enabled: true
+  fallback_key_set: false, fallback_env_key_set: false, fallback_database_key_set: false
 };
 
 export default function SuperAI() {
@@ -99,22 +98,6 @@ export default function SuperAI() {
       });
       setConfig({ ...config, ...result });
       setFallbackApiKey('');
-      toast.ok(result.pesan);
-    } catch (error) {
-      toast.err(error.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function setWidgetVisible(enabled) {
-    setBusy(true);
-    try {
-      const result = await api('/api/super/ai-config', {
-        method: 'POST',
-        body: { assistant_widget_enabled: enabled }
-      });
-      setConfig(value => ({ ...value, ...result }));
       toast.ok(result.pesan);
     } catch (error) {
       toast.err(error.message);
@@ -257,20 +240,6 @@ export default function SuperAI() {
             <p>Pengaturan berlaku global untuk sekolah. Jika penyedia utama gagal, permintaan otomatis dicoba ke Groq. Perubahan berlaku tanpa deploy ulang.</p>
           </div>
         </div>
-      </Card>
-
-      <Card title="Tombol Floating Bantuan">
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-orange-600"
-            checked={config.assistant_widget_enabled !== false} disabled={busy}
-            onChange={event => setWidgetVisible(event.target.checked)} data-ai-widget-toggle />
-          <span>
-            <span className="block text-[12.5px] font-bold text-slate-800">Tampilkan tombol bantuan edupoin di akun sekolah</span>
-            <span className="mt-0.5 block text-[11.5px] text-slate-500">
-              Jika dimatikan, widget menghilang bagi semua akun sekolah setelah halaman dimuat ulang.
-            </span>
-          </span>
-        </label>
       </Card>
 
       <Card title="Tes Koneksi Penyedia AI" subtitle="Mengirim satu permintaan singkat ke setiap penyedia yang sudah dikonfigurasi. API key dan isi respons tidak ditampilkan.">

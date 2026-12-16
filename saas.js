@@ -402,10 +402,7 @@ function branding() {
     daftar_min_detik: Math.max(0, Number(s.daftar_min_detik) || 0),
     daftar_limit_jam: Math.max(1, Number(s.daftar_limit_jam) || 5),
     daftar_limit_hari: Math.max(1, Number(s.daftar_limit_hari) || 20),
-    daftar_otp_aktif: isOn(s.daftar_otp_aktif),
-    assistant_widget_enabled: isOn(
-      s.assistant_widget_enabled === undefined ? '1' : s.assistant_widget_enabled
-    )
+    daftar_otp_aktif: isOn(s.daftar_otp_aktif)
   };
   Object.defineProperty(out, '__at', { value: Date.now(), enumerable: false });
   brandCache = out;

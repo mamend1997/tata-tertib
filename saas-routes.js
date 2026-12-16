@@ -1073,8 +1073,7 @@ module.exports = function mount(apiCtx) {
       fallback_env_key_set: config.fallbackEnvKeySet,
       fallback_database_key_set: config.fallbackStoredKeySet,
       fallback_base_url: config.fallbackBaseUrl,
-      fallback_model: config.fallbackModel,
-      assistant_widget_enabled: saas.setting('assistant_widget_enabled', '1') !== '0'
+      fallback_model: config.fallbackModel
     });
   }, SAAS);
   post('/api/super/ai-config', async (req, res) => {
@@ -1114,9 +1113,6 @@ module.exports = function mount(apiCtx) {
     if (has('model')) saas.setSetting('edupoin_ai_model', model);
     if (has('fallback_base_url')) saas.setSetting('edupoin_ai_fallback_base_url', fallbackBaseUrl);
     if (has('fallback_model')) saas.setSetting('edupoin_ai_fallback_model', fallbackModel);
-    if (has('assistant_widget_enabled')) {
-      saas.setSetting('assistant_widget_enabled', bool(b.assistant_widget_enabled) ? '1' : '0');
-    }
     saas.logAudit(admin.nama, 'UBAH KONFIGURASI AI', 'assistant', 'Pengaturan AI Tutorial edupoin diperbarui');
     const config = saas.assistantConfig();
     json(res, 200, {
@@ -1133,8 +1129,7 @@ module.exports = function mount(apiCtx) {
       fallback_env_key_set: config.fallbackEnvKeySet,
       fallback_database_key_set: config.fallbackStoredKeySet,
       fallback_base_url: config.fallbackBaseUrl,
-      fallback_model: config.fallbackModel,
-      assistant_widget_enabled: saas.setting('assistant_widget_enabled', '1') !== '0'
+      fallback_model: config.fallbackModel
     });
   }, SAAS);
 

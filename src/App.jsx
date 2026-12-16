@@ -12,7 +12,6 @@ import { applyTheme } from './theme';
 import { setFavicon } from './branding';
 import { Avatar, Modal, Spinner, StatusBadge, ToastProvider, confirmDialog, cx, useToast } from './ui';
 import GuideHighlight from './components/GuideHighlight';
-import HelpChatWidget from './components/HelpChatWidget';
 import Portal from './pages/Portal';
 import Login from './pages/Login';
 import Maintenance from './pages/Maintenance';
@@ -388,17 +387,6 @@ function AdminApp({ daftarAwal = false }) {
     setGuide({ ...step, runId: Date.now() + Math.random() });
     if (step.page) setPage(step.page);
   }, []);
-  const showAssistantTour = useCallback(tour => {
-    if (!tour || !tour.id) return;
-    if (tour.feature && !can(tour.feature, 'view')) {
-      toast.err('Menu tersebut tidak tersedia untuk role Anda.');
-      return;
-    }
-    setGuide({ ...tour, tourId: tour.id, runId: Date.now() + Math.random() });
-    if (tour.page) setPage(tour.page);
-    else if (tour.group) setNavOpen(true);
-  }, [can, toast]);
-
   const navItems = useMemo(() => {
     const nav = boot?.settings?.nav || [];
     return nav.filter(n => !n.hidden && !['nav_mobile', 'feedback_admin', 'jurnal'].includes(n.key) && can(n.key, 'view')
@@ -519,7 +507,7 @@ function AdminApp({ daftarAwal = false }) {
   const ctx = {
     boot, can, filters, setFilters, toast, refreshKey,
     reloadBoot: load,
-    guide, startGuide, stopGuide, showAssistantTour,
+    guide, startGuide, stopGuide,
     page, setPage,
     openSiswaCard: (id) => { setOpenSiswaId(Number(id)); setPage('siswa'); },
     openSiswaId, clearOpenSiswa: () => setOpenSiswaId(null),
@@ -778,9 +766,6 @@ function AdminApp({ daftarAwal = false }) {
       <BottomNav items={bottomNav} page={page} onPick={(k) => { setPage(k); setNavOpen(false); }} />
 
       <GuideHighlight guide={guide} onClose={stopGuide} />
-      {boot.platform?.assistant_widget_enabled !== false
-        ? <HelpChatWidget onShowTour={showAssistantTour} />
-        : null}
 
       <footer className="no-print mx-auto max-w-[1600px] px-4 pb-28 pt-2 text-center text-[11.5px] text-slate-400 lg:pb-6">
         {appName} v{boot.version} · {settings.sekolah_nama}

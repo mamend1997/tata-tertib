@@ -122,7 +122,8 @@ async function request(method, url, cookie, body) {
     result = await request('GET', '/api/super/ai-config', superCookie);
     ok('konfigurasi awal tidak mengirim API key', result.status === 200 && !('api_key' in result.json)
       && result.json.api_key_set === false);
-    ok('widget bantuan tampil secara default', result.status === 200 && result.json.assistant_widget_enabled === true);
+    ok('konfigurasi AI tidak mengekspos pengaturan sticky bantuan',
+      result.status === 200 && !('assistant_widget_enabled' in result.json));
 
     const secret = 'test-secret-from-super-panel';
     const fallbackSecret = 'test-groq-secret-from-super-panel';
@@ -149,14 +150,11 @@ async function request(method, url, cookie, body) {
       && !JSON.stringify(result.json).includes(secret) && !JSON.stringify(result.json).includes(fallbackSecret),
     JSON.stringify(result.json));
     result = await request('POST', '/api/super/ai-config', superCookie, { assistant_widget_enabled: false });
-    const hiddenConfig = await request('GET', '/api/super/ai-config', superCookie);
-    const hiddenBootstrap = await request('GET', '/api/bootstrap', cookie);
-    ok('Super Admin dapat menyembunyikan widget bagi semua akun sekolah',
-      result.status === 200 && hiddenConfig.json.assistant_widget_enabled === false
-      && hiddenBootstrap.json.platform.assistant_widget_enabled === false,
-    JSON.stringify({ saved: result.json, config: hiddenConfig.json, bootstrap: hiddenBootstrap.json }));
-    result = await request('POST', '/api/super/ai-config', superCookie, { assistant_widget_enabled: true });
-    ok('widget dapat diaktifkan kembali', result.status === 200 && result.json.assistant_widget_enabled === true);
+    const configWithoutWidgetToggle = await request('GET', '/api/super/ai-config', superCookie);
+    const bootstrapWithoutWidget = await request('GET', '/api/bootstrap', cookie);
+    ok('sticky bantuan tidak tersedia di konfigurasi maupun bootstrap',
+      result.status === 200 && !('assistant_widget_enabled' in configWithoutWidgetToggle.json)
+      && !('assistant_widget_enabled' in bootstrapWithoutWidget.json.platform));
     result = await request('POST', '/api/super/ai-config', superCookie, {
       fallback_base_url: `http://127.0.0.1:${providerPort}/fallback/v1`,
       fallback_model: 'fake-groq-model'

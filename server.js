@@ -1109,8 +1109,7 @@ get('/api/bootstrap', (req, res) => {
       ok: true, maintenance: true, maintenance_pesan: maint.pesan,
       platform: {
         app_nama: brand.app_nama, app_subtitle: brand.app_subtitle,
-        logo: brand.logo, favicon: brand.favicon, version: brand.version,
-        assistant_widget_enabled: saas.setting('assistant_widget_enabled', '1') !== '0'
+        logo: brand.logo, favicon: brand.favicon, version: brand.version
       },
       settings: { app_nama: settings.app_nama, sekolah_nama: settings.sekolah_nama },
       features: [], tahun: [], user: null
@@ -1124,8 +1123,7 @@ get('/api/bootstrap', (req, res) => {
     /* identitas platform GLOBAL (dipakai judul tab, header, footer) */
     platform: {
       app_nama: brand.app_nama, app_subtitle: brand.app_subtitle,
-      logo: brand.logo, favicon: brand.favicon, version: brand.version,
-      assistant_widget_enabled: saas.setting('assistant_widget_enabled', '1') !== '0'
+      logo: brand.logo, favicon: brand.favicon, version: brand.version
     },
     user: s ? {
       id: s.user.id, nama: s.user.nama, role: s.user.role, jabatan: s.user.jabatan,

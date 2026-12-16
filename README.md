@@ -102,7 +102,7 @@ otomatis ikut ke folder tersebut supaya data produksi tidak tersentuh.
 
 ### AI Tutorial edupoin
 
-Widget bantuan sekolah memakai endpoint AI yang kompatibel dengan OpenAI. API key dapat disimpan dari
+Endpoint AI Tutorial edupoin kompatibel dengan OpenAI. API key dapat disimpan dari
 **Super Admin → Integrasi → AI Tutorial edupoin** (berlaku global pada database platform), atau diatur
 sebagai Railway Variable. Nilai environment `EDUPOIN_AI_API_KEY` memiliki prioritas atas nilai di panel:
 
@@ -121,8 +121,7 @@ API key tidak pernah ditampilkan kembali pada halaman pengaturan. Target tombol 
 ke daftar dokumentasi dan izin role pengguna. Jika provider utama gagal, permintaan yang sama dicoba ke
 provider cadangan Groq. Keluaran JSON diminta secara eksplisit agar jawaban dan sorotan tombol dapat diproses.
 Pada halaman konfigurasi tersedia **Tes Koneksi AI** untuk memeriksa HTTP/model setiap provider tanpa
-menampilkan key atau isi respons, serta sakelar untuk menampilkan/menyembunyikan widget bagi semua akun sekolah.
-Perubahan tampilan berlaku setelah halaman sekolah dimuat ulang. Pesan gagal chat menampilkan diagnosis aman
+menampilkan key atau isi respons. Tombol bantuan mengambang tidak lagi ditampilkan pada akun sekolah. Pesan gagal chat menampilkan diagnosis aman
 seperti HTTP 401/404/429, timeout, atau koneksi gagal; tanpa key aktif, AI tidak dapat dipakai. Pertanyaan dan
 konteks FAQ dapat dikirim ke kedua provider pada satu permintaan saat failover terjadi.
 

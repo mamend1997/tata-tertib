@@ -47,6 +47,7 @@ const ok = (name, cond, extra) => {
     await page.click('button[type="submit"]');
     await page.waitForSelector('text=Distribusi Status Disiplin', { timeout: 20000 });
     ok('berhasil masuk dashboard', (await page.locator('main h2:has-text("Selamat datang")').count()) > 0);
+    ok('sticky bantuan edupoin tidak dirender', await page.locator('[data-edupoin-assistant]').count() === 0);
     const dashboardText = await page.locator('main').innerText();
     const removedDashboardCopy = [
       'Dashboard Kedisiplinan',
