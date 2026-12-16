@@ -435,8 +435,11 @@ function portalTidakDitemukan(res, judul, pesan, opsi = {}) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(judul)} · ${nama}</title>
 <link rel="icon" href="${base}/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8fafc;color:#0f172a;
+  body{margin:0;font-family:Inter;background:#f8fafc;color:#0f172a;
        display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
   .card{max-width:460px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;
         box-shadow:0 18px 40px -24px rgba(15,23,42,.35);text-align:center}
@@ -3702,7 +3705,7 @@ function brandingFavicon() {
   const inisial = esc(String(br.app_nama || 'S')
     .replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean)
     .map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'S');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ea580c"/><text x="32" y="43" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">${inisial}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ea580c"/><text x="32" y="43" font-family="Inter" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">${inisial}</text></svg>`;
   return { kind: 'data', mime: 'image/svg+xml', data: Buffer.from(svg, 'utf8') };
 }
 function serveFavicon(req, res) {

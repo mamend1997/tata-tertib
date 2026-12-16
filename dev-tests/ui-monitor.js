@@ -375,6 +375,8 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     await page.goto(BASE + '/#/kalender_akademik');
     await page.waitForSelector('[data-page="kalender-akademik"]', { timeout: 20000 });
     await page.waitForTimeout(900);
+    ok('halaman aplikasi memakai font Inter tanpa font keluarga lain',
+      await page.evaluate(() => getComputedStyle(document.body).fontFamily) === 'Inter');
     ok('tombol Muat Ulang dihilangkan dan satu menu Export tersedia',
       (await page.locator('[data-page="kalender-akademik"] button:has-text("Muat Ulang")').count()) === 0
       && (await page.locator('[data-export-trigger="kalender"]').count()) === 1);
@@ -394,6 +396,13 @@ const S1 = Math.max(1, Math.min(cur - 10, 1400));
     ok('tombol Export Excel tersedia', /\/api\/kalender-akademik\/export/.test(await page.getAttribute('[data-kal-excel]', 'href') || ''));
     ok('tombol Export Word tersedia', /\/api\/kalender-akademik\/word/.test(await page.getAttribute('[data-kal-word]', 'href') || ''));
     ok('tombol pengaturan Semester & Warna tersedia', (await page.locator('[data-kal-pengaturan]').count()) === 1);
+    const toolbarOrder = await page.evaluate(() => {
+      const selectors = ['[data-kal-tampilan]', '[data-tandai-massal]', '[data-kal-pengaturan]', '[data-export-trigger="kalender"]'];
+      const nodes = selectors.map(selector => document.querySelector(selector));
+      return nodes.every(Boolean) && nodes.slice(0, -1).every((node, index) =>
+        !!(node.compareDocumentPosition(nodes[index + 1]) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    ok('urutan toolbar: Tampilan, Tandai Massal, Semester & Warna, Export', toolbarOrder);
     ok('informasi rentang tahun dan semester tidak ditampilkan',
       (await page.locator('[data-kal-semester-info]').count()) === 0
       && (await page.locator('text=Rentang kalender').count()) === 0

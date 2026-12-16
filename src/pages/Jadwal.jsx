@@ -1998,7 +1998,6 @@ function ModalPublik({ open, onClose, data, onChanged }) {
               </div>
             </>
           ) : <p className="text-[12px] text-slate-500">Tautan belum dibuat.</p>}
-          <Alert tone="info" title="Keamanan">Siapa pun yang memiliki tautan dapat melihat rekap jadwal (tanpa data pribadi siswa). Ganti token bila tautan bocor.</Alert>
         </div>
       )}
     </Modal>

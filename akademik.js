@@ -1420,7 +1420,7 @@ module.exports = function mount(api) {
 <style>
 @page { size: A4 landscape; margin: 9mm; }
 *{box-sizing:border-box}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;margin:0;padding:12px;background:#f1f5f9}
+body{font-family:Inter;color:#0f172a;margin:0;padding:12px;background:#f1f5f9}
 .sheet{background:#fff;padding:12px;margin:0 auto;max-width:1600px;box-shadow:0 8px 30px rgba(15,23,42,.12)}
 .kop{display:flex;align-items:center;gap:12px;border-bottom:3px double #111;padding-bottom:7px;margin-bottom:8px}
 .kop img{width:60px;height:60px;object-fit:contain}
@@ -5535,11 +5535,10 @@ ${isi}
 <style>
 @page { size: A4 ${lanskap ? 'landscape' : 'portrait'}; margin: 10mm ${kertas.m}mm 70mm; }
 * { box-sizing: border-box; }
-body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a;
+body { font-family: Inter; color: #0f172a;
   margin: 0; background: #eef2f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 ${doc.kopCSS()}
-/* kop tetap memakai font resmi sekolah */
-.kop, .kop * { font-family: "Times New Roman", Times, serif; }
+.kop, .kop * { font-family: Inter; }
 .kal-sem { background: #fff; max-width: ${kertas.w}mm; margin: 12px auto 24px; padding: 10mm ${kertas.m}mm;
   box-shadow: 0 10px 30px rgba(15,23,42,.14); }
 .pagebreak { page-break-before: always; }

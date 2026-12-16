@@ -63,7 +63,7 @@ function baseCSS(paper) {
   @page { size: ${p.w} ${p.h}; margin: 12mm 14mm 12mm 14mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: "Times New Roman", Times, serif; color: #111; font-size: 11.5pt; line-height: 1.38; background: #f1f5f9; }
+  body { font-family: Inter; color: #111; font-size: 11.5pt; line-height: 1.38; background: #f1f5f9; }
   .sheet { background: #fff; max-width: ${p.w}; margin: 0 auto; padding: 12mm 14mm; box-shadow: 0 12px 40px rgba(15,23,42,.16); }
   ${kopCSS()}
   .kop img { width: 74px; height: 74px; }
@@ -88,7 +88,7 @@ function baseCSS(paper) {
   .tanggal { text-align: right; margin: 12px 0 2px; font-size: 11.5pt; }
   .note { font-size: 9.5pt; color: #444; }
   .doc-actions { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 99; }
-  .doc-actions button, .doc-actions a { font-family: system-ui, sans-serif; font-size: 13px; border: 0; border-radius: 8px;
+  .doc-actions button, .doc-actions a { font-family: Inter; font-size: 13px; border: 0; border-radius: 8px;
     padding: 9px 14px; background: #ea580c; color: #fff; cursor: pointer; text-decoration: none; box-shadow: 0 4px 14px rgba(234,88,12,.35); }
   .doc-actions .ghost { background: #fff; color: #334155; border: 1px solid #cbd5e1; box-shadow: none; }
   .rekap-meta { font-size: 10.5pt; margin: 0 0 10px; }
@@ -107,6 +107,9 @@ function shell(title, paper, body, extraCSS = '') {
   return `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>${baseCSS(paper)}${extraCSS}</style></head>
 <body>
 <div class="doc-actions">
@@ -179,9 +182,8 @@ function kopLines(settings) {
     };
   });
 }
-/** lebar teks (px) perkiraan untuk font Times New Roman — dipakai agar setiap
-    baris kop muat SATU baris (nama sekolah tidak pecah dua baris). Nilai
-    dikalibrasi terhadap lebar asli di browser (rasio ±1,0). */
+/** Estimasi lebar teks kop untuk menjaga setiap baris tetap satu baris saat
+    dirender dengan Inter. */
 const CHAR_W = (() => {
   const w = {};
   for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') w[c] = 0.645;
@@ -323,7 +325,7 @@ function wordPage(opts = {}) {
   const landscape = !!opts.landscape;
   const style = `
   @page { size: ${landscape ? '330mm 215mm' : '215mm 330mm'}; margin: 15mm 15mm 15mm 18mm; }
-  body { font-family: 'Times New Roman', serif; font-size: 11pt; color: #000; }
+  body { font-family: Inter; font-size: 11pt; color: #000; }
   table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid #333; padding: 4px 6px; font-size: 9.5pt; vertical-align: top; }
   th { background: #f3f4f6; text-align: center; font-weight: bold; }
@@ -341,6 +343,9 @@ function wordPage(opts = {}) {
   `;
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
   <head><meta charset="utf-8"><title>${e(judul)} — ${e(settings.sekolah_nama || '')}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>${style}</style></head><body>
   ${kopWord(settings)}
   <h3 class="judul">${e(judul)}</h3>

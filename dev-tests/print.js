@@ -37,6 +37,9 @@ const pagesOf = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) |
 
     let p = await ctx.newPage();
     await p.goto(BASE + '/api/surat/1?jenis=panggilan', { waitUntil: 'networkidle' });
+    ok('surat memakai Inter dan memuat stylesheet font',
+      await p.evaluate(() => getComputedStyle(document.body).fontFamily) === 'Inter'
+      && await p.locator('link[href*="fonts.googleapis.com/css2?family=Inter"]').count() === 1);
     const kop = await p.locator('.kop .nama').innerText();
     ok('surat: kop nama sekolah tampil', /SMK PGRI/i.test(kop), kop);
     ok('surat: judul & nomor', (await p.locator('h2.judul').innerText()) === 'SURAT PEMANGGILAN ORANG TUA / WALI' && /Nomor:/.test(await p.locator('.nomor').innerText()));

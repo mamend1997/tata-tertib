@@ -254,7 +254,7 @@ export function Spinner({ label }) {
 export function Avatar({ nama, src, size = 34 }) {
   return (
     <span className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white"
-      style={{ width: size, height: size, fontSize: size * 0.36, fontWeight: 700 }}>
+      style={{ width: size, height: size, fontSize: 13, fontWeight: 700 }}>
       {inisial(nama)}
       {src ? <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" onError={(e) => e.currentTarget.remove()} /> : null}
     </span>

@@ -15,6 +15,8 @@
 html, body, #root { height: 100%; }
 body {
   @apply font-sans text-slate-800 antialiased;
+  font-family: 'Inter' !important;
+  font-size: 13px;
   background: #f6f4f1;
   background-attachment: fixed;
 }
@@ -88,6 +90,59 @@ body.app-bg {
   .tabs { @apply flex flex-wrap gap-1.5 rounded-2xl border border-white/70 bg-white/70 p-1.5 backdrop-blur; }
   .tab { @apply rounded-xl px-3.5 py-2 text-[12.5px] font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700; }
   .tab.active { @apply bg-white text-orange-700 shadow-soft; }
+}
+
+@media screen {
+  h1, h2 { font-size: 20px; }
+  h3, h4, h5, h6 { font-size: 15px; }
+
+  .label, .input, .tab, .btn-sm { font-size: 13px !important; }
+  .tbl thead th, .badge, .chip { font-size: 11px !important; }
+
+  [class*="text-[8.5px]"],
+  [class*="text-[9px]"],
+  [class*="text-[9.5px]"],
+  [class*="text-[10px]"],
+  [class*="text-[10.5px]"],
+  [class*="text-[11px]"],
+  [class*="text-[11.5px]"] {
+    font-size: 11px !important;
+  }
+
+  [class*="text-[12px]"],
+  [class*="text-[12.5px]"],
+  [class*="text-[12.8px]"],
+  [class*="text-[13px]"],
+  [class*="text-[13.5px]"],
+  [class*="text-[14px]"] {
+    font-size: 13px !important;
+  }
+
+  [class*="text-[15px]"],
+  [class*="text-[15.5px]"] {
+    font-size: 15px !important;
+  }
+
+  [class*="text-[16px]"],
+  [class*="text-[17px]"],
+  [class*="text-[18px]"],
+  [class*="text-[19px]"],
+  [class*="text-[20px]"],
+  [class*="text-[21px]"],
+  [class*="text-[22px]"],
+  [class*="text-[24px]"],
+  [class*="text-[26px]"],
+  [class*="text-[34px]"],
+  [class*="text-[36px]"],
+  [class*="text-[40px]"],
+  .text-xl {
+    font-size: 20px !important;
+  }
+
+  .btn, .btn-sm, .btn-primary, .btn-soft, .btn-ghost, .btn-danger,
+  button:not([data-time-option]):not([data-date-option]):not([data-date-prev]):not([data-date-next]):not([data-dropdown-option]) {
+    min-height: 44px;
+  }
 }
 
 .text-slate-400 { color: #475569; }

@@ -119,6 +119,12 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       !/Susun jadwal per kelas|sistem otomatis mendeteksi bentrok|Tarik kartu pelajaran/i.test(teksJadwal));
     ok('tombol Template jadwal tidak tampil di toolbar',
       await page.locator('a[href*="/api/jadwal/template.xlsx"]').count() === 0);
+    await page.click('[data-open-publik]');
+    await page.waitForSelector('[data-modal-title="Tautan Publik Rekap Jadwal"]', { timeout: 8000 });
+    const teksDialogPublik = await page.locator('[data-modal-title="Tautan Publik Rekap Jadwal"]').innerText();
+    ok('modal link publik tidak menampilkan catatan Keamanan yang dihapus',
+      !/Keamanan|Siapa pun yang memiliki tautan dapat melihat rekap jadwal/i.test(teksDialogPublik));
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(900);
     await page.locator('[data-slot-kosong]').first().click();
     await page.waitForSelector('[data-mapel-slot]', { timeout: 8000 });
@@ -145,6 +151,30 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     const teksMapel = await page.locator('main').innerText();
     ok('tabel mapel menampilkan guru pengampu', teksMapel.includes(setup.guruNama.split(',')[0]));
     ok('ada penanda guru terkunci', /terkunci|pengampu/i.test(teksMapel), teksMapel.slice(0, 160));
+    const tipografi = await page.evaluate(() => {
+      const pageTitle = [...document.querySelectorAll('main h1, main h2')]
+        .find(el => el.textContent.trim() === 'Jadwal Pelajaran');
+      const cardTitle = document.querySelector('[data-tbl-mapel]')?.closest('.card')?.querySelector('.section-title');
+      const header = document.querySelector('[data-tbl-mapel] thead th');
+      const body = document.querySelector('[data-tbl-mapel] tbody td');
+      const buttonHeights = [...document.querySelectorAll(
+        'main button:not([data-time-option]):not([data-date-option]):not([data-date-prev]):not([data-date-next]):not([data-dropdown-option])'
+      )].map(el => getComputedStyle(el).minHeight);
+      return {
+        pageTitle: pageTitle && getComputedStyle(pageTitle).fontSize,
+        cardTitle: cardTitle && getComputedStyle(cardTitle).fontSize,
+        header: header && getComputedStyle(header).fontSize,
+        body: body && getComputedStyle(body).fontSize,
+        buttonHeights
+      };
+    });
+    ok('tipografi distandarkan: judul besar 20px, judul 15px, isi 13px, keterangan 11px',
+      tipografi.pageTitle === '20px' && tipografi.cardTitle === '15px'
+      && tipografi.header === '11px' && tipografi.body === '13px',
+      JSON.stringify(tipografi));
+    ok('tinggi minimum semua tombol aksi seragam 44px',
+      tipografi.buttonHeights.length > 0 && tipografi.buttonHeights.every(height => height === '44px'),
+      tipografi.buttonHeights.join(', '));
     ok('teks panduan & tautan template tidak tampil di daftar mapel',
       !/mata pelajaran · guru pengampu pada kolom kanan/i.test(teksMapel)
         && await page.locator('a[href*="/api/mapel/template.xlsx"]').count() === 0);

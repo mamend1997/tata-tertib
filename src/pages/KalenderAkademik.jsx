@@ -29,6 +29,9 @@ const WARNA_BAWAAN = {
   ujian: { bg: '#EDE9FE', text: '#5B21B6', border: '#C4B5FD' },
   kegiatan: { bg: '#E0F2FE', text: '#075985', border: '#7DD3FC' }
 };
+const warnaLengkap = warna => Object.fromEntries(Object.entries(WARNA_BAWAAN).map(([key, nilai]) => [
+  key, { ...nilai, ...((warna && warna[key]) || {}) }
+]));
 /** warna satu tanggal: warna khusus tanggal → warna kategori → bawaan */
 const warnaOf = (kal, warna) => {
   if (!kal) return null;
@@ -74,7 +77,7 @@ export default function KalenderAkademik({ ctx }) {
   const [cari, setCari] = useState('');
   const [busy, setBusy] = useState(false);
   const [warnaOpen, setWarnaOpen] = useState(false);
-  const [warna, setWarna] = useState(null);
+  const [warna, setWarna] = useState(() => warnaLengkap(null));
   const [semester, setSemester] = useState(null);
   const [pengawas, setPengawas] = useState({ nama: '', nip: '' });
   const [simpanSet, setSimpanSet] = useState(false);
@@ -87,8 +90,9 @@ export default function KalenderAkademik({ ctx }) {
     setLoading(true);
     api('/api/kalender-akademik?ta=' + encodeURIComponent(ta))
       .then(r => {
-        setD(r);
-        setWarna(r.warna || null);
+        const palet = warnaLengkap(r.warna);
+        setD({ ...r, warna: palet });
+        setWarna(palet);
         setSemester(r.semester || null);
         setPengawas({
           nama: r.pengaturan?.pengawas_nama || '',
@@ -162,18 +166,20 @@ export default function KalenderAkademik({ ctx }) {
     try {
       const r = await api('/api/kalender-akademik/pengaturan', {
         method: 'POST',
-        body: { semester, warna, pengawas_nama: pengawas.nama, pengawas_nip: pengawas.nip, ta }
+        body: { semester, warna: warnaLengkap(warna), pengawas_nama: pengawas.nama, pengawas_nip: pengawas.nip, ta }
       });
       toast.ok(r.pesan || 'Pengaturan kalender disimpan.');
-      setWarna(r.warna); setSemester(r.semester);
-      setD(current => current ? { ...current, warna: r.warna, semester: r.semester } : current);
+      const palet = warnaLengkap(r.warna);
+      setWarna(palet); setSemester(r.semester);
+      setD(current => current ? { ...current, warna: palet, semester: r.semester } : current);
       setWarnaOpen(false);
     } catch (e) { toast.err(e.message); }
     finally { setSimpanSet(false); }
   }
-  const setWarnaKat = (kat, sisi, nilai) => setWarna(w => ({
-    ...(w || {}), [kat]: { ...((w || {})[kat] || {}), [sisi]: nilai }
-  }));
+  const setWarnaKat = (kat, sisi, nilai) => setWarna(current => {
+    const palet = warnaLengkap(current);
+    return { ...palet, [kat]: { ...palet[kat], [sisi]: nilai } };
+  });
 
   if (loading && !d) return <Spinner label="Memuat kalender akademik…" />;
 
@@ -220,6 +226,11 @@ export default function KalenderAkademik({ ctx }) {
               <Upload size={14} /> Tandai Massal
             </button>
           ) : null}
+          {bolehUbah ? (
+            <button className="btn-soft btn-sm" onClick={() => setWarnaOpen(true)} data-kal-pengaturan>
+              <Settings2 size={14} /> Semester &amp; Warna
+            </button>
+          ) : null}
           <ExportMenu data-export-menu="kalender" items={[
             {
               key: 'pdf', label: 'Cetak / Simpan PDF', icon: Printer,
@@ -237,11 +248,6 @@ export default function KalenderAkademik({ ctx }) {
               attributes: { 'data-kal-word': '' }
             }
           ]} />
-          {bolehUbah ? (
-            <button className="btn-soft btn-sm" onClick={() => setWarnaOpen(true)} data-kal-pengaturan>
-              <Settings2 size={14} /> Semester &amp; Warna
-            </button>
-          ) : null}
         </div>
       </div>
 

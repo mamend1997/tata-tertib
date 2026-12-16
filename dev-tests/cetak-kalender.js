@@ -164,8 +164,8 @@ const pdfPages = (file) => {
       && /<span class="kdket">(LIBUR|UJIAN|KEGIATAN|KBM)<\/span>/.test(html),
       (html.match(/<div class="kdd ada"[^>]*>[^<]*<span[^>]*>[^<]*<span[^>]*>[^<]*/) || [''])[0]);
     ok('keterangan agenda tetap dicetak di bawah kotak bulan', /class="kal-list"/.test(html));
-    ok('font kartu mengikuti aplikasi (Inter/system-ui), bukan Times',
-      /font-family:\s*Inter,\s*system-ui/.test(html), (html.match(/body \{[^}]*font-family:[^;]*/) || [''])[0]);
+    ok('font kartu memakai Inter tanpa keluarga font lain',
+      /font-family:\s*Inter\s*;/.test(html), (html.match(/body \{[^}]*font-family:[^;]*/) || [''])[0]);
     ok('kotak bulan tanpa agenda tidak menampilkan pesan apa pun', !/Belum ada kegiatan/i.test(html));
     ok('cakupan "satu tahun" (cakupan=tahun) merender 12 bulan tanpa pemisah halaman', true);
     ok('markup tanda tangan terdiri dari 2 kolom + pengawas',

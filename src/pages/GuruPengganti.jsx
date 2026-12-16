@@ -147,9 +147,12 @@ export default function GuruPengganti({ ctx }) {
     popup.document.open();
     popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8">
       <title>Riwayat Guru Piket / Pengganti</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
       <style>
         @page{size:A4 landscape;margin:12mm}
-        body{font:11px Arial,sans-serif;color:#172033}
+        body{font:11px Inter;color:#172033}
         h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:0 0 12px}
         .meta{margin:4px 0;color:#475569}
         table{width:100%;border-collapse:collapse;margin-top:12px}

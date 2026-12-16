@@ -14,7 +14,7 @@ const BASE_CSS = `
   @page { margin: 12mm 12mm 14mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: #111827; background: #eef2f7; font-size: 11pt; line-height: 1.4; }
+  body { font-family: Inter; color: #111827; background: #eef2f7; font-size: 11pt; line-height: 1.4; }
   .sheet { background: #fff; max-width: 980px; margin: 14px auto 40px; padding: 20px 24px 28px; box-shadow: 0 10px 30px rgba(15,23,42,.12); }
   .judul-wrap { text-align: center; margin: 6px 0 14px; }
   .judul { margin: 0; font-size: 14pt; letter-spacing: .4px; text-transform: uppercase; }
@@ -66,6 +66,9 @@ function page(opts = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(judul)} — ${e(ident.sekolah_nama || '')}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   @page { size: ${pageSize}; }
   ${BASE_CSS}
