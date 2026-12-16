@@ -91,7 +91,8 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
       'Tidak ada catatan pelanggaran dalam periode deteksi.'
     ];
     ok('keterangan deteksi dini yang diminta dihilangkan',
-      deteksiCopy.every(text => !deteksiText.includes(text)));
+      deteksiCopy.every(text => !deteksiText.includes(text))
+      && !deteksiText.includes('Riwayat Pelanggaran 14 Hari Terakhir'));
 
     console.log('\n== INPUT KEJADIAN: URUTAN FIELD & KOMPONEN BARU ==');
     await page.click('aside nav button:has-text("Kejadian")');

@@ -164,14 +164,30 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     ok('tampilan default per kelas', await page.locator('[data-grid-jadwal]').count() === 1);
     ok('kartu slot menampilkan kode mapel', (await page.locator('[data-slot]').first().innerText()).includes('MTK'),
       await page.locator('[data-slot]').first().innerText());
-    ok('kontrol hapus massal tampil untuk pengguna berizin',
+    ok('kontrol pilih semua dan reset tampil untuk pengguna berizin',
       await page.locator('[data-pilih-semua-slot]').count() === 1
-      && await page.locator('[data-slot-hapus-terpilih]').count() === 1
+      && await page.locator('[data-slot-hapus-terpilih]').count() === 0
       && await page.locator('[data-reset-matriks]').count() === 1);
     const cekSlot = page.locator('[data-slot-pilih]').first();
     await cekSlot.check();
-    ok('menandai slot mengaktifkan tombol Hapus Terpilih',
-      await page.locator('[data-slot-hapus-terpilih]').isEnabled());
+    ok('memilih slot menampilkan bilah hapus tetap di bawah',
+      await page.locator('[data-slot-hapus-terpilih]').isEnabled()
+      && await page.locator('[data-slot-selection-bar]').innerText().then(t => /1 slot dipilih/.test(t)));
+    const barTetap = await page.evaluate(async () => {
+      const bar = document.querySelector('[data-slot-selection-bar]');
+      if (!bar) return false;
+      const bottomAwal = Math.round(bar.getBoundingClientRect().bottom);
+      window.scrollTo(0, 400);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const info = {
+        position: getComputedStyle(bar).position,
+        bottomAwal,
+        bottomScroll: Math.round(bar.getBoundingClientRect().bottom)
+      };
+      window.scrollTo(0, 0);
+      return info.position === 'fixed' && Math.abs(info.bottomAwal - info.bottomScroll) <= 2;
+    });
+    ok('bilah hapus tetap terlihat di bawah ketika halaman digulir', barTetap);
     await cekSlot.uncheck();
     await page.click('[data-view="semua"]');
     await page.waitForTimeout(800);
@@ -212,6 +228,14 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.click('[data-view="guru"]');
     await page.waitForTimeout(700);
     ok('pilihan guru muncul pada tampilan per guru', await page.locator('[data-pilih-guru]').count() === 1);
+    const posisiFilterGuru = await page.evaluate(() => {
+      const kelas = document.querySelector('[data-pilih-kelas]')?.getBoundingClientRect();
+      const guru = document.querySelector('[data-pilih-guru]')?.getBoundingClientRect();
+      return kelas && guru ? { kelasTop: kelas.top, guruTop: guru.top, kelasLeft: kelas.left, guruLeft: guru.left } : null;
+    });
+    ok('filter kelas berada di kiri filter guru dalam satu baris',
+      !!posisiFilterGuru && Math.abs(posisiFilterGuru.kelasTop - posisiFilterGuru.guruTop) <= 2
+      && posisiFilterGuru.kelasLeft < posisiFilterGuru.guruLeft, JSON.stringify(posisiFilterGuru));
     await page.selectOption('[data-pilih-guru]', String(setup.guruId));
     await page.waitForTimeout(800);
     ok('tampilan per guru merender grid jadwal guru', await page.locator('[data-grid-jadwal]').count() === 1);
@@ -344,6 +368,15 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     }
     await page.goto(BASE + '/#/jadwal');
     await page.waitForSelector('[data-reset-matriks]', { timeout: 15000 });
+    const pilihMobile = page.locator('[data-slot-pilih]').first();
+    await pilihMobile.check();
+    const barMobileAman = await page.evaluate(() => {
+      const bar = document.querySelector('[data-slot-selection-bar]')?.getBoundingClientRect();
+      const nav = document.querySelector('[data-bottom-nav]')?.getBoundingClientRect();
+      return !!bar && !!nav && bar.bottom <= nav.top && bar.bottom < window.innerHeight;
+    });
+    ok('bilah hapus mobile berada di atas navigasi bawah', barMobileAman);
+    await pilihMobile.uncheck();
     const resetBefore = await page.evaluate(async () => {
       const r = await (await fetch('/api/jadwal', { credentials: 'same-origin' })).json();
       return { ta: r.ta, count: (r.rows || []).length };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Activity, MessageCircle, Send, ShieldAlert, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
+import { MessageCircle, Send, ShieldAlert, ShieldCheck, TriangleAlert, Users } from 'lucide-react';
 import { api, tglPendek } from '../api';
 import { Card, Empty, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
 
@@ -77,27 +77,6 @@ export default function Deteksi({ ctx }) {
             </table>
           </div>
         ) : <Empty icon={ShieldCheck} title="Tidak ada peringatan dini" />}
-      </Card>
-
-      <Card title="Riwayat Pelanggaran 14 Hari Terakhir">
-        {data?.riwayat?.length ? (
-          <div className="tbl-wrap max-h-[44vh]">
-            <table className="tbl">
-              <thead><tr><th className="w-24">Tanggal</th><th>Kategori</th><th className="text-center">Poin</th><th className="w-40">Siswa</th><th>Kronologi</th></tr></thead>
-              <tbody>
-                {data.riwayat.map(r => (
-                  <tr key={r.id}>
-                    <td className="whitespace-nowrap text-[12px]">{tglPendek(r.tanggal)}</td>
-                    <td className="font-medium text-slate-700">{r.kategori_nama || r.judul}</td>
-                    <td className="text-center font-bold text-rose-600">{r.poin}</td>
-                    <td className="whitespace-nowrap text-[12px]">{r.siswa_nama}<span className="block text-[10.5px] text-slate-400">{r.kelas_nama}</span></td>
-                    <td className="max-w-[320px]"><p className="truncate text-[11.5px] text-slate-500" title={r.keterangan}>{r.keterangan || '-'}</p></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <Empty icon={Activity} title="Belum ada pelanggaran" />}
       </Card>
 
       <Modal open={!!wa} onClose={() => setWa(null)} title="Peringatan WhatsApp" subtitle={wa ? `Nomor: ${wa.phone}` : ''}

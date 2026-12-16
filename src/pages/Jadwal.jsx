@@ -1,6 +1,7 @@
 import Dropdown from '../components/Dropdown';
 import TimePicker from '../components/TimePicker';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle, CalendarDays, CalendarRange, CheckCircle2, Copy, Download, ExternalLink, FileSpreadsheet,
   Info, Link2, Loader2, Lock, Pencil, Plus, Printer, RefreshCw, Repeat, Search, ShieldCheck, Sparkles, Table2, Trash2, Upload, Users, X
@@ -627,6 +628,7 @@ function Matriks({
   const guruTerpilih = (data?.guru || []).find(g => Number(g.id) === Number(guruId)) || null;
 
   return (
+    <>
     <div className="space-y-3">
       <div className="card flex flex-wrap items-center gap-2 p-3">
         <div className="tabs !p-1">
@@ -652,18 +654,22 @@ function Matriks({
           </Dropdown>
         ) : null}
         {view === 'guru' ? (
-          <Dropdown className="input !w-auto min-w-[180px]" value={kelasGuruId || kelasId}
-            onChange={e => { setSlotTerpilih([]); setKelasGuruId(e.target.value); }} data-pilih-kelas>
-            <option value="__all__">Semua kelas untuk guru</option>
-            {kelas.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}
-          </Dropdown>
-        ) : null}
-        {view === 'guru' ? (
-          <Dropdown className="input !w-auto min-w-[190px]" value={guruId}
-            onChange={e => { setSlotTerpilih([]); setGuruId(e.target.value); }} data-pilih-guru>
-            <option value="">— pilih guru —</option>
-            {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-          </Dropdown>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap" data-filter-guru-row>
+            <div className="w-full sm:w-[180px]">
+              <Dropdown className="input !w-full" value={kelasGuruId || kelasId}
+                onChange={e => { setSlotTerpilih([]); setKelasGuruId(e.target.value); }} data-pilih-kelas>
+                <option value="__all__">Semua kelas untuk guru</option>
+                {kelas.map(x => <option key={x.id} value={x.id}>{x.nama}</option>)}
+              </Dropdown>
+            </div>
+            <div className="w-full sm:w-[190px]">
+              <Dropdown className="input !w-full" value={guruId}
+                onChange={e => { setSlotTerpilih([]); setGuruId(e.target.value); }} data-pilih-guru>
+                <option value="">— pilih guru —</option>
+                {(data?.guru || []).map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+              </Dropdown>
+            </div>
+          </div>
         ) : null}
         {view === 'semua' ? (
           <Dropdown className="input !w-auto min-w-[190px]" value={guruSemuaId}
@@ -695,11 +701,6 @@ function Matriks({
                 data-pilih-semua-slot />
               Pilih semua pada tampilan
             </label>
-            <button type="button" className="btn-ghost btn-sm text-rose-700" disabled={!slotTerpilih.length || hapusBusy}
-              onClick={hapusTerpilih} data-slot-hapus-terpilih>
-              {hapusBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-              Hapus Terpilih ({slotTerpilih.length})
-            </button>
             <button type="button" className="btn-ghost btn-sm text-rose-700" disabled={!rows.length}
               onClick={resetMatriksPilih} data-reset-matriks>
               <RefreshCw size={13} /> Reset Matriks TA Dipilih
@@ -790,6 +791,21 @@ function Matriks({
         </div>
       </Card>
     </div>
+    {ctx.can('jadwal', 'delete') && slotTerpilih.length ? createPortal(
+      <div className="fixed inset-x-3 bottom-24 z-[60] flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white/95 p-3 shadow-2xl backdrop-blur sm:inset-x-auto sm:left-1/2 sm:w-auto sm:-translate-x-1/2 lg:bottom-4"
+        data-slot-selection-bar role="status" aria-live="polite">
+        <span className="whitespace-nowrap text-[12px] font-semibold text-slate-700">
+          {slotTerpilih.length} slot dipilih
+        </span>
+        <button type="button" className="btn-danger btn-sm shrink-0" disabled={hapusBusy}
+          onClick={hapusTerpilih} data-slot-hapus-terpilih>
+          {hapusBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+          Hapus Terpilih
+        </button>
+      </div>,
+      document.body
+    ) : null}
+    </>
   );
 }
 
