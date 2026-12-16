@@ -5,7 +5,7 @@ import {
   Sparkles, Trash2, Wallet, X, Zap
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, promptDialog, useToast } from '../../ui';
 import { Kpi, Badge, statusTone, rupiah, bytes, salin, UploadGambar } from './ui-saas';
 
 /* =====================================================================
@@ -182,8 +182,8 @@ export function SuperPembayaran({ ctx }) {
               <button className="btn-primary" disabled={busy === 'v' + lihat.id} onClick={() => verifikasi(lihat.id, 'setuju')}>
                 {busy === 'v' + lihat.id ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />} Setujui & Perpanjang
               </button>
-              <button className="btn-danger" disabled={busy === 'v' + lihat.id} onClick={() => {
-                const c = prompt('Alasan penolakan (dikirim ke sekolah):', 'Bukti pembayaran tidak terbaca');
+              <button className="btn-danger" disabled={busy === 'v' + lihat.id} onClick={async () => {
+                const c = await promptDialog('Alasan penolakan (dikirim ke sekolah):', 'Bukti pembayaran tidak terbaca');
                 if (c !== null) verifikasi(lihat.id, 'tolak', c);
               }}><X size={15} /> Tolak</button>
             </div>
@@ -251,7 +251,7 @@ export function SuperPaket({ ctx }) {
                   catch (e) { toast.err(e.message); }
                 }}>{p.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
                 <button className="btn-danger btn-sm" onClick={async () => {
-                  if (!confirm(`Hapus paket ${p.nama}?`)) return;
+                  if (!await confirmDialog(`Hapus paket ${p.nama}?`)) return;
                   try { const r = await api('/api/super/paket/hapus', { method: 'POST', body: { kode: p.kode } }); toast.ok(r.pesan); load(); }
                   catch (e) { toast.err(e.message); }
                 }}><Trash2 size={12} /> Hapus</button>

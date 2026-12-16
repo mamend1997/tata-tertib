@@ -28,7 +28,6 @@ const ok = (name, condition, extra) => {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('dialog', dialog => dialog.accept());
 
   const login = async (username, password) => {
     await page.context().clearCookies();
@@ -142,6 +141,8 @@ const ok = (name, condition, extra) => {
     await page.waitForSelector('[data-modal-tukar-mapel]', { timeout: 10000 });
     await page.locator('[data-mode-tukar-mapel="tetap"]').click();
     await page.locator('[data-simpan-tukar-mapel]').click();
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForSelector('[data-modal-tukar-mapel]', { state: 'detached', timeout: 15000 });
     const jadwalBerubah = await page.evaluate(async ids => {
       const response = await fetch('/api/jadwal', { credentials: 'same-origin' });

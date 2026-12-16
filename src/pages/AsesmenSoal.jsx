@@ -4,7 +4,7 @@ import {
   Download, FileSpreadsheet, Info, Loader2, Plus, RefreshCw, Save, Trash2, Upload, Wand2
 } from 'lucide-react';
 import { api, compressImage, docUrl } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 export default function AsesmenSoal({ ctx }) {
   const { can, toast } = ctx;
@@ -45,7 +45,7 @@ export default function AsesmenSoal({ ctx }) {
 
   async function hapusTerpilih() {
     if (!pilih.length) return;
-    if (!window.confirm(`Hapus ${pilih.length} butir pernyataan terpilih? Hasil asesmen yang sudah masuk tetap tersimpan.`)) return;
+    if (!await confirmDialog(`Hapus ${pilih.length} butir pernyataan terpilih? Hasil asesmen yang sudah masuk tetap tersimpan.`)) return;
     setBusyHapus(true);
     try {
       const r = await api('/api/asesmen/soal/delete-masal', { method: 'POST', body: { ids: pilih } });
@@ -64,7 +64,7 @@ export default function AsesmenSoal({ ctx }) {
   }
   async function hapus(row, i) {
     if (row.id) {
-      if (!window.confirm('Hapus butir pernyataan ini dari bank soal?')) return;
+      if (!await confirmDialog('Hapus butir pernyataan ini dari bank soal?')) return;
       try {
         await api('/api/asesmen/soal/delete', { method: 'POST', body: { id: row.id } });
         toast.ok('Butir dihapus.');

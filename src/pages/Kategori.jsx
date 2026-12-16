@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Download, Loader2, Pencil, Plus, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { api, docUrl } from '../api';
-import { Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Kategori({ ctx }) {
@@ -30,7 +30,7 @@ export default function Kategori({ ctx }) {
 
   async function hapusMasal() {
     if (!pilih.length) return toast.err('Pilih minimal satu kategori terlebih dahulu.');
-    if (!window.confirm(`Hapus ${pilih.length} kategori terpilih? Riwayat kejadian lama tetap tersimpan tanpa kategori.`)) return;
+    if (!await confirmDialog(`Hapus ${pilih.length} kategori terpilih? Riwayat kejadian lama tetap tersimpan tanpa kategori.`)) return;
     setBusy(true);
     try {
       const r = await api('/api/kategori/bulk-delete', { method: 'POST', body: { ids: pilih } });
@@ -41,7 +41,7 @@ export default function Kategori({ ctx }) {
   }
 
   async function hapus(k) {
-    if (!window.confirm(`Hapus kategori "${k.nama}"? Riwayat kejadian lama tetap tersimpan tanpa kategori.`)) return;
+    if (!await confirmDialog(`Hapus kategori "${k.nama}"? Riwayat kejadian lama tetap tersimpan tanpa kategori.`)) return;
     try { await api('/api/kategori/' + k.id, { method: 'DELETE' }); toast.ok('Kategori dihapus.'); load(); }
     catch (e) { toast.err(e.message); }
   }

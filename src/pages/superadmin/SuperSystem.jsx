@@ -5,7 +5,7 @@ import {
   Loader2, Play, RefreshCw, RotateCcw, Save, Search, Send, Server, Terminal, Trash2, Upload
 } from 'lucide-react';
 import { api, docUrl, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Spinner, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Spinner, confirmDialog, cx, useToast } from '../../ui';
 import { Badge, Kpi, bytes } from './ui-saas';
 
 /* =====================================================================
@@ -45,7 +45,7 @@ export function SuperBackup({ ctx }) {
     finally { setBusy(''); }
   }
   async function kirimTg() {
-    if (!confirm('Kirim arsip seluruh platform dan seluruh database sekolah ke Telegram?')) return;
+    if (!await confirmDialog('Kirim arsip seluruh platform dan seluruh database sekolah ke Telegram?')) return;
     setBusy('tg-kirim');
     try { const r = await api('/api/super/backup/kirim', { method: 'POST' }); toast.ok(r.pesan); load(); }
     catch (e) { toast.err(e.message); }
@@ -53,7 +53,7 @@ export function SuperBackup({ ctx }) {
   }
   async function restore() {
     if (!restoreFile) return;
-    if (!confirm('Pulihkan database platform dari berkas ini? Semua sesi akan dihapus dan data saat ini ditimpa.')) return;
+    if (!await confirmDialog('Pulihkan database platform dari berkas ini? Semua sesi akan dihapus dan data saat ini ditimpa.')) return;
     setBusy('restore');
     try {
       const b64 = await new Promise((res, rej) => {
@@ -250,7 +250,7 @@ export function SuperDatabase() {
         right={<div className="flex gap-2">
           <button className="btn-ghost btn-sm" onClick={loadOrphan}><RefreshCw size={13} /> Pindai</button>
           <button className="btn-danger btn-sm" disabled={!orphan || !orphan.rows.length} onClick={async () => {
-            if (!confirm(`Hapus ${orphan.rows.length} berkas database yatim (${bytes(orphan.total)})? Berkas ini tidak dipakai sekolah mana pun.`)) return;
+            if (!await confirmDialog(`Hapus ${orphan.rows.length} berkas database yatim (${bytes(orphan.total)})? Berkas ini tidak dipakai sekolah mana pun.`)) return;
             setBusy('orphan');
             try {
               const r = await api('/api/super/database/orphan/hapus', { method: 'POST' });

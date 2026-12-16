@@ -232,8 +232,9 @@ const ok = (name, cond, extra) => {
     ok('pilih semua memilih seluruh responden',
       (await page.textContent('[data-count-hasil]'))?.trim() === String(jmlResponden),
       await page.textContent('[data-count-hasil]'));
-    page.once('dialog', d => d.accept());
     await page.click('[data-hasil-hapus]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1600);
     ok('riwayat asesmen terpilih terhapus', (await page.locator('[data-hasil-item]').count()) < jmlResponden,
       `${jmlResponden} → ${await page.locator('[data-hasil-item]').count()}`);
@@ -259,8 +260,9 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(400);
     ok('penghitung terpilih mengikuti pilihan', (await page.textContent('[data-aduan-count]'))?.trim() === String(jmlAduan),
       await page.textContent('[data-aduan-count]'));
-    page.once('dialog', d => d.accept());
     await page.click('[data-aduan-hapus]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1600);
     ok('aduan terpilih terhapus massal', (await page.locator('[data-aduan-item]').count()) === 0,
       String(await page.locator('[data-aduan-item]').count()));

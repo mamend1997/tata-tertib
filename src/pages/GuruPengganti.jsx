@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { ModalJurnal } from './AbsensiGuru';
 import { api, hariIni } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 /* =====================================================================
    GURU PIKET & PENGGANTI
@@ -77,7 +77,7 @@ export default function GuruPengganti({ ctx }) {
     const konfirmasi = aksi === 'setujui'
       ? 'Setujui pembatalan pertukaran ini? Jadwal akan kembali ke guru dan mata pelajaran semula.'
       : 'Tolak permintaan pembatalan ini? Pertukaran tetap berlaku.';
-    if (!window.confirm(konfirmasi)) return;
+    if (!await confirmDialog(konfirmasi)) return;
     setTukarPembatalanBusy(row.id);
     try {
       const r = await api('/api/tukar-jadwal/pembatalan/putus', {
@@ -172,7 +172,7 @@ export default function GuruPengganti({ ctx }) {
   }
 
   async function hapusRiwayat() {
-    if (!riwayatDipilih.length || !window.confirm(`Hapus ${riwayatDipilih.length} riwayat yang dipilih? Riwayat aktif atau menunggu tidak akan dihapus.`)) return;
+    if (!riwayatDipilih.length || !await confirmDialog(`Hapus ${riwayatDipilih.length} riwayat yang dipilih? Riwayat aktif atau menunggu tidak akan dihapus.`)) return;
     setHapusRiwayatBusy(true);
     try {
       const ids = [...new Set(riwayat.filter(r => riwayatPilihSet.has(Number(r.id)))
@@ -210,7 +210,7 @@ export default function GuruPengganti({ ctx }) {
   }
 
   async function batal(p) {
-    if (!window.confirm(
+    if (!await confirmDialog(
       `Batalkan penunjukan ${p.ke_nama} dan kembalikan sesi ke guru semula?\n\n` +
       'Presensi siswa, jurnal, foto, dan poin otomatis dari pengganti pada sesi ini akan dihapus. Status sakit/izin guru semula akan dipulihkan.'
     )) return;

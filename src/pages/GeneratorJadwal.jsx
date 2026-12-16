@@ -5,7 +5,7 @@ import {
   Trash2, Users, Wand2
 } from 'lucide-react';
 import { api } from '../api';
-import { Alert, Card, Empty, Field, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -102,7 +102,7 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
   }
 
   async function sinkronBeban() {
-    if (!window.confirm('Tarik beban mengajar dari slot jadwal yang sudah ada? Beban saat ini akan diganti.')) return;
+    if (!await confirmDialog('Tarik beban mengajar dari slot jadwal yang sudah ada? Beban saat ini akan diganti.')) return;
     setBusy('sinkron');
     try {
       const r = await api('/api/jadwal/ai/beban/sinkron', { method: 'POST', body: { ta } });
@@ -143,7 +143,7 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
   }
 
   async function hapusRuang(id, nama) {
-    if (!window.confirm(`Hapus ruang "${nama}"?`)) return;
+    if (!await confirmDialog(`Hapus ruang "${nama}"?`)) return;
     setBusy('ruang');
     try {
       await api('/api/jadwal/ai/ruang/hapus', { method: 'POST', body: { id } });
@@ -172,7 +172,7 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
 
   async function terapkan() {
     if (!hasil) return;
-    const r0 = window.confirm(
+    const r0 = await confirmDialog(
       `Terapkan ${hasil.slots.length} slot baru ke jadwal pelajaran?`
       + (hasil.hapus.length ? `\n\n${hasil.hapus.length} slot lama pada kelas terpilih akan DIBONGKAR lebih dulu.` : '')
     );
@@ -193,8 +193,8 @@ export default function GeneratorJadwal({ ctx, ta, onApplied }) {
     } finally { setBusy(''); }
   }
 
-  function ulangi() {
-    if (!window.confirm('Ulangi penyusunan dengan seed baru (pratinjau saja, jadwal tidak diubah)?')) return;
+  async function ulangi() {
+    if (!await confirmDialog('Ulangi penyusunan dengan seed baru (pratinjau saja, jadwal tidak diubah)?')) return;
     setSeed(s => (Number(s) || 0) + 1);
     setHasil(null);
     setTimeout(generate, 60);

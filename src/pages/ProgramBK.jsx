@@ -8,7 +8,7 @@ import {
   Trash2, Users, X
 } from 'lucide-react';
 import { api, compressImage, docUrl, openDoc, tgl, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 import MultiStudentPicker from '../components/MultiStudentPicker';
 
 const KATEGORI = [
@@ -103,7 +103,7 @@ export default function ProgramBK({ ctx }) {
   }
 
   async function hapus(r) {
-    if (!window.confirm(`Hapus catatan layanan "${r.topik}"? Data dipindahkan ke Kotak Sampah.`)) return;
+    if (!await confirmDialog(`Hapus catatan layanan "${r.topik}"? Data dipindahkan ke Kotak Sampah.`)) return;
     try {
       const out = await api('/api/bk/layanan/' + r.id, { method: 'DELETE' });
       toast.ok(out.pesan || 'Catatan layanan dihapus.');
@@ -114,7 +114,7 @@ export default function ProgramBK({ ctx }) {
 
   async function hapusTerpilih() {
     if (!pilih.length) return;
-    if (!window.confirm(`Hapus ${pilih.length} riwayat layanan BK terpilih? Data dipindahkan ke Kotak Sampah (dapat dipulihkan).`)) return;
+    if (!await confirmDialog(`Hapus ${pilih.length} riwayat layanan BK terpilih? Data dipindahkan ke Kotak Sampah (dapat dipulihkan).`)) return;
     setBusyHapus(true);
     try {
       const r = await api('/api/bk/layanan/delete-masal', { method: 'POST', body: { ids: pilih } });
@@ -146,7 +146,7 @@ export default function ProgramBK({ ctx }) {
     finally { setBusy(false); }
   }
   async function hapusJenis(j) {
-    if (!window.confirm(`Hapus jenis layanan "${j.nama}"?`)) return;
+    if (!await confirmDialog(`Hapus jenis layanan "${j.nama}"?`)) return;
     try {
       const r = await api('/api/bk/jenis/delete', { method: 'POST', body: { id: j.id } });
       toast.ok(r.pesan || 'Jenis layanan dihapus.');

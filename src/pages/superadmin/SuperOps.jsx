@@ -5,7 +5,7 @@ import {
   StickyNote, Youtube
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../../ui';
 import { Badge, statusTone } from './ui-saas';
 
 /* =====================================================================
@@ -158,7 +158,7 @@ export function SuperPanduan({ ctx }) {
             {p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="mt-1 inline-block truncate text-[11.5px] font-semibold text-orange-600 hover:underline">{p.url}</a> : null}
             <div className="mt-2 flex gap-1.5">
               <button className="btn-ghost btn-sm" onClick={() => setEdit({ ...p })}>Edit</button>
-              <button className="btn-danger btn-sm" onClick={() => { if (confirm('Hapus petunjuk ini?')) simpan({ hapus: p.id }); }}>Hapus</button>
+              <button className="btn-danger btn-sm" onClick={async () => { if (await confirmDialog('Hapus petunjuk ini?')) simpan({ hapus: p.id }); }}>Hapus</button>
             </div>
           </div>
         </div>

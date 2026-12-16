@@ -6,7 +6,7 @@ import {
   Send, Trash2, Upload, Users, X
 } from 'lucide-react';
 import { api, openDoc, tgl, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, StatusBadge, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, StatusBadge, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Siswa({ ctx }) {
@@ -63,7 +63,7 @@ export default function Siswa({ ctx }) {
   async function hapusRiwayat(ids) {
     const list = ids || selRiwayat;
     if (!list.length) return toast.err('Pilih minimal satu riwayat kejadian.');
-    if (!window.confirm(`Hapus ${list.length} riwayat kejadian terpilih? Data dipindahkan ke Kotak Sampah dan masih dapat dipulihkan.`)) return;
+    if (!await confirmDialog(`Hapus ${list.length} riwayat kejadian terpilih? Data dipindahkan ke Kotak Sampah dan masih dapat dipulihkan.`)) return;
     setSavingQuick(true);
     try {
       const r = await api('/api/kejadian/bulk-delete', { method: 'POST', body: { ids: list } });
@@ -81,7 +81,7 @@ export default function Siswa({ ctx }) {
 
   async function aksiMasal(aksi) {
     if (!selected.length) return toast.err('Pilih minimal satu siswa terlebih dahulu.');
-    if (aksi === 'delete' && !window.confirm(`Hapus ${selected.length} siswa terpilih beserta seluruh riwayat kejadian & catatan pembinaannya?`)) return;
+    if (aksi === 'delete' && !await confirmDialog(`Hapus ${selected.length} siswa terpilih beserta seluruh riwayat kejadian & catatan pembinaannya?`)) return;
     if (aksi === 'kelas' && !bulkKelas) return toast.err('Pilih kelas tujuan terlebih dahulu.');
     setBulkBusy(true);
     try {
@@ -123,7 +123,7 @@ export default function Siswa({ ctx }) {
   }), [rows]);
 
   async function hapus(r) {
-    if (!window.confirm(`Hapus ${r.nama} beserta seluruh riwayat kejadiannya? Tindakan ini tidak dapat dibatalkan.`)) return;
+    if (!await confirmDialog(`Hapus ${r.nama} beserta seluruh riwayat kejadiannya? Tindakan ini tidak dapat dibatalkan.`)) return;
     try { await api('/api/siswa/' + r.id, { method: 'DELETE' }); toast.ok('Siswa dihapus.'); load(); }
     catch (e) { toast.err(e.message); }
   }

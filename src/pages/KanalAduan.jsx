@@ -5,7 +5,7 @@ import {
   Printer, RefreshCw, Save, Search, Share2, Shield, ShieldAlert, ShieldCheck, Trash2, UserRound, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc, tglPendek } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 const TABS = [
   { key: 'semua', label: 'Semua' },
@@ -47,7 +47,7 @@ export default function KanalAduan({ ctx }) {
   }, []);
 
   async function resetQr() {
-    if (!window.confirm('Reset QR & tautan aduan? QR/tautan lama TIDAK akan berlaku lagi.')) return;
+    if (!await confirmDialog('Reset QR & tautan aduan? QR/tautan lama TIDAK akan berlaku lagi.')) return;
     setBusy('reset');
     try {
       const r = await api('/api/aduan/reset', { method: 'POST', body: {} });
@@ -113,7 +113,7 @@ export default function KanalAduan({ ctx }) {
     const pesan = list.length === 1
       ? `Hapus aduan ${label || ''} secara permanen? Tindakan ini tidak dapat dibatalkan.`
       : `Hapus ${list.length} aduan terpilih secara permanen? Tindakan ini tidak dapat dibatalkan.`;
-    if (!window.confirm(pesan)) return;
+    if (!await confirmDialog(pesan)) return;
     setBusyHapus(true);
     try {
       const r = await api('/api/aduan/delete', { method: 'POST', body: { ids: list } });

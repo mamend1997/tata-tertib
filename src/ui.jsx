@@ -1,9 +1,90 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from 'lucide-react';
 import { inisial, statusKelas } from './api';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
+
+let dialogDispatch = null;
+const queuedDialogs = [];
+
+function requestDialog(type, message, defaultValue = '') {
+  return new Promise(resolve => {
+    const request = { type, message: String(message ?? ''), defaultValue, resolve };
+    if (dialogDispatch) dialogDispatch(request);
+    else queuedDialogs.push(request);
+  });
+}
+
+export const confirmDialog = message => requestDialog('confirm', message);
+export const alertDialog = message => requestDialog('alert', message);
+export const promptDialog = (message, defaultValue = '') => requestDialog('prompt', message, defaultValue);
+
+function DialogProvider({ children }) {
+  const [dialog, setDialog] = useState(null);
+  const [promptValue, setPromptValue] = useState('');
+  const activeDialog = useRef(null);
+  const queue = useRef([]);
+  const dispatch = useCallback(request => {
+    if (activeDialog.current) queue.current.push(request);
+    else {
+      activeDialog.current = request;
+      setDialog(request);
+    }
+  }, []);
+
+  useEffect(() => {
+    dialogDispatch = dispatch;
+    while (queuedDialogs.length) dispatch(queuedDialogs.shift());
+    return () => {
+      if (dialogDispatch === dispatch) dialogDispatch = null;
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    setPromptValue(dialog?.defaultValue || '');
+  }, [dialog]);
+
+  const finish = useCallback(value => {
+    const current = activeDialog.current;
+    if (!current) return;
+    const next = queue.current.shift() || null;
+    activeDialog.current = next;
+    setDialog(next);
+    current.resolve(value);
+  }, []);
+  const cancel = () => finish(dialog?.type === 'confirm' ? false : null);
+  const submitPrompt = event => {
+    event?.preventDefault();
+    finish(promptValue);
+  };
+
+  return (
+    <>
+      {children}
+      <Modal open={!!dialog} onClose={cancel} title={
+        dialog?.type === 'confirm' ? 'Konfirmasi' : dialog?.type === 'prompt' ? 'Masukkan informasi' : 'Informasi'
+      } footer={dialog ? (
+        <>
+          {dialog.type !== 'alert' ? <button type="button" className="btn-ghost btn-sm" onClick={cancel}>Batal</button> : null}
+          <button type="button" className="btn-primary btn-sm"
+            onClick={dialog.type === 'prompt' ? submitPrompt : () => finish(dialog.type === 'confirm')}>
+            {dialog.type === 'alert' ? 'Tutup' : dialog.type === 'confirm' ? 'Lanjutkan' : 'Simpan'}
+          </button>
+        </>
+      ) : null}>
+        <div className="space-y-3">
+          <p className="whitespace-pre-line text-[13px] leading-relaxed text-slate-700">{dialog?.message}</p>
+          {dialog?.type === 'prompt' ? (
+            <input autoFocus className="input" value={promptValue} onChange={event => setPromptValue(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Enter') submitPrompt(event); }}
+              aria-label="Masukkan nilai" data-custom-prompt-input />
+          ) : null}
+        </div>
+      </Modal>
+    </>
+  );
+}
 
 /* ---------------- Toast ---------------- */
 const ToastCtx = createContext({ push: () => {} });
@@ -22,20 +103,22 @@ export function ToastProvider({ children }) {
   }), [push]);
   return (
     <ToastCtx.Provider value={value}>
-      {children}
-      {/* di ponsel: naikkan agar tidak tertutup navigasi bawah */}
-      <div className="no-print pointer-events-none fixed bottom-20 right-4 z-[80] flex w-[min(92vw,380px)] flex-col gap-2 lg:bottom-4">
-        {items.map(i => (
-          <div key={i.id}
-            className={cx('pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-[13px] font-medium shadow-card backdrop-blur animate-fadeUp',
-              i.type === 'ok' && 'border-emerald-200 bg-emerald-50/95 text-emerald-800',
-              i.type === 'err' && 'border-rose-200 bg-rose-50/95 text-rose-800',
-              i.type === 'info' && 'border-sky-200 bg-sky-50/95 text-sky-800')}>
-            {i.type === 'ok' ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" /> : i.type === 'err' ? <XCircle size={16} className="mt-0.5 shrink-0" /> : <Info size={16} className="mt-0.5 shrink-0" />}
-            <span className="leading-snug">{i.msg}</span>
-          </div>
-        ))}
-      </div>
+      <DialogProvider>
+        {children}
+        {/* di ponsel: naikkan agar tidak tertutup navigasi bawah */}
+        <div className="no-print pointer-events-none fixed bottom-20 right-4 z-[80] flex w-[min(92vw,380px)] flex-col gap-2 lg:bottom-4">
+          {items.map(i => (
+            <div key={i.id}
+              className={cx('pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-[13px] font-medium shadow-card backdrop-blur animate-fadeUp',
+                i.type === 'ok' && 'border-emerald-200 bg-emerald-50/95 text-emerald-800',
+                i.type === 'err' && 'border-rose-200 bg-rose-50/95 text-rose-800',
+                i.type === 'info' && 'border-sky-200 bg-sky-50/95 text-sky-800')}>
+              {i.type === 'ok' ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" /> : i.type === 'err' ? <XCircle size={16} className="mt-0.5 shrink-0" /> : <Info size={16} className="mt-0.5 shrink-0" />}
+              <span className="leading-snug">{i.msg}</span>
+            </div>
+          ))}
+        </div>
+      </DialogProvider>
     </ToastCtx.Provider>
   );
 }
@@ -63,8 +146,9 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
     if (!open) return;
     const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
     document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previousOverflow; };
   }, [open, onClose]);
   if (!open) return null;
   const w = { sm: 'max-w-md', md: 'max-w-2xl', lg: 'max-w-4xl', xl: 'max-w-6xl' }[size] || 'max-w-2xl';

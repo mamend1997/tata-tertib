@@ -37,7 +37,6 @@ const ok = (name, cond, extra) => {
   const page = await browser.newPage({ viewport: { width: 1400, height: 950 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('dialog', dialog => dialog.accept());
 
   const login = async (username, password) => {
     try { await page.context().clearCookies(); } catch (e) { /* abaikan */ }
@@ -222,6 +221,8 @@ const ok = (name, cond, extra) => {
     const permintaanBatalId = await btnBatalTukar.getAttribute('data-tukar-ajukan-batal');
     ok('guru tujuan melihat tombol Ajukan Batal Tukar', !!permintaanBatalId);
     await btnBatalTukar.click();
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForSelector('text=Menunggu persetujuan sekolah', { timeout: 10000 });
     ok('klik tombol mengajukan pembatalan tanpa langsung mengubah jadwal',
       await page.locator(`[data-tukar-riwayat-aktif="${permintaanBatalId}"]`).count() === 1);
@@ -234,6 +235,8 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector(`[data-tukar-pembatalan="${permintaanBatalId}"]`, { timeout: 15000 });
     ok('permintaan tampil di menu Guru Piket & Pengganti untuk Admin', true);
     await page.locator(`[data-pembatalan-setuju="${permintaanBatalId}"]`).click();
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForFunction(id => !document.querySelector(`[data-tukar-pembatalan="${id}"]`), permintaanBatalId, { timeout: 15000 });
     const jadwalKembali = await page.evaluate(async jadwalId => {
       const r = await fetch('/api/absensi-guru', { credentials: 'same-origin' });

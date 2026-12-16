@@ -5,7 +5,7 @@ import {
   Upload, ListChecks, FileSpreadsheet, Images, Play, Save, Send
 } from 'lucide-react';
 import { api, docUrl } from '../api';
-import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Field, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 /* ================= Backup & Restore JSON ================= */
 export function BackupRestore({ ctx, readOnly }) {
@@ -49,7 +49,7 @@ export function BackupRestore({ ctx, readOnly }) {
     finally { setBusy(''); }
   }
   async function kirimTelegram() {
-    if (!window.confirm('Kirim arsip seluruh data sekolah ke Chat ID Telegram yang tersimpan?')) return;
+    if (!await confirmDialog('Kirim arsip seluruh data sekolah ke Chat ID Telegram yang tersimpan?')) return;
     setBusy('kirim');
     try {
       const r = await api('/api/backup/telegram/kirim', { method: 'POST' });
@@ -226,7 +226,7 @@ export function ResetTahun({ ctx }) {
   async function jalankan() {
     if (!scope.length) return toast.err('Pilih minimal satu bagian data.');
     if (konfirmasi.trim().toUpperCase() !== 'RESET') return toast.err('Ketik kata RESET untuk konfirmasi.');
-    if (!window.confirm(`Reset data tahun pelajaran ${data.ta ? data.ta.nama : ''}? Snapshot otomatis dibuat sebelum penghapusan.`)) return;
+    if (!await confirmDialog(`Reset data tahun pelajaran ${data.ta ? data.ta.nama : ''}? Snapshot otomatis dibuat sebelum penghapusan.`)) return;
     setBusy(true);
     try {
       const r = await api('/api/reset-ta', { method: 'POST', body: { ta_id: taId, scope, konfirmasi } });

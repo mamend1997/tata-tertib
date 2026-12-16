@@ -4,7 +4,7 @@ import {
   Gavel, HardDrive, Loader2, MapPin, Repeat, ShieldAlert, TrendingDown, TrendingUp, Users, XCircle
 } from 'lucide-react';
 import { api, tgl, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Modal, Spinner, Stat, StatusBadge, cx } from '../ui';
+import { Alert, Card, Empty, Modal, Spinner, Stat, StatusBadge, confirmDialog, cx } from '../ui';
 import { portalUrlOf, portalAbsUrl } from '../portalurl';
 
 export default function Dashboard({ ctx }) {
@@ -523,7 +523,7 @@ export default function Dashboard({ ctx }) {
                   disabled={!selRiwayat.length || busyRiwayat}
                   onClick={async () => {
                     if (!selRiwayat.length) return toast.err('Pilih minimal satu riwayat.');
-                    if (!window.confirm(`Hapus ${selRiwayat.length} riwayat terpilih? Data dipindahkan ke Kotak Sampah.`)) return;
+                    if (!await confirmDialog(`Hapus ${selRiwayat.length} riwayat terpilih? Data dipindahkan ke Kotak Sampah.`)) return;
                     setBusyRiwayat(true);
                     try {
                       const items = selRiwayat.map(k => { const [sumber, id] = k.split(':'); return { sumber, id: Number(id) }; });

@@ -195,8 +195,9 @@ const BULAN = TODAY.slice(0, 7);
     await page.waitForTimeout(400);
     ok('tampilan daftar tanggal khusus tampil', (await page.locator('[data-tbl="kalender-akademik"] tbody tr').count()) >= 1);
     /* hapus satu baris */
-    page.once('dialog', d => d.accept());
     await page.locator('[data-tbl="kalender-akademik"] tbody tr').first().locator('button[title="Hapus"]').click();
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1400);
     const kalApi3 = await page.evaluate(async () => (await (await fetch('/api/kalender-akademik', { credentials: 'same-origin' })).json()));
     ok('hapus tanggal dari daftar bekerja', (kalApi3.rows || []).length < (kalApi2.rows || []).length,

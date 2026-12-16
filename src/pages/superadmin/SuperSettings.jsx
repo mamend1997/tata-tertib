@@ -6,7 +6,7 @@ import {
   Save, Sparkles, Trash2, Wrench
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../../ui';
 import { Badge, UploadGambar, salin } from './ui-saas';
 import { applyBrandingHead } from '../../branding';
 
@@ -62,8 +62,8 @@ export function SuperMenu({ ctx }) {
           <button className="btn-primary btn-sm" disabled={busy} onClick={() => simpan(false)}>
             {busy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Simpan
           </button>
-          <button className="btn-soft btn-sm" disabled={busy} onClick={() => {
-            if (confirm('Terapkan susunan menu ini ke SEMUA sekolah yang sudah terdaftar?')) simpan(true);
+          <button className="btn-soft btn-sm" disabled={busy} onClick={async () => {
+            if (await confirmDialog('Terapkan susunan menu ini ke SEMUA sekolah yang sudah terdaftar?')) simpan(true);
           }}><Sparkles size={13} /> Simpan & Terapkan ke Semua</button>
         </div>
       }>
@@ -427,7 +427,7 @@ export function SuperPengumuman({ ctx }) {
               <Badge tone={p.aktif ? 'aman' : 'netral'}>{p.aktif ? 'Aktif' : 'Nonaktif'}</Badge>
               <div className="flex gap-1">
                 <button className="btn-ghost btn-sm" onClick={() => setEdit(p)}>Edit</button>
-                <button className="btn-danger btn-sm" onClick={() => { if (confirm('Hapus pengumuman ini?')) simpan({ hapus: p.id }); }}><Trash2 size={12} /></button>
+                <button className="btn-danger btn-sm" onClick={async () => { if (await confirmDialog('Hapus pengumuman ini?')) simpan({ hapus: p.id }); }}><Trash2 size={12} /></button>
               </div>
             </div>
           ))}

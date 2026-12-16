@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, GraduationCap, Loader2, RefreshCw, Save, Wand2 } from 'lucide-react';
 import { api } from '../api';
-import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Field, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 /* =====================================================================
    PENGATURAN JENJANG PENDIDIKAN & FORMAT TINGKAT KELAS
@@ -70,7 +70,7 @@ export function TingkatJenjang({ ctx, readOnly }) {
   }
 
   async function terapkan() {
-    if (!window.confirm('Terapkan format tingkat aktif ke SELURUH data kelas? Tingkat kelas dipetakan menurut urutan.')) return;
+    if (!await confirmDialog('Terapkan format tingkat aktif ke SELURUH data kelas? Tingkat kelas dipetakan menurut urutan.')) return;
     setBusy('terapkan');
     try {
       const r = await api('/api/tingkat/terapkan', { method: 'POST', body: {} });
@@ -195,7 +195,7 @@ export function KenaikanKelas({ ctx }) {
   };
 
   const jalankan = async () => {
-    if (!window.confirm('Jalankan kenaikan kelas sekarang? Siswa tingkat akhir akan berstatus Lulus.')) return;
+    if (!await confirmDialog('Jalankan kenaikan kelas sekarang? Siswa tingkat akhir akan berstatus Lulus.')) return;
     setBusy('run');
     try {
       const r = await api('/api/tahun/kenaikan', { method: 'POST', body: { dari, ke } });

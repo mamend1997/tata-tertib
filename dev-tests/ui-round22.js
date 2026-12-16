@@ -103,8 +103,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.waitForTimeout(200);
     ok('penghitung terpilih mengikuti ceklis', (await page.textContent('[data-butir-count]'))?.trim() === '2',
       await page.textContent('[data-butir-count]'));
-    page.once('dialog', d => d.accept());
     await page.click('[data-butir-hapus]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1400);
     ok('butir terpilih terhapus', (await page.locator('[data-butir-item]').count()) === jumlahButir - 2,
       `${jumlahButir} → ${await page.locator('[data-butir-item]').count()}`);
@@ -126,8 +127,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.waitForTimeout(300);
     ok('penghitung terpilih = jumlah riwayat', (await page.textContent('[data-layanan-count]'))?.trim() === String(jumlahLayanan),
       await page.textContent('[data-layanan-count]'));
-    page.once('dialog', d => d.accept());
     await page.click('[data-layanan-hapus]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1500);
     ok('riwayat terpilih terhapus', (await page.locator('[data-layanan-item]').count()) === 0,
       String(await page.locator('[data-layanan-item]').count()));
@@ -139,13 +141,15 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.locator('.tab', { hasText: 'Mata Pelajaran' }).first().click();
     await page.waitForTimeout(900);
     let pesanDialog = '';
-    page.on('dialog', d => { pesanDialog = d.message(); d.accept(); });
     const barisMapel = page.locator('.tbl tbody tr', { hasText: setup.mapelNama }).first();
     ok('baris mapel ditemukan pada tabel', await barisMapel.count() === 1);
     ok('tombol hapus mapel tersedia', await page.locator(`[data-hapus-mapel="${setup.mapelId}"]`).count() === 1);
     const tombolHapus = page.locator(`[data-hapus-mapel="${setup.mapelId}"]`);
     await tombolHapus.scrollIntoViewIfNeeded();
     await tombolHapus.click({ force: true });
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    pesanDialog = await page.locator('[data-modal-title="Konfirmasi"]').innerText();
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1800);
     ok('dialog konfirmasi menyebut dampak relasi (slot/absensi)', /slot jadwal|absensi/i.test(pesanDialog), pesanDialog.slice(0, 160));
     const sisaMapel = await page.locator('.tbl tbody tr', { hasText: setup.mapelNama }).count();

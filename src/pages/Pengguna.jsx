@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CheckSquare, Download, Loader2, Lock, Pencil, Plus, Save, ShieldCheck, Trash2, Upload, UserCog, Users, X } from 'lucide-react';
 import { api, inisial, docUrl } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Pengguna({ ctx }) {
@@ -32,7 +32,7 @@ export default function Pengguna({ ctx }) {
 
   async function hapusMasal() {
     if (!selected.length) return toast.err('Pilih minimal satu akun terlebih dahulu.');
-    if (!window.confirm(`Hapus ${selected.length} akun terpilih? Tindakan ini tidak dapat dibatalkan.`)) return;
+    if (!await confirmDialog(`Hapus ${selected.length} akun terpilih? Tindakan ini tidak dapat dibatalkan.`)) return;
     setBulkBusy(true);
     try {
       const r = await api('/api/users/bulk-delete', { method: 'POST', body: { ids: selected } });
@@ -51,7 +51,7 @@ export default function Pengguna({ ctx }) {
   }, [data]);
 
   async function hapus(u) {
-    if (!window.confirm(`Hapus akun ${u.nama}?`)) return;
+    if (!await confirmDialog(`Hapus akun ${u.nama}?`)) return;
     try { await api('/api/users/' + u.id, { method: 'DELETE' }); toast.ok('Akun dihapus.'); load(); }
     catch (e) { toast.err(e.message); }
   }

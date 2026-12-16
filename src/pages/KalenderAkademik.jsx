@@ -6,7 +6,7 @@ import {
   Loader2, Palette, Plus, Printer, RefreshCw, Save, Settings2, Trash2, Upload, X
 } from 'lucide-react';
 import { api, docUrl, openDoc, tgl, hariIni } from '../api';
-import { Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 /* =====================================================================
    KALENDER AKADEMIK & HARI EFEKTIF KBM (grid 1 tahun ajaran)
@@ -148,7 +148,7 @@ export default function KalenderAkademik({ ctx }) {
   }
 
   async function hapus(row) {
-    if (!window.confirm(`Hapus tanda kalender ${tgl(row.tanggal)} (${row.judul || row.kategori})?`)) return;
+    if (!await confirmDialog(`Hapus tanda kalender ${tgl(row.tanggal)} (${row.judul || row.kategori})?`)) return;
     try {
       await api('/api/kalender-akademik/delete', { method: 'POST', body: { id: row.id, ta } });
       toast.ok('Tanggal kalender dihapus.'); load();

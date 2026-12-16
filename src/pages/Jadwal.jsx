@@ -7,7 +7,7 @@ import {
   Info, Link2, Loader2, Lock, Pencil, Plus, Printer, RefreshCw, Repeat, Search, ShieldCheck, Sparkles, Table2, Trash2, Upload, Users, X
 } from 'lucide-react';
 import { api, tgl } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 import GeneratorJadwal from './GeneratorJadwal';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -74,7 +74,7 @@ export default function Jadwal({ ctx }) {
       return true;
     } catch (e) {
       if (konfirmasi && e.data && e.data.butuh_konfirmasi) {
-        if (window.confirm(`${e.message}\n\nTetap simpan jadwal ini?`)) return simpanSlot(body, { konfirmasi: false });
+        if (await confirmDialog(`${e.message}\n\nTetap simpan jadwal ini?`)) return simpanSlot(body, { konfirmasi: false });
         return false;
       }
       toast.err(e.message);
@@ -90,7 +90,7 @@ export default function Jadwal({ ctx }) {
       load();
     } catch (e) {
       if (e.data && e.data.butuh_konfirmasi) {
-        if (window.confirm(`${e.message}\n\nTetap pindahkan?`)) {
+        if (await confirmDialog(`${e.message}\n\nTetap pindahkan?`)) {
           try {
             await api('/api/jadwal/move', { method: 'POST', body: { id, hari, sesi: sesiNo, ta, abaikan: 1 } });
             toast.ok('Slot dipindahkan.');
@@ -102,14 +102,14 @@ export default function Jadwal({ ctx }) {
   }
 
   async function hapus(id) {
-    if (!window.confirm('Hapus slot jadwal ini?')) return;
+    if (!await confirmDialog('Hapus slot jadwal ini?')) return;
     try { await api('/api/jadwal/slot/' + id, { method: 'DELETE' }); toast.ok('Slot dihapus.'); load(); }
     catch (e) { toast.err(e.message); }
   }
 
   async function hapusSlotTerpilih(ids) {
     if (!ids.length) return false;
-    if (!window.confirm(`Hapus ${ids.length} slot jadwal terpilih beserta data absensi terkait? Tindakan ini tidak dapat dibatalkan.`)) return false;
+    if (!await confirmDialog(`Hapus ${ids.length} slot jadwal terpilih beserta data absensi terkait? Tindakan ini tidak dapat dibatalkan.`)) return false;
     try {
       const r = await api('/api/jadwal/slot/delete-masal', { method: 'POST', body: { ids, ta: data?.ta || ta } });
       toast.ok(r.pesan || `${r.jumlah} slot jadwal dihapus.`);
@@ -121,7 +121,7 @@ export default function Jadwal({ ctx }) {
   async function resetMatriks() {
     if (!rows.length) return;
     const namaTa = data?.ta_nama || 'tahun pelajaran terpilih';
-    if (!window.confirm(`Reset seluruh matriks untuk ${namaTa}?\n\n${rows.length} slot jadwal beserta data absensi terkait akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`)) return false;
+    if (!await confirmDialog(`Reset seluruh matriks untuk ${namaTa}?\n\n${rows.length} slot jadwal beserta data absensi terkait akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`)) return false;
     try {
       const r = await api('/api/jadwal/reset', { method: 'POST', body: { ta: data?.ta || ta } });
       toast.ok(r.pesan || 'Matriks jadwal direset.');
@@ -692,15 +692,6 @@ function Matriks({
         ) : null}
         {ctx.can('jadwal', 'delete') ? (
           <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-2" data-kontrol-hapus-matriks>
-            <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-              <input type="checkbox" className="h-3.5 w-3.5 accent-rose-600" checked={allVisibleSelected}
-                disabled={!slotTerlihatIds.length}
-                onChange={e => setSlotTerpilih(selected => e.target.checked
-                  ? [...new Set([...selected, ...slotTerlihatIds])]
-                  : selected.filter(id => !slotTerlihatIds.includes(id)))}
-                data-pilih-semua-slot />
-              Pilih semua pada tampilan
-            </label>
             <button type="button" className="btn-ghost btn-sm text-rose-700" disabled={!rows.length}
               onClick={resetMatriksPilih} data-reset-matriks>
               <RefreshCw size={13} /> Reset Matriks TA Dipilih
@@ -797,10 +788,23 @@ function Matriks({
         <span className="whitespace-nowrap text-[12px] font-semibold text-slate-700">
           {slotTerpilih.length} slot dipilih
         </span>
+        <button type="button" className="btn-ghost btn-sm shrink-0 text-slate-700"
+          disabled={!slotTerlihatIds.length}
+          onClick={() => setSlotTerpilih(selected => allVisibleSelected
+            ? selected.filter(id => !slotTerlihatIds.includes(id))
+            : [...new Set([...selected, ...slotTerlihatIds])])}
+          data-pilih-semua-slot>
+          <CheckCircle2 size={14} /> {allVisibleSelected ? 'Batalkan pilih semua' : 'Pilih semua'}
+        </button>
         <button type="button" className="btn-danger btn-sm shrink-0" disabled={hapusBusy}
           onClick={hapusTerpilih} data-slot-hapus-terpilih>
           {hapusBusy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
           Hapus Terpilih
+        </button>
+        <button type="button" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+          onClick={() => setSlotTerpilih([])} aria-label="Batalkan pilihan slot" title="Batalkan pilihan"
+          data-batal-pilih-slot>
+          <X size={16} />
         </button>
       </div>,
       document.body
@@ -1135,7 +1139,7 @@ function MapelTab({ ctx, data, onLoad }) {
       dampak.absensi_guru ? `${dampak.absensi_guru} absensi guru` : null,
       dampak.poin_otomatis ? `${dampak.poin_otomatis} catatan poin otomatis dari absensi` : null
     ].filter(Boolean).join('\n• ');
-    if (!window.confirm(`Hapus mata pelajaran “${m.nama}”?\n\nAkan ikut dihapus:\n• ${rincian}\n\nSetelah dihapus, mapel dapat dibuat ulang. Lanjutkan?`)) return;
+    if (!await confirmDialog(`Hapus mata pelajaran “${m.nama}”?\n\nAkan ikut dihapus:\n• ${rincian}\n\nSetelah dihapus, mapel dapat dibuat ulang. Lanjutkan?`)) return;
     try {
       const r = await api('/api/mapel/' + m.id, { method: 'DELETE' });
       toast.ok(r.pesan || 'Mata pelajaran dihapus.');

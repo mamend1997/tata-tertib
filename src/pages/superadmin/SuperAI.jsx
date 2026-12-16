@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, Bot, CheckCircle2, KeyRound, Loader2, Save, Trash2, XCircle } from 'lucide-react';
 import { api } from '../../api';
-import { Alert, Card, Field, Spinner, useToast } from '../../ui';
+import { Alert, Card, Field, Spinner, confirmDialog, useToast } from '../../ui';
 
 const EMPTY = {
   base_url: '', model: '', api_key_set: false, env_key_set: false, database_key_set: false,
@@ -46,7 +46,7 @@ export default function SuperAI() {
   }
 
   async function clearKey() {
-    if (!window.confirm('Hapus API key yang tersimpan di pengaturan Super Admin?')) return;
+    if (!await confirmDialog('Hapus API key yang tersimpan di pengaturan Super Admin?')) return;
     setBusy(true);
     try {
       const result = await api('/api/super/ai-config', {
@@ -86,7 +86,7 @@ export default function SuperAI() {
   }
 
   async function clearFallbackKey() {
-    if (!window.confirm('Hapus API key penyedia cadangan yang tersimpan?')) return;
+    if (!await confirmDialog('Hapus API key penyedia cadangan yang tersimpan?')) return;
     setBusy(true);
     try {
       const result = await api('/api/super/ai-config', {

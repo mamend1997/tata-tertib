@@ -4,7 +4,7 @@ import {
   CheckSquare, Loader2, RotateCcw, Trash2, Undo2, X, Info, Users, School, ClipboardList
 } from 'lucide-react';
 import { api, tgl, waktu } from '../api';
-import { Alert, Card, Empty, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const LABEL = { siswa: 'Siswa', kelas: 'Kelas', kejadian: 'Riwayat Kejadian', kategori: 'Kategori', tindak_lanjut: 'Catatan Pembinaan', jurnal: 'Jurnal' };
 
@@ -43,7 +43,7 @@ export default function Sampah({ ctx }) {
   async function hapusPermanen(ids) {
     const list = ids || sel;
     if (!list.length) return toast.err('Pilih data yang akan dihapus.');
-    if (!window.confirm(`Hapus permanen ${list.length} data terpilih? Tindakan ini tidak dapat dibatalkan.`)) return;
+    if (!await confirmDialog(`Hapus permanen ${list.length} data terpilih? Tindakan ini tidak dapat dibatalkan.`)) return;
     setBusy(true);
     try {
       const r = await api('/api/trash/delete', { method: 'POST', body: { ids: list } });

@@ -3,7 +3,7 @@ import {
   AlertTriangle, CheckSquare, Database, Loader2, RefreshCw, ShieldAlert, Trash2, X
 } from 'lucide-react';
 import { api } from '../api';
-import { Alert, Card, Empty, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 /**
  * Halaman audit data tersembunyi (data menggantung / yatim).
@@ -43,7 +43,7 @@ export default function AuditData({ ctx }) {
 
   async function hapus() {
     if (!sel.length) return toast.err('Pilih minimal satu baris data.');
-    if (!window.confirm(`Hapus permanen ${sel.length} baris data menggantung? Data ini tidak dapat dipulihkan.`)) return;
+    if (!await confirmDialog(`Hapus permanen ${sel.length} baris data menggantung? Data ini tidak dapat dipulihkan.`)) return;
     setBusy(true);
     try {
       const grouped = {};

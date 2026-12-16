@@ -5,7 +5,7 @@ import {
   Loader2, Link2, Printer, QrCode, RefreshCw, RotateCcw, Settings2, Sparkles, Trash2, Users
 } from 'lucide-react';
 import { api, docUrl, openDoc } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 
 const IKON = { akpd: ClipboardCheck, riasec: Sparkles, gaya: BookOpenCheck, kesulitan: BarChart3 };
 
@@ -64,7 +64,7 @@ export default function AsesmenBK({ ctx }) {
   }
   async function hapusHasil() {
     if (!pilih.length) return;
-    if (!window.confirm(`Hapus ${pilih.length} riwayat asesmen terpilih? Siswa yang bersangkutan dapat mengisi ulang instrumen ini.`)) return;
+    if (!await confirmDialog(`Hapus ${pilih.length} riwayat asesmen terpilih? Siswa yang bersangkutan dapat mengisi ulang instrumen ini.`)) return;
     setBusyHapus(true);
     try {
       const r = await api('/api/asesmen/hasil/delete', { method: 'POST', body: { ids: pilih } });
@@ -163,7 +163,7 @@ export default function AsesmenBK({ ctx }) {
                     <button className="btn-soft btn-sm" onClick={() => ubahLink(false)} disabled={!!busy} data-toggle-link>
                       {busy === 'toggle' ? <Loader2 size={12} className="animate-spin" /> : <QrCode size={12} />} {link?.aktif ? 'Nonaktifkan' : 'Aktifkan'}
                     </button>
-                    <button className="btn-danger btn-sm" onClick={() => { if (window.confirm('Reset tautan? Tautan/QR lama tidak berlaku lagi.')) ubahLink(true); }}
+                    <button className="btn-danger btn-sm" onClick={async () => { if (await confirmDialog('Reset tautan? Tautan/QR lama tidak berlaku lagi.')) ubahLink(true); }}
                       disabled={!!busy} data-rotate-link>
                       {busy === 'rotate' ? <Loader2 size={12} className="animate-spin" /> : <RotateCcw size={12} />} Reset QR
                     </button>

@@ -4,7 +4,7 @@ import {
   FolderOpen, HardDrive, Image as ImageIcon, Loader2, RefreshCw, Search, Trash2, Upload
 } from 'lucide-react';
 import { api, tgl, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const KB = 1024, MB = 1024 * 1024;
 export const sizeText = bytes => {
@@ -44,7 +44,7 @@ export default function KelolaFile({ ctx }) {
 
   async function hapusMassal() {
     if (!pilih.length) return toast.err('Centang berkas yang ingin dihapus terlebih dahulu.');
-    if (!window.confirm(`Hapus ${pilih.length} berkas terpilih? Catatan berkas dihapus dan bukti foto pada kejadian terkait akan dikosongkan.`)) return;
+    if (!await confirmDialog(`Hapus ${pilih.length} berkas terpilih? Catatan berkas dihapus dan bukti foto pada kejadian terkait akan dikosongkan.`)) return;
     setBusy(true);
     try {
       const r = await api('/api/files/delete', { method: 'POST', body: { ids: pilih } });

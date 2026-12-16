@@ -2,7 +2,7 @@ import Dropdown from './Dropdown';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Search, TriangleAlert, X } from 'lucide-react';
 import { api, compressImage } from '../api';
-import { cx } from '../ui';
+import { alertDialog, cx } from '../ui';
 
 /* =====================================================================
    LokasiField — dropdown lokasi dengan opsi "Lainnya"
@@ -207,7 +207,7 @@ export function PhotoField({ value = '', onChange, settings = {}, label = 'Bukti
       }
       const r = await api('/api/upload', { method: 'POST', body: { base64: payload.base64, filename: payload.filename, jenis: 'bukti' } });
       onChange(r.url);
-    } catch (e) { window.alert(e.message); }
+    } catch (e) { await alertDialog(e.message); }
     finally { setUploading(false); }
   }
   return (

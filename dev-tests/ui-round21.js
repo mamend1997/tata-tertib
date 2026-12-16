@@ -165,14 +165,27 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     ok('kartu slot menampilkan kode mapel', (await page.locator('[data-slot]').first().innerText()).includes('MTK'),
       await page.locator('[data-slot]').first().innerText());
     ok('kontrol pilih semua dan reset tampil untuk pengguna berizin',
-      await page.locator('[data-pilih-semua-slot]').count() === 1
+      await page.locator('[data-pilih-semua-slot]').count() === 0
       && await page.locator('[data-slot-hapus-terpilih]').count() === 0
       && await page.locator('[data-reset-matriks]').count() === 1);
     const cekSlot = page.locator('[data-slot-pilih]').first();
     await cekSlot.check();
     ok('memilih slot menampilkan bilah hapus tetap di bawah',
       await page.locator('[data-slot-hapus-terpilih]').isEnabled()
-      && await page.locator('[data-slot-selection-bar]').innerText().then(t => /1 slot dipilih/.test(t)));
+      && await page.locator('[data-slot-selection-bar]').innerText().then(t => /1 slot dipilih/.test(t))
+      && await page.locator('[data-pilih-semua-slot]').count() === 1
+      && await page.locator('[data-batal-pilih-slot]').count() === 1);
+    const labelPilihSemua = await page.locator('[data-pilih-semua-slot]').innerText();
+    if (!/Batalkan pilih semua/.test(labelPilihSemua)) {
+      await page.locator('[data-pilih-semua-slot]').click();
+    }
+    ok('bilah menampilkan aksi pilih semua sesuai pilihan slot tampak',
+      await page.locator('[data-pilih-semua-slot]').innerText().then(t => /Batalkan pilih semua/.test(t)));
+    await page.locator('[data-batal-pilih-slot]').click();
+    ok('ikon close mengosongkan pilihan dan menutup bilah',
+      await page.locator('[data-slot-selection-bar]').count() === 0
+      && await page.locator('[data-slot-pilih]:checked').count() === 0);
+    await cekSlot.check();
     const barTetap = await page.evaluate(async () => {
       const bar = document.querySelector('[data-slot-selection-bar]');
       if (!bar) return false;
@@ -381,8 +394,9 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
       const r = await (await fetch('/api/jadwal', { credentials: 'same-origin' })).json();
       return { ta: r.ta, count: (r.rows || []).length };
     });
-    page.once('dialog', dialog => dialog.accept());
     await page.click('[data-reset-matriks]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1200);
     const resetAfter = await page.evaluate(async ta => {
       const r = await (await fetch(`/api/jadwal?ta=${ta}`, { credentials: 'same-origin' })).json();

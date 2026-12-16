@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import React, { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet, GraduationCap, Loader2, Pencil, Plus, School, Trash2, Upload, Users } from 'lucide-react';
 import { api } from '../api';
-import { Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import ImportModal from '../components/ImportModal';
 
 export default function Kelas({ ctx }) {
@@ -19,7 +19,7 @@ export default function Kelas({ ctx }) {
   useEffect(load, [refreshKey]);
 
   async function hapus(k) {
-    if (!window.confirm(`Hapus kelas ${k.nama}?`)) return;
+    if (!await confirmDialog(`Hapus kelas ${k.nama}?`)) return;
     try { await api('/api/kelas/' + k.id, { method: 'DELETE' }); toast.ok('Kelas dihapus.'); load(); }
     catch (e) { toast.err(e.message); }
   }

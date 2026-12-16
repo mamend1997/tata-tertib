@@ -225,8 +225,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ok('pilih semua mencentang seluruh baris',
       (await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count()) === totalRow,
       `${await page.locator('[data-tbl="riwayat"] tbody input[type="checkbox"]:checked').count()}/${totalRow}`);
-    page.once('dialog', d => d.accept());
     await page.click('[data-riwayat-hapus]');
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1500);
     ok('baris riwayat berkurang setelah hapus masal',
       (await page.locator('[data-tbl="riwayat"] tbody tr').count()) < totalRow);

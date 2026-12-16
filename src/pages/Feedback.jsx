@@ -4,7 +4,7 @@ import {
   AlertTriangle, CheckCircle2, Clock, Inbox, Loader2, Lock, MessageSquareWarning, Search, Send, Trash2
 } from 'lucide-react';
 import { api, tglPendek, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 
 const TONE = { baru: 'badge-pantau', dibaca: 'badge-netral', diproses: 'badge-siaga', selesai: 'badge-aman' };
 const JENIS_ICON = { masukan: MessageSquareWarning, kendala: AlertTriangle, fitur: CheckCircle2, lainnya: Inbox };
@@ -196,7 +196,7 @@ export function FeedbackAdmin({ ctx }) {
   }
   async function hapusMasal() {
     if (!pilih.length) return toast.err('Pilih minimal satu masukan.');
-    if (!window.confirm(`Hapus ${pilih.length} masukan terpilih?`)) return;
+    if (!await confirmDialog(`Hapus ${pilih.length} masukan terpilih?`)) return;
     setBusy(true);
     try {
       const r = await api('/api/feedback/delete', { method: 'POST', body: { ids: pilih } });

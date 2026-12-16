@@ -6,7 +6,7 @@ import {
   Send, ShieldCheck, Stethoscope, Timer, UserCheck, UserRoundX, Users, XCircle
 } from 'lucide-react';
 import { api, compressImage, hariIni } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, Stat, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, Stat, confirmDialog, cx, useToast } from '../ui';
 import AbsensiKelas from '../components/AbsensiKelas';
 
 const STATUS_TONE = {
@@ -142,7 +142,7 @@ export default function AbsensiGuru({ ctx }) {
     finally { setTukarBusy(0); }
   }
   async function mintaBatalTukar(row) {
-    if (!window.confirm('Ajukan pembatalan pertukaran ini? Jadwal tetap bertukar sampai disetujui Admin, Kepala Sekolah, atau Wakasek Kurikulum.')) return;
+    if (!await confirmDialog('Ajukan pembatalan pertukaran ini? Jadwal tetap bertukar sampai disetujui Admin, Kepala Sekolah, atau Wakasek Kurikulum.')) return;
     setTukarBusy(row.id);
     try {
       const r = await api('/api/tukar-jadwal/pembatalan', { method: 'POST', body: { id: row.id } });
@@ -924,7 +924,7 @@ function ModalTukarMapel({ open, slot, tanggal, onClose, onSaved }) {
   async function simpan() {
     if (!terpilih) return toast.err('Pilih jadwal mapel tujuan.');
     if (mode === 'tetap'
-      && !window.confirm('Tukar tetap akan mengubah jadwal rutin dan tampil pada menu Jadwal/Matriks. Lanjutkan?')) return;
+      && !await confirmDialog('Tukar tetap akan mengubah jadwal rutin dan tampil pada menu Jadwal/Matriks. Lanjutkan?')) return;
     setBusy(true);
     try {
       const r = await api('/api/tukar-mapel', {

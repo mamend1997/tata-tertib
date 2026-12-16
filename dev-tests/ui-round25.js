@@ -338,11 +338,10 @@ const ok = (name, cond, extra) => {
         && await page.locator('[data-detail-jurnal]').count() >= 1);
     await page.locator('[data-modal-title="Detail Riwayat Guru Pengganti"] button[aria-label="Tutup"]').click();
     let konfirmasiBatal = '';
-    page.on('dialog', dialog => {
-      konfirmasiBatal = dialog.message();
-      dialog.accept();
-    });
     await page.locator('[data-batal]').first().click();
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    konfirmasiBatal = await page.locator('[data-modal-title="Konfirmasi"]').innerText();
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1200);
     ok('konfirmasi pembatalan menjelaskan penghapusan data pengganti',
       /presensi siswa, jurnal, foto/i.test(konfirmasiBatal) && /status sakit\/izin guru semula/i.test(konfirmasiBatal));
@@ -352,6 +351,8 @@ const ok = (name, cond, extra) => {
     ok('Pilih Semua memilih semua riwayat terminal',
       await page.locator('[data-riwayat-count]').innerText().then(x => x.trim()) === '1 dipilih');
     await page.locator('[data-riwayat-hapus]').click();
+    await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+    await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
     await page.waitForTimeout(1200);
     ok('Hapus Terpilih menghapus riwayat yang dibatalkan',
       await page.locator('[data-riwayat-pengganti]').count() === 0);

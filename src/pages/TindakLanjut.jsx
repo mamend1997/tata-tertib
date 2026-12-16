@@ -6,7 +6,7 @@ import {
   Trash2, UserRound
 } from 'lucide-react';
 import { api, docUrl, openDoc, tgl, waktu } from '../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, useToast } from '../ui';
 import MultiStudentPicker from '../components/MultiStudentPicker';
 
 const STATUS_TONE = { selesai: 'badge-aman', pemantauan: 'badge-pantau', lanjutan: 'badge-siaga' };
@@ -61,7 +61,7 @@ export default function TindakLanjut({ ctx }) {
   }
 
   async function hapus(row) {
-    if (!window.confirm(`Hapus catatan pembinaan untuk ${row.siswa_nama}?`)) return;
+    if (!await confirmDialog(`Hapus catatan pembinaan untuk ${row.siswa_nama}?`)) return;
     try { await api('/api/tindak-lanjut/' + row.id, { method: 'DELETE' }); toast.ok('Catatan dihapus.'); load(); }
     catch (e) { toast.err(e.message); }
   }

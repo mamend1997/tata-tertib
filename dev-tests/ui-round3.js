@@ -89,8 +89,9 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
         await riwayatChecks.nth(0).check();
         await riwayatChecks.nth(1).check();
         ok('tombol hapus terpilih aktif', await page.locator('[data-modal] button:has-text("Hapus Terpilih")').isEnabled());
-        page.once('dialog', d => d.accept());
         await page.click('[data-modal] button:has-text("Hapus Terpilih")');
+        await page.waitForSelector('[data-modal-title="Konfirmasi"]');
+        await page.locator('[data-modal-title="Konfirmasi"] button:has-text("Lanjutkan")').click();
         await page.waitForTimeout(1800);
         const setelah = await page.locator('[data-modal] table.tbl tbody input[type="checkbox"]').count();
         ok('riwayat berkurang setelah dihapus', setelah === jml - 2, `${setelah} vs ${jml - 2}`);

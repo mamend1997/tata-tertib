@@ -6,7 +6,7 @@ import {
   RefreshCw, RotateCcw, Save, Search, ShieldCheck, Sparkles, Trash2, UserCog, Wallet, Zap
 } from 'lucide-react';
 import { api, tgl, waktu, angka } from '../../api';
-import { Alert, Card, Empty, Field, Modal, Spinner, cx, useToast } from '../../ui';
+import { Alert, Card, Empty, Field, Modal, Spinner, confirmDialog, cx, promptDialog, useToast } from '../../ui';
 import { Kpi, Badge, statusTone, rupiah, salin, bytes } from './ui-saas';
 
 /* =====================================================================
@@ -421,13 +421,13 @@ function DetailSekolah({ id, onClose, ctx, meta, onChanged }) {
             <button className="btn-ghost" disabled={!!busy} onClick={() => act('/api/super/sekolah/perpanjang', { bulan: 1 }, 'Masa aktif diperpanjang 1 bulan.')}>
               <RotateCcw size={15} /> Perpanjang 1 Bulan
             </button>
-            <button className="btn-danger" disabled={!!busy} onClick={() => {
-              if (confirm(`Nonaktifkan sekolah ${t.nama}? Data tetap tersimpan dan dapat diaktifkan kembali.`)) {
+            <button className="btn-danger" disabled={!!busy} onClick={async () => {
+              if (await confirmDialog(`Nonaktifkan sekolah ${t.nama}? Data tetap tersimpan dan dapat diaktifkan kembali.`)) {
                 act('/api/super/sekolah/hapus', {}, 'Sekolah dinonaktifkan.');
               }
             }}><Trash2 size={15} /> Nonaktifkan</button>
             <button className="btn-danger" disabled={!!busy} onClick={async () => {
-              const ketik = prompt(`HAPUS PERMANEN sekolah ${t.nama} (${t.kode})?\nBerkas database sekolah ikut dihapus dan tidak dapat dikembalikan.\n\nKetik HAPUS untuk melanjutkan:`);
+              const ketik = await promptDialog(`HAPUS PERMANEN sekolah ${t.nama} (${t.kode})?\nBerkas database sekolah ikut dihapus dan tidak dapat dikembalikan.\n\nKetik HAPUS untuk melanjutkan:`);
               if (ketik === null) return;
               setBusy('hapus-permanen');
               try {
