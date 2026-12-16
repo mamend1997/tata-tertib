@@ -81,6 +81,11 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     console.log('\n== INPUT KEJADIAN: URUTAN FIELD & KOMPONEN BARU ==');
     await page.click('aside nav button:has-text("Kejadian")');
     await page.waitForSelector('text=Form Input Kejadian');
+    const kejadianText = await page.locator('main').innerText();
+    ok('judul halaman, info tahun pelajaran, dan tombol Riwayat Aktivitas disembunyikan',
+      !kejadianText.includes('Input Kejadian & Poin Siswa') &&
+      !/\bTP\s+\d{4}\/\d{4}\b/.test(kejadianText) &&
+      (await page.locator('main [data-go-riwayat="1"]').count()) === 0);
     ok('field "Judul Kejadian" dihapus', (await page.locator('form label:has-text("Judul Kejadian")').count()) === 0);
     ok('jenis temuan berbentuk tombol (bukan dropdown)',
       (await page.locator('[data-jenis-opt="pelanggaran"]').count()) === 1 &&

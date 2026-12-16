@@ -10,7 +10,7 @@ import { cx } from '../ui';
    ===================================================================== */
 export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, list = [], required }) {
   const opsi = useMemo(() => {
-    const arr = (list || []).filter(Boolean);
+    const arr = (list || []).map(l => String(l).trim()).filter(Boolean);
     if (!arr.some(x => String(x).toLowerCase() === 'lainnya')) arr.push('Lainnya');
     return arr;
   }, [list]);
@@ -35,7 +35,7 @@ export function LokasiField({ label = 'Lokasi Temuan', value = '', onChange, lis
       <label className="label">
         {label}{required ? <span className="text-rose-500"> *</span> : null}
       </label>
-      <Dropdown className="input" value={pilih} data-lokasi-select="1"
+      <Dropdown className="input !pl-3" value={pilih} data-lokasi-select="1"
         onChange={e => ubahPilih(e.target.value)} required={!!required}>
         <option value="">Pilih lokasi</option>
         {opsi.map(l => <option key={l} value={l}>{l}</option>)}

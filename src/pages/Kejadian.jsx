@@ -1,7 +1,7 @@
 import DatePicker from '../components/DatePicker';
 import TimePicker from '../components/TimePicker';
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Camera, History, Loader2, Plus, X } from 'lucide-react';
+import { Camera, Loader2, Plus, X } from 'lucide-react';
 import { api, compressImage } from '../api';
 import { Alert, Card, Field, Spinner, cx, useToast } from '../ui';
 import MultiStudentPicker from '../components/MultiStudentPicker';
@@ -22,7 +22,7 @@ const todayISO = () => {
    Riwayat pencatatan TIDAK lagi ditampilkan di sini — lihat Dashboard.
    ===================================================================== */
 export default function Kejadian({ ctx }) {
-  const { filters, can, boot, toast, bump, setPage } = ctx;
+  const { filters, can, boot, toast, bump } = ctx;
   const [master, setMaster] = useState({ kategori: [], lokasi: [] });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -110,22 +110,7 @@ export default function Kejadian({ ctx }) {
   if (loading) return <Spinner label="Menyiapkan formulir kejadian…" />;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-[19px] font-extrabold text-slate-800">Input Kejadian &amp; Poin Siswa</h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-[11.5px] font-semibold text-orange-700">
-            <CalendarDays size={14} />
-            TP {((boot.tahun || []).find(t => t.id === Number(filters.ta)) || {}).nama || '-'}
-          </div>
-          <button className="btn-ghost" onClick={() => setPage && setPage('dashboard')} data-go-riwayat="1">
-            <History size={15} /> Riwayat Aktivitas
-          </button>
-        </div>
-      </div>
-
+    <div>
       <div className="grid gap-4">
         <Card title="Form Input Kejadian" className="mx-auto h-fit w-full max-w-3xl">
           {can('kejadian', 'write') ? (
@@ -156,7 +141,7 @@ export default function Kejadian({ ctx }) {
               {/* 5. kategori (boleh lebih dari satu) */}
               <KategoriField kategori={master.kategori} jenis={form.jenis} value={form.kategori_ids}
                 onChange={v => set({ kategori_ids: v })}
-                required searchable={false} />
+                required multi searchable={false} />
 
               {/* 6. keterangan (opsional) */}
               <Field label="Keterangan / Kronologi">

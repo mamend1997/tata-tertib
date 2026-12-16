@@ -80,7 +80,7 @@ body.app-bg {
   .link { @apply font-semibold text-orange-700 underline decoration-orange-300 underline-offset-2 hover:text-orange-800; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-semibold text-slate-600; }
   .nav-item {
-    @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-600 transition
+    @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-700 transition
            hover:bg-orange-50 hover:text-orange-700;
   }
   .nav-item.active { @apply text-white shadow-soft; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-700) 100%); }
@@ -89,6 +89,8 @@ body.app-bg {
   .tab { @apply rounded-xl px-3.5 py-2 text-[12.5px] font-semibold text-slate-500 transition hover:bg-white hover:text-slate-700; }
   .tab.active { @apply bg-white text-orange-700 shadow-soft; }
 }
+
+.text-slate-400 { color: #475569; }
 
 *, *::before, *::after {
   text-transform: none !important;

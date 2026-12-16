@@ -580,7 +580,7 @@ function AdminApp({ daftarAwal = false }) {
                 <X size={15} />
               </button>
             </div>
-            <p className="mt-2 flex items-center gap-1.5 px-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-slate-400">
+            <p className="mt-2 flex items-center gap-1.5 px-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-slate-600">
               <Menu size={12} /> Semua Menu
             </p>
           </div>
@@ -588,12 +588,12 @@ function AdminApp({ daftarAwal = false }) {
             {schoolLogo ? <img src={schoolLogo} alt="" width="28" height="28" loading="lazy" className="h-7 w-7 shrink-0 rounded-lg bg-white object-contain p-0.5" /> : <GraduationCap size={18} className="shrink-0 text-orange-500" />}
             <div className={cx('min-w-0 flex-1', sideCollapsed && !hoverOpen && 'lg:hidden')}>
               <p className="truncate text-[11.5px] font-bold text-slate-700">{settings.sekolah_nama}</p>
-              <p className="text-[10.5px] text-slate-500">NPSN {settings.sekolah_npsn || '-'}</p>
+              <p className="text-[10.5px] text-slate-600">NPSN {settings.sekolah_npsn || '-'}</p>
             </div>
             <button type="button" onClick={() => setSideCollapsed(v => !v)}
               title={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
               aria-label={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
-              className="hidden shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-white hover:text-orange-600 lg:grid lg:place-items-center">
+              className="hidden shrink-0 rounded-lg p-1 text-slate-600 transition hover:bg-white hover:text-orange-600 lg:grid lg:place-items-center">
               {sideCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
             </button>
           </div>
@@ -611,7 +611,7 @@ function AdminApp({ daftarAwal = false }) {
                 <div key={grup} className="min-w-0">
                   <button type="button" onClick={toggleGroup} aria-expanded={showItems}
                     title={grup}
-                    className={cx('mb-1 flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 transition hover:bg-slate-50 hover:text-slate-600',
+                    className={cx('mb-1 flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 transition hover:bg-slate-50 hover:text-slate-700',
                       sideCollapsed && !hoverOpen && 'lg:justify-center lg:px-0')}
                     data-tour-id={grup === 'Akademik' ? 'menu-akademik' : undefined}>
                     <span className={cx('min-w-0 flex-1 truncate text-left', sideCollapsed && !hoverOpen && 'lg:hidden')}>{grup}</span>
