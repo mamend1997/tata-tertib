@@ -65,6 +65,10 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     ok('Data Pegawai tepat setelah Data Siswa',
       master.indexOf('Data Pegawai') === master.indexOf('Data Siswa') + 1,
       master.join(', '));
+    ok('Soal Asesmen berada tepat di bawah Kategori Poin pada Data Master',
+      master.indexOf('Soal Asesmen') === master.indexOf('Kategori Poin') + 1
+        && !bk.includes('Soal Asesmen'),
+      `Data Master: ${master.join(', ')}; BK: ${bk.join(', ')}`);
     ok('tab Pengaturan menjadi submenu tersendiri sebelum Kotak Sampah',
       pengaturan.indexOf('Identitas Sekolah') === 0
         && pengaturan.indexOf('WhatsApp Gateway') > 0

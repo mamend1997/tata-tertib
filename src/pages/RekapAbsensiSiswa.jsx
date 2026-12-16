@@ -125,8 +125,8 @@ export default function RekapAbsensiSiswa({ ctx }) {
   }
 
   return (
-    <div className="space-y-4" data-page="rekap-absensi-siswa">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex flex-col gap-4" data-page="rekap-absensi-siswa">
+      <div className="order-0 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-[19px] font-extrabold text-slate-800">Rekap Absensi Siswa</h2>
         </div>
@@ -152,7 +152,24 @@ export default function RekapAbsensiSiswa({ ctx }) {
         ) : null}
       </div>
 
-      <div className="tabs">
+      {tab === 'whatsapp' ? null : tab === 'peringkat' ? (
+        ranking ? (
+          <div className="order-1 grid gap-3 sm:grid-cols-2">
+            <Stat label="Siswa Dengan Catatan" value={ranking.jumlah_siswa} sub={`periode ${ranking.label}`} icon={Users} tone="sky" />
+            <Stat label="Total Catatan Presensi" value={ranking.total.total || 0} sub="seluruh status" icon={CalendarRange} tone="emerald" />
+          </div>
+        ) : null
+      ) : (
+        <div className="order-1 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <Stat label="Hadir" value={total.H || 0} sub={`${persenHadir}% kehadiran`} icon={Users} tone="emerald" />
+          <Stat label="Sakit" value={total.S || 0} sub="dengan surat/keterangan" icon={Users} tone="orange" />
+          <Stat label="Izin" value={total.I || 0} sub="dengan keterangan" icon={Users} tone="sky" />
+          <Stat label="Alpha" value={total.A || 0} sub="tanpa keterangan" icon={Users} tone="rose" />
+          <Stat label="Bolos" value={total.B || 0} sub="keluar kelas tanpa izin" icon={Users} tone="slate" />
+        </div>
+      )}
+
+      <div className="tabs order-2">
         <button className={cx('tab flex items-center gap-1.5', tab === 'kelas' && 'active')} onClick={() => { setTab('kelas'); setMode('kelas'); }} data-tab="kelas">
           <Users size={14} /> Rekap Per Kelas
         </button>
@@ -170,7 +187,7 @@ export default function RekapAbsensiSiswa({ ctx }) {
       </div>
 
       {tab !== 'whatsapp' ? (
-        <Card>
+        <Card className="order-3">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <Field label="Periode Rekap">
               <Dropdown className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode-siswa>
@@ -244,60 +261,45 @@ export default function RekapAbsensiSiswa({ ctx }) {
         </Card>
       ) : null}
 
-      {tab === 'whatsapp' ? (
-        <RekapAbsensiWA ctx={ctx} readOnly={!can('rekap_absensi_siswa', 'write')} compact />
-      ) : tab === 'peringkat' ? (
-        <>
-          {ranking ? (
-            <>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Stat label="Siswa Dengan Catatan" value={ranking.jumlah_siswa} sub={`periode ${ranking.label}`} icon={Users} tone="sky" />
-                <Stat label="Total Catatan Presensi" value={ranking.total.total || 0} sub="seluruh status" icon={CalendarRange} tone="emerald" />
+      <div className="order-4 space-y-4">
+        {tab === 'whatsapp' ? (
+          <RekapAbsensiWA ctx={ctx} readOnly={!can('rekap_absensi_siswa', 'write')} compact />
+        ) : tab === 'peringkat' ? (
+          ranking ? (
+            rankLoad ? <Spinner /> : (
+              <div className="grid gap-4 xl:grid-cols-2">
+                {RANKING.map(r => {
+                  const rows = (ranking.ranking && ranking.ranking[r.key]) || [];
+                  return (
+                    <Card key={r.key} title={r.label} subtitle={`10 siswa teratas · ${ranking.label}`}
+                      right={<span className={cx('badge', r.badge)}>{r.key.toUpperCase()}</span>}>
+                      {!rows.length ? <Empty icon={Award} title="Belum ada data" desc="Tidak ada siswa dengan status ini pada periode tersebut." /> : (
+                        <div className="tbl-wrap" style={{ maxHeight: '40vh' }}>
+                          <table className="tbl" data-ranking={r.key}>
+                            <thead><tr><th className="w-10">#</th><th>Nama Siswa</th><th>Kelas</th>
+                              <th className="c">Jumlah</th><th className="c">% Hadir</th></tr></thead>
+                            <tbody>
+                              {rows.map(s => (
+                                <tr key={s.siswa_id}>
+                                  <td className="c font-bold text-slate-400">{s.peringkat}</td>
+                                  <td className="font-semibold text-slate-700">{s.nama}</td>
+                                  <td className="text-[11.5px]">{s.kelas_nama || '-'}</td>
+                                  <td className="c"><span className={cx('badge', r.badge)}>{s.nilai}</span></td>
+                                  <td className="c">{s.persen_hadir}%</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
               </div>
-              {rankLoad ? <Spinner /> : (
-                <div className="grid gap-4 xl:grid-cols-2">
-                  {RANKING.map(r => {
-                    const rows = (ranking.ranking && ranking.ranking[r.key]) || [];
-                    return (
-                      <Card key={r.key} title={r.label} subtitle={`10 siswa teratas · ${ranking.label}`}
-                        right={<span className={cx('badge', r.badge)}>{r.key.toUpperCase()}</span>}>
-                        {!rows.length ? <Empty icon={Award} title="Belum ada data" desc="Tidak ada siswa dengan status ini pada periode tersebut." /> : (
-                          <div className="tbl-wrap" style={{ maxHeight: '40vh' }}>
-                            <table className="tbl" data-ranking={r.key}>
-                              <thead><tr><th className="w-10">#</th><th>Nama Siswa</th><th>Kelas</th>
-                                <th className="c">Jumlah</th><th className="c">% Hadir</th></tr></thead>
-                              <tbody>
-                                {rows.map(s => (
-                                  <tr key={s.siswa_id}>
-                                    <td className="c font-bold text-slate-400">{s.peringkat}</td>
-                                    <td className="font-semibold text-slate-700">{s.nama}</td>
-                                    <td className="text-[11.5px]">{s.kelas_nama || '-'}</td>
-                                    <td className="c"><span className={cx('badge', r.badge)}>{s.nilai}</span></td>
-                                    <td className="c">{s.persen_hadir}%</td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
-                      </Card>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          ) : <Spinner />}
-        </>
-      ) : loading ? <Spinner /> : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <Stat label="Hadir" value={total.H || 0} sub={`${persenHadir}% kehadiran`} icon={Users} tone="emerald" />
-            <Stat label="Sakit" value={total.S || 0} sub="dengan surat/keterangan" icon={Users} tone="orange" />
-            <Stat label="Izin" value={total.I || 0} sub="dengan keterangan" icon={Users} tone="sky" />
-            <Stat label="Alpha" value={total.A || 0} sub="tanpa keterangan" icon={Users} tone="rose" />
-            <Stat label="Bolos" value={total.B || 0} sub="keluar kelas tanpa izin" icon={Users} tone="slate" />
-          </div>
-
+            )
+          ) : <Spinner />
+        ) : loading ? <Spinner /> : (
+          <>
           <Card title={tab === 'kelas' ? 'Rekap Kehadiran Seluruh Siswa' : 'Akumulasi Kehadiran'}
             subtitle={`${(data?.siswa || []).length} siswa · periode ${data?.label || '-'}`}>
             {!(data?.siswa || []).length ? <Empty icon={Users} title="Belum ada data" desc="Belum ada presensi pada periode/filter ini." /> : (
@@ -389,8 +391,9 @@ export default function RekapAbsensiSiswa({ ctx }) {
               </div>
             </Card>
           ) : null}
-        </>
-      )}
+          </>
+        )}
+      </div>
 
       {pilih.length > 0 && can('rekap_absensi_siswa', 'write') ? (
         <div className="fixed bottom-24 left-1/2 z-[90] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2.5 shadow-xl backdrop-blur lg:bottom-5"

@@ -960,7 +960,6 @@ const FEATURES = [
   { key: 'bk_layanan', label: 'Program Layanan BK', grup: 'Bimbingan Konseling' },
   { key: 'tindak_lanjut', label: 'Catatan Tindak Lanjut', grup: 'Bimbingan Konseling' },
   { key: 'asesmen', label: 'Asesmen Siswa', grup: 'Bimbingan Konseling' },
-  { key: 'asesmen_soal', label: 'Soal Asesmen', grup: 'Bimbingan Konseling' },
   { key: 'aduan', label: 'Kanal Aduan Kekerasan', grup: 'Bimbingan Konseling' },
   { key: 'rekap_bulanan', label: 'Rekap Bulanan Kelas (Portofolio)', grup: 'Laporan' },
   { key: 'analitik', label: 'Analitik Pola & Tren', grup: 'Laporan' },
@@ -970,6 +969,7 @@ const FEATURES = [
   { key: 'pengguna', label: 'Data Pegawai', grup: 'Data Master' },
   { key: 'kelas', label: 'Data Kelas', grup: 'Data Master' },
   { key: 'kategori', label: 'Kategori Poin', grup: 'Data Master' },
+  { key: 'asesmen_soal', label: 'Soal Asesmen', grup: 'Data Master' },
   { key: 'pengaturan', label: 'Pengaturan', grup: 'Pengaturan' },
   { key: 'sampah', label: 'Kotak Sampah', grup: 'Pengaturan' },
   { key: 'berkas', label: 'Kelola File Terunggah', grup: 'Pengaturan' },
@@ -1281,7 +1281,6 @@ const DEFAULT_NAV = [
   { key: 'bk_layanan', label: 'Program Layanan BK', icon: 'HeartHandshake' },
   { key: 'tindak_lanjut', label: 'Tindak Lanjut', icon: 'HeartHandshake' },
   { key: 'asesmen', label: 'Asesmen Siswa', icon: 'ClipboardCheck' },
-  { key: 'asesmen_soal', label: 'Soal Asesmen', icon: 'ListChecks' },
   { key: 'aduan', label: 'Kanal Aduan Kekerasan', icon: 'ShieldAlert' },
   { key: 'rekap_bulanan', label: 'Rekap Bulanan Kelas', icon: 'FileSpreadsheet' },
   { key: 'laporan', label: 'Laporan & Surat', icon: 'FileText' },
@@ -1291,6 +1290,7 @@ const DEFAULT_NAV = [
   { key: 'pengguna', label: 'Data Pegawai', icon: 'UserCog' },
   { key: 'kelas', label: 'Data Kelas', icon: 'School' },
   { key: 'kategori', label: 'Kategori Poin', icon: 'ListChecks' },
+  { key: 'asesmen_soal', label: 'Soal Asesmen', icon: 'ListChecks' },
   { key: 'pengaturan', label: 'Pengaturan', icon: 'Settings' },
   { key: 'sampah', label: 'Kotak Sampah', icon: 'Trash2' },
   { key: 'berkas', label: 'Kelola File', icon: 'FolderOpen' },
@@ -1640,7 +1640,7 @@ function navConfig() {
     return {
       key: n.key,
       icon: n.icon,
-      label: ['monitor_kbm', 'absensi_siswa', 'pengguna'].includes(n.key) ? n.label : s.label || n.label,
+      label: ['monitor_kbm', 'absensi_siswa', 'pengguna', 'asesmen_soal'].includes(n.key) ? n.label : s.label || n.label,
       hidden: !!s.hidden,
       order: Number.isFinite(s.order) ? s.order : i
     };

@@ -3,7 +3,7 @@ import DatePicker from '../components/DatePicker';
 import ExportMenu from '../components/ExportMenu';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  CalendarRange, CheckCircle2, FileSpreadsheet, Printer, RefreshCw, Search, Trash2, UserCheck, Users, X
+  CalendarRange, CheckCircle2, FileSpreadsheet, Printer, RefreshCw, Search, Trash2, Trophy, UserCheck, Users, X
 } from 'lucide-react';
 import { api, docUrl } from '../api';
 import { Alert, Card, Empty, Field, Spinner, Stat, cx } from '../ui';
@@ -56,6 +56,11 @@ export default function RekapAbsensiGuru({ ctx }) {
   const rows = data?.rows || [];
   const guru = data?.guru || [];
   const detail = useMemo(() => rows, [rows]);
+  const ranking = useMemo(() => guru
+    .map(g => ({ ...g, total_absen: Number(g.I || 0) + Number(g.S || 0) + Number(g.A || 0) }))
+    .filter(g => g.total_absen > 0)
+    .sort((a, b) => b.total_absen - a.total_absen || b.A - a.A || String(a.guru_nama).localeCompare(String(b.guru_nama)))
+    .slice(0, 10), [guru]);
   const guruDapatDipilih = useMemo(() => guru
     .filter(g => detail.some(r => Number(r.guru_id) === Number(g.guru_id) && (r.absensi_id || r.status === 'alpha')))
     .map(g => Number(g.guru_id)), [guru, detail]);
@@ -124,7 +129,7 @@ export default function RekapAbsensiGuru({ ctx }) {
         ]} />
       </div>
 
-      <Card className="order-2">
+      <Card className="order-3">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Field label="Periode Rekap">
             <Dropdown className="input" value={f.periode} onChange={e => setF(s => ({ ...s, periode: e.target.value }))} data-periode>
@@ -177,9 +182,10 @@ export default function RekapAbsensiGuru({ ctx }) {
         <Stat label="Belum Dicatat" value={hitung.belum || 0} sub="jadwal belum selesai" icon={Users} tone="sky" />
       </div>
 
-      <div className="tabs order-3">
-        <button className={cx('tab', tab === 'guru' && 'active')} onClick={() => setTab('guru')}>Ringkasan per Guru</button>
-        <button className={cx('tab', tab === 'detail' && 'active')} onClick={() => setTab('detail')}>Rincian & Jurnal Mengajar</button>
+      <div className="tabs order-2">
+        <button className={cx('tab', tab === 'guru' && 'active')} onClick={() => setTab('guru')} data-tab="guru">Ringkasan per Guru</button>
+        <button className={cx('tab', tab === 'detail' && 'active')} onClick={() => setTab('detail')} data-tab="detail">Rincian & Jurnal Mengajar</button>
+        <button className={cx('tab', tab === 'peringkat' && 'active')} onClick={() => setTab('peringkat')} data-tab="peringkat">Peringkat Ketidakhadiran</button>
       </div>
 
       {loading ? <div className="order-4"><Spinner /></div> : tab === 'guru' ? (
@@ -231,7 +237,7 @@ export default function RekapAbsensiGuru({ ctx }) {
             </div>
           )}
         </Card>
-      ) : (
+      ) : tab === 'detail' ? (
         <Card className="order-4" title="Rincian Absensi & Jurnal Mengajar" subtitle={`${detail.length} baris · periode ${data?.label || '-'}`}>
           {!detail.length ? <Empty icon={CalendarRange} title="Belum ada data" desc="Tidak ada mapel mengajar pada periode ini." /> : (
             <div className="tbl-wrap" style={{ maxHeight: '68vh' }}>
@@ -262,6 +268,29 @@ export default function RekapAbsensiGuru({ ctx }) {
                       <td className="max-w-[280px]">{r.materi || <span className="text-slate-400">-</span>}</td>
                       <td className="max-w-[180px] text-[11.5px] text-slate-500">{r.catatan || '-'}</td>
                       <td className="c">{r.foto_url ? <a className="link" href={r.foto_url} target="_blank" rel="noreferrer">Lihat</a> : '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      ) : (
+        <Card className="order-4" title="Peringkat Ketidakhadiran Guru" subtitle={`10 guru teratas · periode ${data?.label || '-'}`}>
+          {!ranking.length ? <Empty icon={Trophy} title="Belum ada data ketidakhadiran" desc="Tidak ada data izin, sakit, atau alpha pada periode ini." /> : (
+            <div className="tbl-wrap" style={{ maxHeight: '62vh' }}>
+              <table className="tbl" data-ranking-guru>
+                <thead><tr><th className="w-10">#</th><th>Nama Guru</th><th className="c">Izin</th>
+                  <th className="c">Sakit</th><th className="c">Alpha</th><th className="c">Total Tidak Hadir</th>
+                  <th className="c">% Hadir</th></tr></thead>
+                <tbody>
+                  {ranking.map((g, i) => (
+                    <tr key={g.guru_id}>
+                      <td className="c font-bold text-slate-400">{i + 1}</td>
+                      <td className="font-semibold text-slate-700">{g.guru_nama}</td>
+                      <td className="c">{g.I}</td><td className="c">{g.S}</td>
+                      <td className="c text-rose-700 font-bold">{g.A}</td>
+                      <td className="c font-bold">{g.total_absen}</td><td className="c">{g.persen}%</td>
                     </tr>
                   ))}
                 </tbody>

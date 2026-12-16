@@ -96,12 +96,12 @@ const ok = (name, cond, extra) => {
     ok('semua teks tabel ringkasan guru seragam 13px',
       await page.locator('[data-tbl="rekap-guru"]').evaluate(table =>
         [...table.querySelectorAll('*')].every(el => getComputedStyle(el).fontSize === '13px')));
-    ok('urutan KPI, filter, tab, dan tabel rekap guru',
+    ok('urutan KPI, tab, filter, dan tabel rekap guru',
       await page.evaluate(() => {
         const pageEl = document.querySelector('[data-page="rekap-absensi-guru"]');
         const y = cls => pageEl.querySelector(cls)?.getBoundingClientRect().top ?? Infinity;
-        return y('.order-1') < y('.order-2') && y('.order-2') < y('.tabs.order-3')
-          && y('.tabs.order-3') < y('[data-tbl="rekap-guru"]');
+        return y('.order-1') < y('.tabs.order-2') && y('.tabs.order-2') < y('.order-3')
+          && y('.order-3') < y('[data-tbl="rekap-guru"]');
       }));
     ok('tab Hapus Riwayat guru diganti seleksi pada tabel',
       await page.locator('[data-tab-hapus-guru]').count() === 0);
@@ -139,10 +139,16 @@ const ok = (name, cond, extra) => {
     const headerRekap = await page.locator('[data-tbl="rekap-guru"] thead').innerText();
     ok('ringkasan memisahkan kolom Alpha dan Belum Dicatat',
       /Alpha/i.test(headerRekap) && /Belum Dicatat/i.test(headerRekap), headerRekap);
+    await page.locator('[data-tab="peringkat"]').click();
+    await page.waitForSelector('text=Peringkat Ketidakhadiran Guru', { timeout: 5000 });
+    ok('tab peringkat ketidakhadiran guru tersedia',
+      await page.locator('[data-ranking-guru]').count() === 1
+        || await page.locator('text=Belum ada data ketidakhadiran').count() === 1);
+    await page.locator('[data-tab="guru"]').click();
     await page.selectOption('[data-periode]', 'tahun');
     await page.waitForTimeout(800);
     ok('ganti periode memuat ulang tanpa error', errors.length === 0, errors.join(' | '));
-    ok('KPI total jam mengajar tampil', (await page.textContent('body'))?.includes('Total Jam Mengajar'));
+    ok('KPI total mapel per hari tampil', (await page.textContent('body'))?.includes('Total Mapel / Hari'));
 
     /* ---------- rekap absensi siswa ---------- */
     console.log('\n== REKAP ABSENSI SISWA ==');
@@ -150,6 +156,13 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector('[data-page="rekap-absensi-siswa"]', { timeout: 12000 });
     await page.waitForTimeout(800);
     ok('tab per kelas / per siswa / peringkat / WA', await page.locator('.tab').count() >= 4);
+    ok('urutan KPI, tab, filter, dan tabel rekap siswa',
+      await page.evaluate(() => {
+        const pageEl = document.querySelector('[data-page="rekap-absensi-siswa"]');
+        const y = cls => pageEl.querySelector(cls)?.getBoundingClientRect().top ?? Infinity;
+        return y('.order-1') < y('.tabs.order-2') && y('.tabs.order-2') < y('.order-3')
+          && y('.order-3') < y('[data-tbl="rekap-siswa"]');
+      }));
     await page.locator('[data-export-trigger="rekap-absensi-siswa"]').click();
     ok('satu menu Export menyediakan Excel & PDF/Cetak untuk rekap siswa',
       await page.locator('[data-export-siswa]').count() === 1 && await page.locator('[data-cetak-siswa]').count() === 1);
@@ -162,27 +175,23 @@ const ok = (name, cond, extra) => {
     ok('isi tabel rekap siswa seragam 13px',
       await page.locator('[data-tbl="rekap-siswa"]').evaluate(table =>
         [...table.querySelectorAll('*')].every(el => getComputedStyle(el).fontSize === '13px')));
-    await page.click('[data-tab="hapus"]');
-    await page.waitForSelector('[data-hapus-riwayat-siswa]', { timeout: 5000 });
-    ok('kontrol hapus dan Muat Ulang tersembunyi sebelum memilih',
-      await page.locator('[data-hapus-terpilih]').count() === 0
-        && await page.locator('[data-hapus-riwayat-siswa] button:has-text("Muat Ulang")').count() === 0);
-    const cekSiswa = page.locator('[data-pilih]').first();
+    ok('tab Hapus Riwayat tidak ditampilkan',
+      await page.locator('[data-tab="hapus"]').count() === 0);
+    ok('bar pilihan tersembunyi sebelum memilih siswa',
+      await page.locator('[data-bulk-rekap-siswa]').count() === 0);
+    const cekSiswa = page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]').first();
     if (await cekSiswa.count()) {
       await cekSiswa.check();
-      await page.waitForSelector('[data-bulk-hapus-siswa]', { timeout: 5000 });
+      await page.waitForSelector('[data-bulk-rekap-siswa]', { timeout: 5000 });
       ok('bar melayang siswa menyediakan Pilih Semua, Hapus Terpilih, dan close',
-        await page.locator('[data-pilih-semua-bulk]').count() === 1
-          && await page.locator('[data-hapus-terpilih]').count() === 1
-          && await page.locator('[data-batal-pilih]').count() === 1);
-      ok('bar hapus siswa tetap menempel saat halaman digulir',
-        await page.locator('[data-bulk-hapus-siswa]').evaluate(el => getComputedStyle(el).position === 'fixed'));
-      const jumlahCekSiswa = await page.locator('[data-pilih]').count();
-      const awalCekSiswa = await page.locator('[data-pilih]:checked').count();
-      if (awalCekSiswa !== jumlahCekSiswa) await page.locator('[data-pilih-semua-bulk]').click();
-      ok('Pilih Semua mencentang seluruh riwayat siswa',
-        await page.locator('[data-pilih]:checked').count() === jumlahCekSiswa);
-      await page.locator('[data-batal-pilih]').click();
+        await page.locator('[data-rekap-pilih-semua]').count() === 1
+          && await page.locator('[data-rekap-hapus-terpilih]').count() === 1
+          && await page.locator('[data-rekap-pilih-close]').count() === 1);
+      const jumlahCekSiswa = await page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]').count();
+      await page.locator('[data-rekap-pilih-semua]').click();
+      ok('Pilih Semua memilih seluruh baris ringkasan yang tampil',
+        await page.locator('[data-tbl="rekap-siswa"] [data-pilih-siswa]:checked').count() === jumlahCekSiswa);
+      await page.locator('[data-rekap-pilih-close]').click();
     }
     await page.click('[data-tab="kelas"]');
     await page.waitForTimeout(500);
