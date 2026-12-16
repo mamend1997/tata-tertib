@@ -517,6 +517,25 @@ const hhmm = m => `${pad(Math.floor((((m % 1440) + 1440) % 1440) / 60))}:${pad((
     await page.fill('input[type="password"]', 'admin123');
     await page.click('button[type="submit"]');
     await page.waitForSelector('aside, nav', { timeout: 15000 });
+    let mobileAbsensiDelay = true;
+    await page.route('**/api/absensi-guru?*', async route => {
+      if (!mobileAbsensiDelay) return route.continue();
+      mobileAbsensiDelay = false;
+      await new Promise(resolve => setTimeout(resolve, 800));
+      await route.continue();
+    });
+    await page.goto(BASE + '/#/absensi_guru');
+    await page.waitForSelector('[data-absensi-guru-loading]', { timeout: 10000 });
+    const mobileLoading = await page.locator('[data-absensi-guru-loading]').evaluate(el => ({
+      shimmer: el.querySelectorAll('.skeleton-shimmer').length,
+      spinner: el.querySelectorAll('.animate-spin').length,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    }));
+    ok('loading absensi guru memakai skeleton responsif di mobile tanpa overflow',
+      mobileLoading.shimmer > 0 && mobileLoading.spinner === 0 && mobileLoading.overflow <= 2,
+      JSON.stringify(mobileLoading));
+    await page.waitForSelector('[data-page="absensi-guru"]', { timeout: 15000 });
+    await page.unroute('**/api/absensi-guru?*');
     for (const p of ['#/jadwal', '#/absensi_guru']) {
       await page.goto(BASE + '/' + p);
       await page.waitForTimeout(1100);

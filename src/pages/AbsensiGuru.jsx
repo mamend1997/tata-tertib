@@ -33,7 +33,7 @@ const jamLengkap = (stamp) => {
 
 function AbsensiGuruLoading() {
   return (
-    <div className="space-y-4" role="status" aria-label="Memuat absensi guru" aria-busy="true"
+    <div className="w-full min-w-0 space-y-4" role="status" aria-label="Memuat absensi guru" aria-busy="true"
       data-absensi-guru-loading>
       <span className="sr-only">Memuat absensi guru</span>
       <div className="flex flex-wrap items-end justify-between gap-3">
