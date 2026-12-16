@@ -1,7 +1,7 @@
 'use strict';
 /* =====================================================================
    RONDE 5 (tata-tertib) — tenant baru TANPA akun bawaan, menu akordeon,
-   sidebar interaktif (hover fly-out + sakelar preferensi).
+   sidebar lipat dan notifikasi.
    Jalankan: node dev-tests/round5.js
    ===================================================================== */
 const { spawn } = require('child_process');
@@ -97,7 +97,7 @@ function client() {
     }
     ok('akun contoh bawaan tidak ada / tidak bisa login', bisaMasuk.length === 0, bisaMasuk.join(','));
 
-    /* ============ 2. UI: AKORDEON GRUP + SIDEBAR HOVER ============ */
+    /* ============ 2. UI: AKORDEON, SIDEBAR LIPAT, NOTIFIKASI ============ */
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const ck = t2.cookieOf().split('; ').map(x => x.split('='));
@@ -107,6 +107,30 @@ function client() {
     page.on('pageerror', e => errs.push(e.message));
     await page.goto(BASE + '/');
     await page.waitForSelector('aside nav', { timeout: 15000 });
+
+    const bell = page.locator('[data-notification-toggle]');
+    ok('tombol notifikasi menggantikan tombol refresh', await bell.count() === 1);
+    await bell.click();
+    ok('notifikasi kosong menampilkan teks yang sesuai',
+      (await page.locator('[data-notification-empty]').innerText()) === 'Belum ada notifikasi');
+    await bell.click();
+    const profileButton = page.locator('header').first().locator('button:has-text("Administrator")');
+    await profileButton.click();
+    ok('opsi Informasi aplikasi di menu profil dihilangkan',
+      (await page.locator('header').first().innerText()).includes('Profil Akun') &&
+      !(await page.locator('header').first().innerText()).includes('Informasi aplikasi'));
+    await profileButton.click();
+
+    r = await su.req('/api/super/pengumuman', {
+      method: 'POST', body: { judul: 'Notifikasi Uji', isi: 'Pemberitahuan terbaru.', tipe: 'info', aktif: 1 }
+    });
+    ok('pengumuman uji tersimpan', r.status === 200, JSON.stringify(r.body).slice(0, 100));
+    await page.reload();
+    await page.waitForSelector('aside nav', { timeout: 15000 });
+    await page.locator('[data-notification-toggle]').click();
+    ok('dropdown menampilkan pengumuman terbaru',
+      (await page.locator('[data-notification-item]').count()) === 1 &&
+      (await page.locator('[data-notification-item]').innerText()).includes('Notifikasi Uji'));
 
     const groupBtns = page.locator('aside nav button[aria-expanded]');
     ok('setiap grup menu memakai tombol akordeon (aria-expanded)', (await groupBtns.count()) >= 4, 'n=' + await groupBtns.count());
@@ -146,53 +170,26 @@ function client() {
     const widthCollapsed = await page.evaluate(() => document.querySelector('aside').getBoundingClientRect().width);
     ok('sidebar terlipat menjadi ikon saja (±78px)', widthCollapsed < 120, 'lebar=' + Math.round(widthCollapsed));
 
-    // sakelar preferensi ON + kursor mendekat → fly-out terbuka (lebar penuh)
-    const pref = page.locator('aside input[type=checkbox]').first();
-    ok('sakelar preferensi hover tersedia', await pref.count() > 0);
+    const collapsedLayout = await page.evaluate(() => {
+      const logo = document.querySelector('[data-sidebar-logo]')?.getBoundingClientRect();
+      const toggle = document.querySelector('[data-nav-collapse]')?.getBoundingClientRect();
+      return logo && toggle ? {
+        below: toggle.top >= logo.bottom,
+        centered: Math.abs((toggle.left + toggle.width / 2) - (logo.left + logo.width / 2)) < 2
+      } : null;
+    });
+    ok('ikon tampilkan menu berada di bawah logo saat sidebar dilipat',
+      !!collapsedLayout && collapsedLayout.below && collapsedLayout.centered, JSON.stringify(collapsedLayout));
+    ok('kontrol buka otomatis saat hover di sidebar dihilangkan',
+      (await page.locator('aside input[type=checkbox]').count()) === 0 &&
+      !(await page.locator('aside').innerText()).includes('Buka otomatis saat kursor mendekat'));
     await page.hover('aside');
     await page.waitForTimeout(450);
-    const widthHover = await page.evaluate(() => {
-      const inner = document.querySelectorAll('aside > div')[0];
-      return inner ? inner.getBoundingClientRect().width : 0;
-    });
-    ok('kursor mendekat membuka sidebar (fly-out ±268px)', widthHover > 200, 'lebar panel=' + Math.round(widthHover));
-    /* panel melayang harus DI ATAS konten utama (bukan tenggelam) */
-    const lapisan = await page.evaluate(() => {
-      const aside = document.querySelector('aside');
-      const panel = aside.querySelector(':scope > div');
-      const main = document.querySelector('main');
-      const pr = panel.getBoundingClientRect();
-      const cx = pr.x + pr.width / 2, cy = pr.y + Math.min(pr.height / 2, 120);
-      const atas = document.elementFromPoint(cx, cy);
-      return {
-        zPanel: Number(getComputedStyle(panel).zIndex) || 0,
-        zAside: Number(getComputedStyle(aside).zIndex) || 0,
-        diAtasKonten: !!(atas && (panel === atas || panel.contains(atas))),
-        menutupiMain: !!(main && main.contains(document.elementFromPoint(pr.right + 30, cy)))
-      };
-    });
-    ok('panel fly-out berada di atas konten (z-index tinggi)', lapisan.diAtasKonten && (lapisan.zPanel >= 50 || lapisan.zAside >= 40),
-      JSON.stringify(lapisan));
-
-    // matikan sakelar → fly-out tidak muncul lagi
-    await pref.uncheck({ force: true }).catch(async () => { await page.evaluate(() => { const c = document.querySelector('aside input[type=checkbox]'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); });
-    await page.mouse.move(700, 400);
-    await page.waitForTimeout(350);
-    await page.hover('aside');
-    await page.waitForTimeout(400);
-    const widthOff = await page.evaluate(() => {
-      const inner = document.querySelectorAll('aside > div')[0];
-      return inner ? inner.getBoundingClientRect().width : 0;
-    });
-    ok('sakelar OFF mematikan buka-otomatis', widthOff < 200, 'lebar panel=' + Math.round(widthOff));
-
-    // preferensi tersimpan di peramban
-    const prefStored = await page.evaluate(() => localStorage.getItem('stt:nav-hover'));
-    ok('preferensi hover tersimpan (localStorage)', prefStored === '0', String(prefStored));
+    const widthHover = await page.evaluate(() => document.querySelector('aside').getBoundingClientRect().width);
+    ok('sidebar tetap terlipat saat kursor mendekat', widthHover < 120, 'lebar=' + Math.round(widthHover));
 
     // tampilkan lagi sidebar
-    await page.evaluate(() => document.querySelector('aside input[type=checkbox]')?.click());
-    await page.evaluate(() => { const b = [...document.querySelectorAll('aside button')].find(x => /Tampilkan menu samping|Lipat menu samping/.test(x.title || '')); b && b.click(); });
+    await page.locator('[data-nav-collapse]').click();
     await page.waitForTimeout(300);
     const widthBack = await page.evaluate(() => document.querySelector('aside').getBoundingClientRect().width);
     ok('sidebar dapat ditampilkan kembali', widthBack > 180, 'lebar=' + Math.round(widthBack));

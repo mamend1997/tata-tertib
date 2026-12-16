@@ -1,16 +1,16 @@
 import Dropdown from './components/Dropdown';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, BookOpen, CalendarDays, CalendarRange, ChartPie, ChevronDown, ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap,
-  HeartHandshake, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, NotebookPen, RefreshCw, Scale, School,
-  ScrollText, Server, Settings, ShieldAlert, ShieldCheck, Sparkles, Trash2, UserCheck, UserCircle, UserCog, UserRound, Users, X, FolderOpen,
-  Inbox, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, MousePointerClick, FileSignature, Table2,
+  AlertTriangle, Bell, BookOpen, CalendarDays, CalendarRange, ChartPie, ChevronDown, ClipboardCheck, ClipboardList, CreditCard, FileText, GraduationCap,
+  HeartHandshake, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, NotebookPen, Scale, School,
+  ScrollText, Server, Settings, ShieldAlert, ShieldCheck, Trash2, UserCheck, UserCircle, UserCog, Users, X, FolderOpen,
+  Inbox, MessageSquareWarning, PanelLeftClose, PanelLeftOpen, FileSignature, Table2,
   Smartphone, Repeat, UserRoundCheck, FileSpreadsheet, UserPlus, CalendarClock, Activity
 } from 'lucide-react';
 import { api } from './api';
 import { applyTheme } from './theme';
 import { setFavicon } from './branding';
-import { Avatar, Modal, Spinner, StatusBadge, ToastProvider, cx, useToast } from './ui';
+import { Avatar, Spinner, StatusBadge, ToastProvider, cx, useToast } from './ui';
 import GuideHighlight from './components/GuideHighlight';
 import HelpChatWidget from './components/HelpChatWidget';
 import Portal from './pages/Portal';
@@ -218,17 +218,14 @@ function AdminApp({ daftarAwal = false }) {
     try { return JSON.parse(localStorage.getItem('stt:filters') || '{}'); } catch (e) { return {}; }
   });
   const [refreshKey, setRefreshKey] = useState(0);
-  const [notifOpen, setNotifOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationsRef = useRef(null);
   const [openSiswaId, setOpenSiswaId] = useState(null);
   const [guide, setGuide] = useState(null);
-  /* ---- sidebar interaktif: lipat, hover fly-out, akordeon grup menu ---- */
+  /* ---- sidebar lipat dan akordeon grup menu ---- */
   const [sideCollapsed, setSideCollapsed] = useState(() => {
     try { return localStorage.getItem('stt:nav-collapsed') === '1'; } catch (e) { return false; }
   });
-  const [hoverPref, setHoverPref] = useState(() => {
-    try { return localStorage.getItem('stt:nav-hover') !== '0'; } catch (e) { return true; }
-  });
-  const [hoverOpen, setHoverOpen] = useState(false);
   /* null = semua grup terbuka (bawaan). Array = pilihan pengguna yang disimpan. */
   const [openGroups, setOpenGroups] = useState(() => {
     try {
@@ -300,6 +297,20 @@ function AdminApp({ daftarAwal = false }) {
   }, []);
 
   useEffect(() => {
+    if (!notificationsOpen) return undefined;
+    const onPointerDown = event => {
+      if (!notificationsRef.current?.contains(event.target)) setNotificationsOpen(false);
+    };
+    const onKeyDown = event => { if (event.key === 'Escape') setNotificationsOpen(false); };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notificationsOpen]);
+
+  useEffect(() => {
     /* di halaman pendaftaran (/daftar) jangan menulis hash — URL harus tetap bersih */
     if (!daftarAwal) window.location.hash = '/' + page;
     setNavOpen(false);
@@ -318,12 +329,9 @@ function AdminApp({ daftarAwal = false }) {
 
   /* preferensi tampilan sidebar disimpan per peramban (bukan pengaturan sekolah) */
   useEffect(() => { try { localStorage.setItem('stt:nav-collapsed', sideCollapsed ? '1' : '0'); } catch (e) { } }, [sideCollapsed]);
-  useEffect(() => { try { localStorage.setItem('stt:nav-hover', hoverPref ? '1' : '0'); } catch (e) { } }, [hoverPref]);
   useEffect(() => {
     try { localStorage.setItem('stt:nav-groups', JSON.stringify(openGroups === null ? 'semua' : openGroups)); } catch (e) { }
   }, [openGroups]);
-  /* saat menu dilipat lagi, tutup panel fly-out */
-  useEffect(() => { if (!sideCollapsed) setHoverOpen(false); }, [sideCollapsed]);
 
   const perms = boot?.perms || {};
   const can = useCallback((key, action = 'view') => !!(perms[key] && perms[key][action]), [perms]);
@@ -408,6 +416,7 @@ function AdminApp({ daftarAwal = false }) {
   const tahun = boot.tahun || [];
   const schoolLogo = settings.logo || settings.app_logo || '';
   const appLogo = settings.app_logo || settings.logo || '';
+  const announcements = Array.isArray(boot.pengumuman) ? boot.pengumuman : [];
   /* nama aplikasi: pengaturan sekolah → branding GLOBAL (tanpa hardcode) */
   const appName = settings.app_nama || boot.platform?.app_nama || '';
   // dikelompokkan per grup menu (bukan hook — dipanggil setelah early return)
@@ -470,13 +479,53 @@ function AdminApp({ daftarAwal = false }) {
               </Dropdown>
             </div>
 
-            <button onClick={() => setRefreshKey(k => k + 1)} title="Muat ulang data"
-              className="hidden h-9 w-9 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20 transition hover:bg-white/25 sm:grid">
-              <RefreshCw size={16} />
-            </button>
+            <div className="relative" ref={notificationsRef}>
+              <button type="button" onClick={() => { setNotificationsOpen(v => !v); setUserOpen(false); }}
+                title="Notifikasi" aria-label="Notifikasi" aria-expanded={notificationsOpen}
+                aria-controls="app-notifications" data-notification-toggle
+                className="relative grid h-9 w-9 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20 transition hover:bg-white/25">
+                <Bell size={17} />
+                {announcements.length ? (
+                  <span className="absolute -right-1 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-orange-500">
+                    {announcements.length > 9 ? '9+' : announcements.length}
+                  </span>
+                ) : null}
+              </button>
+              {notificationsOpen ? (
+                <div id="app-notifications" role="region" aria-label="Notifikasi terbaru"
+                  className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xl"
+                  data-notification-menu>
+                  <div className="border-b border-slate-100 px-3.5 py-3">
+                    <p className="text-[13px] font-bold text-slate-800">Notifikasi terbaru</p>
+                  </div>
+                  {announcements.length ? (
+                    <div className="max-h-[70vh] overflow-y-auto divide-y divide-slate-100">
+                      {announcements.map(item => (
+                        <article key={item.id} className="px-3.5 py-3" data-notification-item={item.id}>
+                          <div className="mb-1 flex items-center gap-2">
+                            <span className={cx('rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase',
+                              item.tipe === 'maintenance' ? 'bg-amber-100 text-amber-800'
+                                : item.tipe === 'peringatan' ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-sky-100 text-sky-800')}>
+                              {item.tipe || 'info'}
+                            </span>
+                          </div>
+                          <p className="text-[12.5px] font-bold text-slate-800">{item.judul}</p>
+                          {item.isi ? <p className="mt-1 whitespace-pre-wrap text-[11.5px] leading-relaxed text-slate-600">{item.isi}</p> : null}
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="px-3.5 py-6 text-center text-[12.5px] text-slate-600" data-notification-empty>
+                      Belum ada notifikasi
+                    </p>
+                  )}
+                </div>
+              ) : null}
+            </div>
 
             <div className="relative">
-              <button onClick={() => setUserOpen(v => !v)} className="flex items-center gap-2 rounded-xl bg-white/15 py-1 pl-1 pr-2.5 ring-1 ring-white/20 transition hover:bg-white/25">
+              <button onClick={() => { setUserOpen(v => !v); setNotificationsOpen(false); }} className="flex items-center gap-2 rounded-xl bg-white/15 py-1 pl-1 pr-2.5 ring-1 ring-white/20 transition hover:bg-white/25">
                 <Avatar nama={boot.user.nama} src={boot.user.foto} size={28} />
                 <span className="block text-left">
                   <span className="block max-w-[86px] truncate text-[11px] font-bold leading-tight sm:max-w-[130px] sm:text-[12px]">{boot.user.nama}</span>
@@ -493,9 +542,6 @@ function AdminApp({ daftarAwal = false }) {
                   </div>
                   <button onClick={() => { setUserOpen(false); setPage('profil'); }} className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-semibold hover:bg-slate-50">
                     <UserCircle size={15} className="text-orange-500" /> Profil Akun
-                  </button>
-                  <button onClick={() => { setUserOpen(false); setNotifOpen(true); }} className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[12.5px] font-semibold hover:bg-slate-50">
-                    <Sparkles size={15} className="text-orange-500" /> Informasi aplikasi
                   </button>
                   <button onClick={logout} className="flex w-full items-center gap-2 border-t border-slate-100 px-3.5 py-2.5 text-left text-[12.5px] font-semibold text-rose-600 hover:bg-rose-50">
                     <LogOut size={15} /> Keluar
@@ -552,19 +598,15 @@ function AdminApp({ daftarAwal = false }) {
       ) : null}
 
       <div className="mx-auto flex max-w-[1600px] gap-5 px-3 py-5 pb-24 sm:px-5 lg:pb-5">
-        {/* ================= SIDEBAR (akordeon grup + fly-out saat dilipat) ================= */}
+        {/* ================= SIDEBAR (akordeon grup) ================= */}
         {navOpen && <div className="no-print fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden" onClick={() => setNavOpen(false)} />}
         <aside
-          onMouseEnter={() => { if (hoverPref && sideCollapsed) setHoverOpen(true); }}
-          onMouseLeave={() => setHoverOpen(false)}
           className={cx('no-print fixed inset-y-0 left-0 z-40 w-[268px] shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3 transition-[width] duration-200',
             'lg:static lg:block lg:self-start lg:rounded-2xl lg:border lg:border-white/70 lg:bg-white/80 lg:shadow-card lg:backdrop-blur-xl',
             navOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
-            /* panel melayang saat hover harus DI ATAS konten halaman (bukan tenggelam) */
-            (sideCollapsed && hoverOpen) ? 'lg:relative lg:z-50 lg:overflow-visible' : 'lg:z-0 lg:overflow-visible',
+            'lg:z-0 lg:overflow-visible',
             sideCollapsed ? 'lg:w-[78px]' : 'lg:w-[236px]')}>
-          <div className={cx('min-w-0',
-            sideCollapsed && hoverOpen && 'lg:absolute lg:left-0 lg:top-0 lg:z-[60] lg:max-h-[calc(100vh-1rem)] lg:w-[268px] lg:overflow-y-auto lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-3 lg:shadow-2xl')}>
+          <div className="min-w-0">
           {/* header laci (ponsel): logo sekolah · profil pengguna · tombol tutup */}
           <div className="mb-3 lg:hidden" data-drawer-head>
             <div className="flex items-center gap-2.5 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 px-3 py-2.5 text-white">
@@ -584,16 +626,18 @@ function AdminApp({ daftarAwal = false }) {
               <Menu size={12} /> Semua Menu
             </p>
           </div>
-          <div className="mb-2 hidden items-center gap-2 rounded-xl bg-orange-50/80 px-2.5 py-2 lg:flex">
-            {schoolLogo ? <img src={schoolLogo} alt="" width="28" height="28" loading="lazy" className="h-7 w-7 shrink-0 rounded-lg bg-white object-contain p-0.5" /> : <GraduationCap size={18} className="shrink-0 text-orange-500" />}
-            <div className={cx('min-w-0 flex-1', sideCollapsed && !hoverOpen && 'lg:hidden')}>
+          <div className={cx('mb-2 hidden rounded-xl bg-orange-50/80 px-2.5 py-2 lg:flex',
+            sideCollapsed ? 'lg:flex-col lg:items-center lg:gap-2' : 'items-center gap-2')}>
+            {schoolLogo ? <img data-sidebar-logo src={schoolLogo} alt="" width="28" height="28" loading="lazy" className="h-7 w-7 shrink-0 rounded-lg bg-white object-contain p-0.5" /> : <div data-sidebar-logo className="grid h-7 w-7 shrink-0 place-items-center"><GraduationCap size={18} className="text-orange-500" /></div>}
+            <div className={cx('min-w-0 flex-1', sideCollapsed && 'lg:hidden')}>
               <p className="truncate text-[11.5px] font-bold text-slate-700">{settings.sekolah_nama}</p>
               <p className="text-[10.5px] text-slate-600">NPSN {settings.sekolah_npsn || '-'}</p>
             </div>
             <button type="button" onClick={() => setSideCollapsed(v => !v)}
               title={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
               aria-label={sideCollapsed ? 'Tampilkan menu samping' : 'Lipat menu samping'}
-              className="hidden shrink-0 rounded-lg p-1 text-slate-600 transition hover:bg-white hover:text-orange-600 lg:grid lg:place-items-center">
+              className="hidden shrink-0 rounded-lg p-1 text-slate-600 transition hover:bg-white hover:text-orange-600 lg:grid lg:place-items-center"
+              data-nav-collapse>
               {sideCollapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
             </button>
           </div>
@@ -601,7 +645,7 @@ function AdminApp({ daftarAwal = false }) {
             {groups.map(([grup, items]) => {
               const isOpen = openGroups === null ? true : openGroups.includes(grup);
               /* saat menu dilipat (ikon saja) sub-menu selalu ditampilkan */
-              const showItems = (sideCollapsed && !hoverOpen) ? true : isOpen;
+              const showItems = sideCollapsed ? true : isOpen;
               /* AKORDEON EKSKLUSIF: membuka satu grup otomatis menutup grup lain */
               const toggleGroup = () => {
                 const aktif = openGroups === null ? groups.map(g => g[0]) : openGroups.slice();
@@ -612,19 +656,19 @@ function AdminApp({ daftarAwal = false }) {
                   <button type="button" onClick={toggleGroup} aria-expanded={showItems}
                     title={grup}
                     className={cx('mb-1 flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 transition hover:bg-slate-50 hover:text-slate-700',
-                      sideCollapsed && !hoverOpen && 'lg:justify-center lg:px-0')}
+                      sideCollapsed && 'lg:justify-center lg:px-0')}
                     data-tour-id={grup === 'Akademik' ? 'menu-akademik' : undefined}>
-                    <span className={cx('min-w-0 flex-1 truncate text-left', sideCollapsed && !hoverOpen && 'lg:hidden')}>{grup}</span>
-                    <ChevronDown size={12} className={cx('shrink-0 transition-transform', showItems && 'rotate-180', sideCollapsed && !hoverOpen && 'lg:hidden')} />
+                    <span className={cx('min-w-0 flex-1 truncate text-left', sideCollapsed && 'lg:hidden')}>{grup}</span>
+                    <ChevronDown size={12} className={cx('shrink-0 transition-transform', showItems && 'rotate-180', sideCollapsed && 'lg:hidden')} />
                   </button>
                   {showItems && (
                     <div className="space-y-0.5">
                       {items.map(n => (
                         <button key={n.key} onClick={() => { setPage(n.key); setNavOpen(false); }}
                           title={n.label}
-                          className={cx('nav-item', page === n.key && 'active', sideCollapsed && !hoverOpen && 'lg:justify-center lg:px-0')}>
+                          className={cx('nav-item', page === n.key && 'active', sideCollapsed && 'lg:justify-center lg:px-0')}>
                           <NavIcon name={n.icon} />
-                          <span className={cx('truncate', sideCollapsed && !hoverOpen && 'lg:hidden')}>{n.label}</span>
+                          <span className={cx('truncate', sideCollapsed && 'lg:hidden')}>{n.label}</span>
                         </button>
                       ))}
                     </div>
@@ -635,22 +679,10 @@ function AdminApp({ daftarAwal = false }) {
           </nav>
           <div className="mt-3 border-t border-slate-100 pt-3">
             <button onClick={() => { setPage('profil'); setNavOpen(false); }} title="Profil Akun"
-              className={cx('nav-item', page === 'profil' && 'active', sideCollapsed && !hoverOpen && 'lg:justify-center lg:px-0')}>
+              className={cx('nav-item', page === 'profil' && 'active', sideCollapsed && 'lg:justify-center lg:px-0')}>
               <UserCircle size={17} className="shrink-0" />
-              <span className={cx('truncate', sideCollapsed && !hoverOpen && 'lg:hidden')}>Profil Akun</span>
+              <span className={cx('truncate', sideCollapsed && 'lg:hidden')}>Profil Akun</span>
             </button>
-          </div>
-          {/* sakelar preferensi: buka otomatis saat kursor mendekat */}
-          <div className={cx('mt-3 rounded-xl border border-slate-100 bg-slate-50/70 px-2.5 py-2', sideCollapsed && !hoverOpen && 'lg:hidden')}>
-            <label className="flex cursor-pointer items-start gap-2">
-              <input type="checkbox" checked={hoverPref} onChange={e => setHoverPref(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-orange-500" />
-              <span className="text-[11px] font-semibold leading-snug text-slate-600">
-                <MousePointerClick size={11} className="mr-1 inline align-[-1px] text-orange-500" />
-                Buka otomatis saat kursor mendekat
-                <span className="block text-[10px] font-normal text-slate-400">berlaku saat menu samping dilipat</span>
-              </span>
-            </label>
           </div>
           </div>
         </aside>
@@ -676,17 +708,6 @@ function AdminApp({ daftarAwal = false }) {
         {boot.tenant ? <> · Kode sekolah <b className="font-mono">{boot.tenant.kode}</b> · Paket {boot.tenant.paket_nama}</> : null}
       </footer>
 
-      <Modal open={notifOpen} onClose={() => setNotifOpen(false)} title="Informasi aplikasi" size="sm">
-        <div className="space-y-3 text-[13px] text-slate-600">
-          <div className="flex items-center gap-3 rounded-xl bg-orange-50 p-3">
-            <UserRound size={18} className="text-orange-500" />
-            <div>
-              <p className="font-bold text-slate-800">{boot.user.nama}</p>
-              <p className="text-[12px]">{boot.user.role_label} · {boot.user.jabatan}</p>
-            </div>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }
