@@ -522,6 +522,20 @@ const S1 = Math.max(1, Math.min(cur - 10, 1300));
     await page.waitForTimeout(1600);
     const styleSel = await page.locator(`[data-day="${TODAY}"]`).evaluate(el => getComputedStyle(el).backgroundColor);
     ok('sel tanggal memakai warna kategori kustom', /22,\s*163,\s*74/.test(styleSel), styleSel);
+    const labelTanggal = await page.locator(`[data-day="${TODAY}"]`).evaluate(el => {
+      const label = el.querySelector('.kal-day-label');
+      if (!label) return null;
+      const cell = el.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
+      return {
+        fontSize: getComputedStyle(label).fontSize,
+        insideCell: text.left >= cell.left && text.right <= cell.right
+          && text.top >= cell.top && text.bottom <= cell.bottom
+      };
+    });
+    ok('label libur berukuran 10px dan tetap di dalam sel',
+      !!labelTanggal && labelTanggal.fontSize === '10px' && labelTanggal.insideCell,
+      JSON.stringify(labelTanggal));
     ok('keterangan rentang kegiatan tampil di bawah kotak bulan',
       (await page.locator('[data-bulan-keterangan]').count()) >= 1);
     const ketBulan = await page.locator('[data-bulan-keterangan]').first().innerText();

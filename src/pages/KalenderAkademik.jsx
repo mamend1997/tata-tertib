@@ -627,7 +627,7 @@ function BulanGrid({ bulan, kalMap, hariAktif, efektif, onPick, onHapus, warna }
                 onPick ? 'cursor-pointer hover:shadow' : 'cursor-default')}>
               <span className="block font-bold">{c.day}</span>
               {c.kal ? (
-                <span className="mt-0.5 block whitespace-normal break-words text-[8.5px] font-semibold leading-[1.05]">
+                <span className="kal-day-label mt-0.5 block w-full min-w-0 break-words text-center font-semibold leading-[1.05]">
                   {nonaktif ? (c.kal.kategori === 'ujian' ? 'Ujian' : c.kal.kategori === 'libur' ? 'Libur' : 'Kegiatan') : 'KBM'}
                 </span>
               ) : null}

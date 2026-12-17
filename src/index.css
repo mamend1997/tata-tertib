@@ -109,6 +109,12 @@ body.app-bg {
     font-size: 11px !important;
   }
 
+  .kal-day-label {
+    font-size: 10px !important;
+    line-height: 1.05 !important;
+    overflow-wrap: anywhere;
+  }
+
   [class*="text-[12px]"],
   [class*="text-[12.5px]"],
   [class*="text-[12.8px]"],
