@@ -574,7 +574,19 @@ const ok = (n, c, x) => { if (c) { pass++; console.log('  ✓ ' + n); } else { f
     p2.on('pageerror', e => errors.push('PORTAL: ' + e.message));
     await p2.goto(BASE + '/' + PSLUG + '/portal-siswa', { waitUntil: 'networkidle' });
     ok('tombol "Masuk Aplikasi" dihapus dari portal', (await p2.locator('text=Masuk Aplikasi').count()) === 0);
-    ok('label portal mandiri tampil', (await p2.locator('text=Portal Cek Poin Mandiri').count()) > 0);
+    ok('teks promosi portal mandiri dihapus', (await p2.locator('text=Portal Cek Poin Mandiri').count()) === 0);
+    ok('deskripsi portal dan kartu promosi dihapus',
+      (await p2.locator('text=Masukkan nama lengkap dan tanggal lahir untuk melihat rekap poin').count()) === 0
+      && (await p2.locator('text=Total pelanggaran, prestasi, dan poin bersih').count()) === 0
+      && (await p2.locator('text=Aman · Pantau · Perhatian · Kritis · Siaga · Waspada').count()) === 0
+      && (await p2.locator('text=Seluruh catatan kejadian ditampilkan transparan').count()) === 0
+      && (await p2.locator('text=Gunakan tanggal lahir yang terdaftar di sekolah').count()) === 0
+      && (await p2.locator('text=Data poin bersifat pribadi').count()) === 0);
+    ok('kartu portal tidak menutupi header', await p2.evaluate(() => {
+      const header = document.querySelector('.portal-hero')?.getBoundingClientRect();
+      const content = document.querySelector('main > div > .card')?.getBoundingClientRect();
+      return !!header && !!content && content.top >= header.bottom;
+    }));
     const ovf = await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok('portal mobile tanpa overflow horizontal', ovf <= 2, 'overflow=' + ovf);
     await p2.close();

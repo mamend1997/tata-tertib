@@ -1,8 +1,8 @@
 import DatePicker from '../components/DatePicker';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft, Award, CalendarDays, CheckCircle2, ClipboardList, GraduationCap, Info, Loader2, Printer,
-  ScanLine, Search, ShieldAlert, ShieldCheck, TriangleAlert, UserRound, XCircle
+  ArrowLeft, Award, CheckCircle2, ClipboardList, GraduationCap, Info, Loader2, Printer,
+  Search, ShieldCheck, TriangleAlert, UserRound, XCircle
 } from 'lucide-react';
 import { api, tgl, tglPendek } from '../api';
 import { Alert, Empty, StatusBadge, cx } from '../ui';
@@ -109,18 +109,14 @@ export default function Portal() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4">
+      <main className="mx-auto max-w-4xl px-4 pt-5">
         {!result ? (
-          <div className="-mt-5 mb-6 grid gap-5">
+          <div className="mb-6 grid gap-5">
             <div className="card overflow-hidden">
               <div className="bg-gradient-to-br from-orange-50 to-amber-50/60 px-5 py-6 sm:px-7">
-                <span className="chip !border-orange-200 !bg-white !text-orange-700"><ScanLine size={13} /> Portal Cek Poin Mandiri</span>
-                <h2 className="mt-3 text-[21px] font-extrabold leading-snug text-slate-800 sm:text-[24px]">
+                <h2 className="text-[21px] font-extrabold leading-snug text-slate-800 sm:text-[24px]">
                   {cfg?.portal_judul || 'Cek Poin Kedisiplinan Siswa'}
                 </h2>
-                <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-slate-600">
-                  {cfg?.portal_subtitle || 'Masukkan nama lengkap dan tanggal lahir untuk melihat rekap poin, prestasi, dan riwayat kejadian.'}
-                </p>
               </div>
               <form onSubmit={submit} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7">
                 <div className="sm:col-span-2">
@@ -135,10 +131,8 @@ export default function Portal() {
                   <label className="label">Tanggal Lahir</label>
                   <DatePicker type="date" className="input" value={form.tanggal_lahir}
                     onChange={e => setForm(f => ({ ...f, tanggal_lahir: e.target.value }))} required />
-                  <p className="mt-1 text-[11.5px] text-slate-400">Gunakan tanggal lahir yang terdaftar di sekolah.</p>
                 </div>
                 <div className="flex flex-col justify-between gap-2">
-                  <span className="hidden text-[11.5px] text-slate-400 sm:block">Data poin bersifat pribadi — pastikan nama &amp; tanggal lahir benar.</span>
                   <button type="submit" disabled={busy || off} className="btn-primary w-full py-2.5 text-[14px]">
                     {busy ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} {busy ? 'Memeriksa…' : 'Lihat Poin'}
                   </button>
@@ -149,21 +143,6 @@ export default function Portal() {
             {off ? <Alert tone="warn" title="Portal sedang dinonaktifkan">Sekolah menonaktifkan portal cek poin publik. Silakan hubungi wali kelas atau guru BK.</Alert> : null}
             {err ? <Alert tone="danger" title="Data tidak ditemukan">{err}</Alert> : null}
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              {[
-                { icon: ClipboardList, t: 'Rekap Poin', d: 'Total pelanggaran, prestasi, dan poin bersih.' },
-                { icon: ShieldAlert, t: 'Status Disiplin', d: 'Aman · Pantau · Perhatian · Kritis · Siaga · Waspada.' },
-                { icon: CalendarDays, t: 'Riwayat Kejadian', d: 'Seluruh catatan kejadian ditampilkan transparan.' }
-              ].map((f, i) => (
-                <div key={i} className="card flex h-full flex-col items-start gap-2 p-4">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-orange-50 text-orange-500"><f.icon size={17} /></span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-slate-800">{f.t}</p>
-                    <p className="mt-0.5 text-[12px] leading-snug text-slate-500">{f.d}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
             {cfg?.sekolah_alamat ? (
               <div className="card flex flex-col items-center gap-1 px-4 py-3 text-center text-[11.5px] text-slate-500 sm:flex-row sm:justify-center sm:gap-2">
                 <span className="font-semibold text-slate-600">{cfg.sekolah_nama}</span>
@@ -192,7 +171,7 @@ function Hasil({ data, onBack }) {
   const tone = String(s.status.label).toLowerCase();
 
   return (
-    <div className="-mt-5 mb-8 space-y-5 print-area">
+    <div className="mb-8 space-y-5 print-area">
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
         <button onClick={onBack} className="btn-ghost"><ArrowLeft size={15} /> Cek siswa lain</button>
         <button onClick={() => window.print()} className="btn-primary"><Printer size={15} /> Cetak / Simpan PDF</button>
