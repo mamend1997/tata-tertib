@@ -347,7 +347,16 @@ const ok = (name, cond, extra) => {
     const sAduan = setup.siswa[0];
     await page.fill('[data-aduan-nama]', sAduan.nama);
     await page.selectOption('[data-aduan-kelas]', String(sAduan.kelas_id));
-    await page.fill('[data-aduan-dob]', String(sAduan.tanggal_lahir).slice(0, 10));
+    const dobAduan = String(sAduan.tanggal_lahir).slice(0, 10);
+    await page.locator('[data-aduan-dob]').locator('xpath=..').locator('[data-date-picker-trigger]').click();
+    ok('kalender tanggal lahir menyediakan pilihan bulan & tahun',
+      await page.locator('[data-date-picker-popover] [data-date-month]').count() === 1
+        && await page.locator('[data-date-picker-popover] [data-date-year]').count() === 1);
+    const [tahunAduan, bulanAduan] = dobAduan.split('-');
+    await page.locator('[data-date-month]').selectOption(String(Number(bulanAduan) - 1));
+    await page.locator('[data-date-year]').selectOption(tahunAduan);
+    await page.locator(`[data-date-option="${dobAduan}"]`).click();
+    ok('tanggal lahir publik dipilih dari kalender', await page.locator('[data-aduan-dob]').inputValue() === dobAduan);
     await page.fill('[data-aduan-kronologi]', 'Saya mendapat perlakuan tidak menyenangkan dari teman sekelas saat jam istirahat.');
     await page.click('[data-kirim-aduan]');
     await page.waitForSelector('[data-aduan-sukses]', { timeout: 12000 }).catch(() => {});
@@ -374,7 +383,16 @@ const ok = (name, cond, extra) => {
     if (await pickAsesmen.count()) await pickAsesmen.click();
     else await page.locator('[data-pick]').first().click();
     await page.waitForTimeout(300);
-    await page.fill('[data-asesmen-dob]', String(sAsesmen.tanggal_lahir).slice(0, 10));
+    const dobAsesmen = String(sAsesmen.tanggal_lahir).slice(0, 10);
+    await page.locator('[data-asesmen-dob]').locator('xpath=..').locator('[data-date-picker-trigger]').click();
+    ok('kalender tanggal lahir asesmen memakai kontrol bulan & tahun',
+      await page.locator('[data-date-picker-popover] [data-date-month]').count() === 1
+        && await page.locator('[data-date-picker-popover] [data-date-year]').count() === 1);
+    const [tahunAsesmen, bulanAsesmen] = dobAsesmen.split('-');
+    await page.locator('[data-date-month]').selectOption(String(Number(bulanAsesmen) - 1));
+    await page.locator('[data-date-year]').selectOption(tahunAsesmen);
+    await page.locator(`[data-date-option="${dobAsesmen}"]`).click();
+    ok('tanggal lahir asesmen dipilih dari kalender', await page.locator('[data-asesmen-dob]').inputValue() === dobAsesmen);
     await page.click('[data-cek-identitas]');
     await page.waitForSelector('[data-daftar-soal]', { timeout: 12000 }).catch(() => {});
     ok('verifikasi identitas membuka daftar pernyataan', await page.locator('[data-daftar-soal]').count() > 0,
@@ -388,6 +406,27 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector('[data-asesmen-sukses]', { timeout: 15000 }).catch(() => {});
     ok('siswa dapat menyelesaikan asesmen lewat halaman publik', await page.locator('[data-asesmen-sukses]').count() > 0,
       (await page.textContent('body'))?.slice(0, 160));
+
+    /* ---------- tanggal lahir siswa (tambah & ubah) ---------- */
+    await page.goto(BASE + '/#/siswa');
+    await page.waitForSelector('[data-tour-id="btn-tambah-siswa"]', { timeout: 12000 });
+    await page.click('[data-tour-id="btn-tambah-siswa"]');
+    await page.waitForSelector('[data-modal-title="Tambah Siswa"]');
+    const modalCorners = await page.locator('[data-modal] > div > div').evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.overflowX === 'hidden' && style.overflowY === 'hidden'
+        && parseFloat(style.borderBottomLeftRadius) > 0
+        && style.borderBottomLeftRadius === style.borderBottomRightRadius;
+    });
+    ok('modal membatasi footer agar mengikuti sudut rounded', modalCorners);
+    ok('form tambah siswa memakai kalender tanggal lahir bulan & tahun',
+      await page.locator('[data-modal-title="Tambah Siswa"] [data-date-picker-trigger]').count() === 1);
+    await page.locator('[data-modal-title="Tambah Siswa"] button:has-text("Batal")').click();
+    await page.locator('[data-siswa-table] button[title="Ubah"]').first().click();
+    await page.waitForSelector('[data-modal-title="Ubah Data Siswa"]');
+    ok('form ubah siswa memakai kalender tanggal lahir bulan & tahun',
+      await page.locator('[data-modal-title="Ubah Data Siswa"] [data-date-picker-trigger]').count() === 1);
+    await page.locator('[data-modal-title="Ubah Data Siswa"] button:has-text("Batal")').click();
 
     /* ---------- mobile tanpa overflow ---------- */
     console.log('\n== MOBILE 390px ==');

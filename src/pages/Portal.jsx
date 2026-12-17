@@ -103,9 +103,6 @@ export default function Portal() {
             <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/80">{cfg?.sekolah_nama || 'Sekolah'}</p>
             <h1 className="truncate text-[15px] font-extrabold uppercase leading-tight sm:text-[17px]">{cfg?.app_nama || (window.__BRAND__ && window.__BRAND__.app_nama) || 'Aplikasi'}</h1>
           </div>
-          <span className="no-print ml-auto hidden rounded-xl bg-white/15 px-3 py-2 text-[11.5px] font-semibold ring-1 ring-white/25 sm:block">
-            Portal Cek Poin Mandiri
-          </span>
         </div>
       </header>
 
@@ -132,8 +129,8 @@ export default function Portal() {
                   <DatePicker type="date" className="input" value={form.tanggal_lahir}
                     onChange={e => setForm(f => ({ ...f, tanggal_lahir: e.target.value }))} required />
                 </div>
-                <div className="flex flex-col justify-between gap-2">
-                  <button type="submit" disabled={busy || off} className="btn-primary w-full py-2.5 text-[14px]">
+                <div className="flex flex-col justify-end">
+                  <button type="submit" disabled={busy || off} className="btn-primary min-h-[42px] w-full py-2.5 text-[14px]">
                     {busy ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} {busy ? 'Memeriksa…' : 'Lihat Poin'}
                   </button>
                 </div>

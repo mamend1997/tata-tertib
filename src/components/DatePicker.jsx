@@ -1,11 +1,11 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cx } from '../ui';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const WEEKDAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 function parseDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
@@ -44,8 +44,8 @@ export default function DatePicker({ value = '', onChange, className, disabled, 
   function updatePosition() {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const width = Math.min(360, window.innerWidth - 24);
-    const height = 385;
+    const width = Math.min(560, window.innerWidth - 24);
+    const height = Math.min(410, window.innerHeight - 16);
     const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
     let top = rect.bottom + 6;
     if (top + height > window.innerHeight && rect.top > height) top = rect.top - height - 6;
@@ -88,13 +88,22 @@ export default function DatePicker({ value = '', onChange, className, disabled, 
   }
 
   const first = new Date(view.getFullYear(), view.getMonth(), 1);
-  const offset = (first.getDay() + 6) % 7;
-  const gridStart = new Date(view.getFullYear(), view.getMonth(), 1 - offset);
-  const days = Array.from({ length: 42 }, (_, index) =>
-    new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index)
-  );
+  const offset = first.getDay();
+  const daysInMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const cellCount = Math.ceil((offset + daysInMonth) / 7) * 7;
+  const days = Array.from({ length: cellCount }, (_, index) => {
+    const day = index - offset + 1;
+    return day > 0 && day <= daysInMonth ? new Date(view.getFullYear(), view.getMonth(), day) : null;
+  });
   const minValue = min || '';
   const maxValue = max || '';
+  const yearOf = date => {
+    const match = /^(\d{4})-/.exec(String(date || ''));
+    return match ? Number(match[1]) : null;
+  };
+  const yearStart = Math.min(yearOf(minValue) ?? today.getFullYear() - 120, view.getFullYear());
+  const yearEnd = Math.max(yearOf(maxValue) ?? today.getFullYear() + 20, view.getFullYear());
+  const years = Array.from({ length: yearEnd - yearStart + 1 }, (_, index) => yearEnd - index);
 
   return (
     <div ref={rootRef} className="relative w-full" data-custom-date-picker>
@@ -117,35 +126,49 @@ export default function DatePicker({ value = '', onChange, className, disabled, 
         style={{ position: 'absolute', top: 0, left: 0, width: 1, height: 1, opacity: 0, pointerEvents: 'none', zIndex: -1 }} />
       {open && position ? createPortal(
         <div ref={popoverRef} role="dialog" aria-label="Pilih tanggal"
-          className="fixed rounded-2xl border border-slate-200 bg-white p-3 shadow-xl"
-          style={{ top: position.top, left: position.left, width: position.width, zIndex: 110 }}
+          className="fixed overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-xl"
+          style={{ top: position.top, left: position.left, width: position.width, maxHeight: 'calc(100dvh - 16px)', overflowY: 'auto', zIndex: 110 }}
           data-date-picker-popover>
-          <div className="mb-2 flex items-center justify-between">
-            <button type="button" className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-orange-50 hover:text-orange-700"
+          <div className="mb-3 flex items-center gap-2">
+            <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 transition hover:bg-emerald-100"
               onClick={() => shiftMonth(-1)} aria-label="Bulan sebelumnya" data-date-prev>
               <ChevronLeft size={17} />
             </button>
-            <div className="text-center text-[13px] font-bold text-slate-800" data-date-month>
-              {MONTHS[view.getMonth()]} {view.getFullYear()}
-            </div>
-            <button type="button" className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-orange-50 hover:text-orange-700"
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Pilih bulan</span>
+              <select className="h-11 w-full appearance-none rounded-xl border border-emerald-200 bg-emerald-50 px-3 pr-9 text-[13px] font-semibold text-emerald-800 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+              value={view.getMonth()} onChange={event => setView(current => new Date(current.getFullYear(), Number(event.target.value), 1))}
+              aria-label="Pilih bulan" data-date-month>
+              {MONTHS.map((month, index) => <option key={month} value={index}>{month}</option>)}
+              </select>
+              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-emerald-800" />
+            </label>
+            <label className="relative w-[30%] min-w-[78px]">
+              <span className="sr-only">Pilih tahun</span>
+              <select className="h-11 w-full appearance-none rounded-xl border border-emerald-200 bg-emerald-50 px-3 pr-9 text-[13px] font-semibold text-emerald-800 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+              value={view.getFullYear()} onChange={event => setView(current => new Date(Number(event.target.value), current.getMonth(), 1))}
+              aria-label="Pilih tahun" data-date-year>
+              {years.map(year => <option key={year} value={year}>{year}</option>)}
+              </select>
+              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-emerald-800" />
+            </label>
+            <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 transition hover:bg-emerald-100"
               onClick={() => shiftMonth(1)} aria-label="Bulan berikutnya" data-date-next>
               <ChevronRight size={17} />
             </button>
           </div>
           <div id={listId} className="grid grid-cols-7 gap-y-1 text-center" role="grid" aria-label="Kalender tanggal">
             {WEEKDAYS.map(day => <span key={day} className="py-1.5 text-[10px] font-semibold text-slate-400">{day}</span>)}
-            {days.map(date => {
+            {days.map((date, index) => {
+              if (!date) return <span key={`empty-${index}`} aria-hidden="true" />;
               const iso = isoDate(date);
-              const outsideMonth = date.getMonth() !== view.getMonth();
               const active = selected && isoDate(selected) === iso;
               const todayActive = isoDate(today) === iso;
               const isDisabled = !!disabled || (!!minValue && iso < minValue) || (!!maxValue && iso > maxValue);
               return (
                 <button key={iso} type="button" role="gridcell" disabled={isDisabled}
-                  className={cx('mx-auto grid h-9 w-9 place-items-center rounded-xl text-[12px] font-semibold transition',
-                    active ? 'bg-orange-600 text-white shadow-soft' : todayActive ? 'border border-orange-300 text-orange-700' : 'text-slate-700 hover:bg-orange-50 hover:text-orange-700',
-                    outsideMonth && !active && 'text-slate-300',
+                className={cx('mx-auto grid h-10 w-10 place-items-center rounded-xl border text-[12px] font-semibold transition',
+                  active ? 'border-emerald-600 bg-emerald-600 text-white shadow-soft' : todayActive ? 'border-orange-300 bg-white text-orange-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
                     isDisabled && 'cursor-not-allowed opacity-35')}
                   aria-label={date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                   aria-selected={!!active} onClick={() => emit(date)} data-date-option={iso}>
@@ -156,7 +179,7 @@ export default function DatePicker({ value = '', onChange, className, disabled, 
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
             <span className="text-[11px] text-slate-400">{selected ? dateLabel(selected) : 'Belum dipilih'}</span>
-            <button type="button" className="rounded-lg bg-orange-50 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700 hover:bg-orange-100"
+            <button type="button" className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
               onClick={() => emit(today)} disabled={disabled || (!!minValue && isoDate(today) < minValue) || (!!maxValue && isoDate(today) > maxValue)}
               data-date-today>
               Hari ini

@@ -167,7 +167,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
       className="no-print fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-slate-900/45 backdrop-blur-sm"
       onMouseDown={backdrop}>
       <div className="flex min-h-full items-end justify-center p-0 sm:items-center sm:p-4" onMouseDown={backdrop}>
-        <div className={cx('flex max-h-[calc(100dvh-0.5rem)] w-full flex-col animate-pop rounded-t-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl', w)}>
+        <div className={cx('flex max-h-[calc(100dvh-0.5rem)] w-full flex-col animate-pop overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl', w)}>
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div className="min-w-0">
               <h3 className="truncate text-[15px] font-bold text-slate-800">{title}</h3>
