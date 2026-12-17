@@ -289,14 +289,13 @@ const ok = (name, cond, extra) => {
       const profile = document.querySelector('[data-user-menu-toggle]');
       const avatar = profile?.querySelector('span[style*="width"]');
       return {
-        hamRight: ham ? Math.round(ham.getBoundingClientRect().right) : null,
         hamLeft: ham ? Math.round(ham.getBoundingClientRect().left) : null,
         profileText: profile?.innerText || '',
         profileHeight: profile ? Math.round(profile.getBoundingClientRect().height) : null,
         avatarRound: avatar ? getComputedStyle(avatar).borderRadius : ''
       };
     });
-    ok('tombol garis tiga ada di pojok KANAN header', urutanHeader.hamLeft > 250, JSON.stringify(urutanHeader));
+    ok('tombol garis tiga ada di sisi KIRI header', urutanHeader.hamLeft < 100, JSON.stringify(urutanHeader));
     ok('profil ponsel hanya menampilkan avatar bulat dengan tinggi seragam',
       !urutanHeader.profileText.includes('Guru UI A') && urutanHeader.profileHeight === 44
         && /^(50%|9999px)$/.test(urutanHeader.avatarRound),
@@ -315,12 +314,28 @@ const ok = (name, cond, extra) => {
     await page.waitForTimeout(600);
     const laci = await page.evaluate(() => {
       const head = document.querySelector('[data-drawer-head]');
+      const aside = document.querySelector('aside');
+      const transition = aside ? getComputedStyle(aside).transitionProperty : '';
       const txt = document.body.innerText;
-      return { ada: !!head, teks: head ? head.innerText : '', adaJadwal: /Jadwal Pelajaran/.test(txt), adaLaporan: /Laporan/i.test(txt) };
+      return {
+        ada: !!head,
+        teks: head ? head.innerText : '',
+        adaJadwal: /Jadwal Pelajaran/.test(txt),
+        adaLaporan: /Laporan/i.test(txt),
+        animasiSlide: transition.includes('transform'),
+        tahunDropdown: !!head?.querySelector('[data-sidebar-ta] [data-dropdown-trigger]')
+      };
     });
-    ok('laci menu terbuka dengan profil pengguna', laci.ada && /Guru UI A/.test(laci.teks), JSON.stringify(laci).slice(0, 200));
+    ok('laci menu terbuka dengan animasi slide dari kiri', laci.ada && laci.animasiSlide, JSON.stringify(laci));
+    ok('tahun pelajaran menjadi dropdown di kepala sidebar', laci.tahunDropdown && /TP 20/.test(laci.teks), JSON.stringify(laci));
+    ok('nama profil tidak lagi ditampilkan di kepala sidebar', !/Guru UI A/.test(laci.teks), laci.teks);
     ok('teks Semua Menu disembunyikan dari kepala sidebar ponsel', !/Semua Menu/i.test(laci.teks), laci.teks);
     ok('laci memuat menu pendukung yang tidak ada di bottom nav', laci.adaJadwal && laci.adaLaporan);
+    await ke('[data-sidebar-ta] [data-dropdown-trigger]').click();
+    await page.waitForSelector('[data-dropdown-popover]');
+    ok('dropdown tahun pelajaran dapat dibuka dari sidebar',
+      (await page.locator('[data-dropdown-option]').count()) > 0);
+    await page.keyboard.press('Escape');
 
     /* desktop tidak berubah */
     await halamanBaru({ width: 1400, height: 950 });

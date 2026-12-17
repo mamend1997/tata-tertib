@@ -532,6 +532,12 @@ function AdminApp({ daftarAwal = false }) {
       {/* ================= HEADER ================= */}
       <header className="no-print sticky top-0 z-40 text-white shadow-lg" style={{ background: 'linear-gradient(120deg, var(--primary-700) 0%, var(--primary) 55%, #f59e0b 100%)' }}>
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-3 py-2.5 sm:px-5">
+          <button onClick={() => setNavOpen(v => !v)}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 transition hover:bg-white/25 lg:hidden"
+            aria-label="Menu" aria-expanded={navOpen} data-hamburger>
+            {navOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+
           {/* LOGO SEKOLAH (ponsel) / logo aplikasi (desktop) */}
           <div className="flex min-w-0 items-center gap-2.5">
             {schoolLogo ? (
@@ -633,22 +639,9 @@ function AdminApp({ daftarAwal = false }) {
               ) : null}
             </div>
 
-            {/* TOMBOL GARIS TIGA (hamburger) — pojok kanan atas, khusus ponsel */}
-            <button onClick={() => setNavOpen(v => !v)}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/20 transition hover:bg-white/25 lg:hidden"
-              aria-label="Menu" aria-expanded={navOpen} data-hamburger>
-              {navOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
           </div>
         </div>
 
-        {/* filter mobile */}
-        <div className="flex items-center gap-2 border-t border-white/15 px-3 pb-2 pt-1.5 md:hidden">
-          <Dropdown value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
-            className="flex-1 rounded-lg bg-white/15 px-2 py-1.5 text-[11.5px] font-semibold text-white outline-none ring-1 ring-white/20 [&>option]:text-slate-800">
-            {tahun.map(t => <option key={t.id} value={t.id}>TP {t.nama}</option>)}
-          </Dropdown>
-        </div>
       </header>
 
       {boot.pengumuman && boot.pengumuman.length ? (
@@ -684,18 +677,21 @@ function AdminApp({ daftarAwal = false }) {
         {/* ================= SIDEBAR (akordeon grup) ================= */}
         {navOpen && <div className="no-print fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden" onClick={() => setNavOpen(false)} />}
         <aside
-          className={cx('no-print fixed inset-y-0 left-0 z-40 w-[268px] shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3 transition-[width] duration-300 ease-in-out',
+          className={cx('no-print fixed inset-y-0 left-0 z-40 w-[268px] shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3 transition-[transform,width] duration-300 ease-in-out',
             'lg:static lg:block lg:self-start lg:rounded-2xl lg:border lg:border-white/70 lg:bg-white/80 lg:shadow-card lg:backdrop-blur-xl',
             navOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
             'lg:z-0 lg:overflow-visible',
             sideCollapsed ? 'lg:w-[78px]' : 'lg:w-[236px]')}>
           <div className="min-w-0">
-          {/* header laci (ponsel): profil pengguna · tombol tutup */}
+          {/* header laci (ponsel): tahun pelajaran · tombol tutup */}
           <div className="mb-3 lg:hidden" data-drawer-head>
             <div className="flex items-center gap-2.5 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 px-3 py-2.5 text-white">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-extrabold leading-tight">{boot.user.nama}</p>
-                <p className="truncate text-[10.5px] text-white/85">{boot.user.role_label}</p>
+              <CalendarDays size={17} className="shrink-0 text-white/90" />
+              <div className="min-w-0 flex-1" data-sidebar-ta>
+                <Dropdown value={filters.ta || ''} onChange={e => setFilters(f => ({ ...f, ta: Number(e.target.value) }))}
+                  className="!border-0 !bg-white/15 !py-2 !text-[13px] font-extrabold text-white shadow-none ring-1 ring-white/25 [&>option]:text-slate-800">
+                  {tahun.map(t => <option key={t.id} value={t.id}>TP {t.nama}</option>)}
+                </Dropdown>
               </div>
               <button onClick={() => setNavOpen(false)} aria-label="Tutup menu"
                 className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/20 hover:bg-white/30">
