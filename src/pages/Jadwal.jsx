@@ -50,6 +50,11 @@ export default function Jadwal({ ctx }) {
     setLoading(true);
     api('/api/jadwal?ta=' + encodeURIComponent(ta))
       .then(r => {
+        if (!r || !Array.isArray(r.rows) || !Array.isArray(r.kelas)
+          || !Array.isArray(r.mapel) || !Array.isArray(r.guru)
+          || !r.config || !Array.isArray(r.config.hari) || !Array.isArray(r.config.sesi)) {
+          throw new Error('Respons data jadwal tidak lengkap. Jadwal sebelumnya tetap ditampilkan.');
+        }
         setData(r);
         setKelasId(k => (k && r.kelas.some(x => String(x.id) === String(k))) ? k : (r.kelas[0] ? String(r.kelas[0].id) : ''));
       })
@@ -82,7 +87,9 @@ export default function Jadwal({ ctx }) {
       return true;
     } catch (e) {
       if (konfirmasi && e.data && e.data.butuh_konfirmasi) {
-        if (await confirmDialog(`${e.message}\n\nTetap simpan jadwal ini?`)) return simpanSlot(body, { konfirmasi: false });
+        if (await confirmDialog(`${e.message}\n\nTetap simpan jadwal ini?`)) {
+          return simpanSlot({ ...body, abaikan: 1 }, { konfirmasi: false });
+        }
         return false;
       }
       toast.err(e.message);

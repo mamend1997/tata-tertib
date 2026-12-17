@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   Activity, AlertTriangle, BookOpen, CalendarClock, CalendarDays, CheckCircle2, ClipboardCheck,
   ClipboardList, CreditCard, Database, FileText, FolderOpen, GraduationCap, HeartPulse, History,
-  LayoutDashboard, LifeBuoy, MessageSquare, Paintbrush, School, Settings, ShieldAlert, Smartphone,
+  Info, LayoutDashboard, LifeBuoy, MessageSquare, Paintbrush, School, Settings, ShieldAlert, Smartphone,
   Sparkles, Tags, Trash2, UserCheck, UserRound, Users, X, XCircle
 } from 'lucide-react';
 import { inisial, statusKelas } from './api';

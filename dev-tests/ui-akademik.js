@@ -66,7 +66,7 @@ async function req(p, opt = {}) {
     ];
     await req('/api/jadwal/pengaturan', {
       method: 'POST', body: {
-        hari: [hari], max_jam: 8, sesi, max_mapel_jam: 2, max_guru_jam: 8,
+        hari: [hari], max_jam: 8, sesi, max_mapel_jam: 1, max_guru_jam: 8,
         absensi: { buka_menit: 30, tutup_menit: 60, jurnal_min: 10, foto_wajib: 0, foto_hari: 90, siswa_aktif: 1, siswa_tutup_menit: 120 },
         wa: { aktif: 0, jam: '14:00', kepsek: '081234567890', wakasek: '081234567891' }
       }
@@ -123,8 +123,9 @@ async function req(p, opt = {}) {
     ok('matriks jadwal tampil', await page.locator('[data-grid-jadwal]').count() === 1);
     ok('slot jadwal terlihat pada grid', await page.locator('[data-slot]').count() >= 1);
     ok('nama mapel tampil di slot', (await page.locator('[data-slot]').first().innerText()).includes('Matematika'));
-    ok('tombol template & export tersedia', await page.locator('a[href*="/api/jadwal/template.xlsx"]').count() === 1
-      && await page.locator('a[href*="/api/jadwal/export.xlsx"]').count() === 1);
+    await page.locator('[data-export-trigger="jadwal"]').click();
+    ok('tombol export & cetak tersedia', await page.locator('a[href*="/api/jadwal/export.xlsx"]').count() === 1
+      && await page.locator('a[href*="/api/jadwal/cetak"]').count() === 1);
 
     /* tambah slot lewat modal */
     const kosong = page.locator('[data-slot-kosong]').first();
@@ -140,13 +141,21 @@ async function req(p, opt = {}) {
       await modal.locator('[data-guru-terkunci]').count() === 1
       && (await modal.locator('[data-guru-terkunci]').innerText()).length > 3,
       await modal.locator('[data-guru-terkunci]').innerText());
-    await modal.locator('input[type="checkbox"]').nth(1).check();
+    await modal.locator('input[type="checkbox"]').nth(0).check();
     await page.waitForTimeout(500);
     const tombolSimpan = page.locator('[data-modal] button[form="fSlot"]');
     try { await tombolSimpan.click({ timeout: 8000 }); }
     catch (e) { await tombolSimpan.click({ force: true }); }
+    await page.getByRole('button', { name: 'Lanjutkan' }).waitFor({ timeout: 5000 });
+    ok('peringatan batas mapel meminta konfirmasi', await page.getByText(/batas 1 jam\/hari/).count() > 0);
+    await page.getByRole('button', { name: 'Lanjutkan' }).click();
     await page.waitForTimeout(1500);
     ok('slot baru tersimpan dari modal', await page.locator('[data-slot]').count() >= 2, JSON.stringify(errors.slice(0, 2)));
+    ok('notifikasi berhasil simpan tampil', await page.getByText(/^Jadwal disimpan/).count() > 0);
+    ok('notifikasi peringatan tampil', await page.getByText(/batas 1 jam\/hari/).count() > 0);
+    ok('tetap di halaman jadwal tanpa fallback render',
+      page.url().includes('#/jadwal') && await page.locator('[data-grid-jadwal]').count() === 1
+      && await page.locator('[data-render-error]').count() === 0);
 
     /* tab mapel */
     await page.getByRole('button', { name: /Mata Pelajaran/i }).first().click();
