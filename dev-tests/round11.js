@@ -88,6 +88,12 @@ function client() {
     ok('/portal-siswa tanpa nama sekolah → 404', r.status === 404, String(r.status));
     r = await pub.req('/sekolah-yang-tidak-ada/portal-siswa');
     ok('slug sekolah tidak dikenal → 404', r.status === 404 && /Portal sekolah tidak ditemukan/.test(String(r.body)), String(r.status));
+    for (const p of ['/.env', '/.git/config', '/.git/HEAD', '/slug-tidak-relevan']) {
+      r = await pub.req(p);
+      ok(`${p} tidak membuka SPA dan menjadi 404`,
+        r.status === 404 && /Halaman tidak ditemukan/.test(String(r.body))
+          && !/<div id="root">/.test(String(r.body)), `${r.status} ${String(r.body).slice(0, 100)}`);
+    }
 
     /* ============ 2. ALAMAT BARU BEKERJA ============ */
     console.log('\n== ALAMAT BARU /<slug>/portal-siswa ==');

@@ -3824,10 +3824,36 @@ function indexHTML(req) {
   return html;
 }
 
-function serveStatic(req, res, pathname) {
-  let rel = decodeURIComponent(pathname).replace(/^\/+/, '');
+function serveStatic(req, res, pathname, routePath = pathname) {
+  let rel;
+  try {
+    rel = decodeURIComponent(pathTanpaBase(req, pathname)).replace(/^\/+/, '');
+  } catch (e) {
+    return portalTidakDitemukan(res, 'Halaman tidak ditemukan',
+      'Alamat yang diminta tidak tersedia.', {
+        base: baseOf(req),
+        tautan: [{ href: baseOf(req) + '/', label: 'Kembali ke Beranda' }]
+      });
+  }
+  if (rel.split(/[\\/]/).some(part => part === '.' || part === '..' || part.startsWith('.'))) {
+    return portalTidakDitemukan(res, 'Halaman tidak ditemukan',
+      'Alamat yang diminta tidak tersedia.', {
+        base: baseOf(req),
+        tautan: [{ href: baseOf(req) + '/', label: 'Kembali ke Beranda' }]
+      });
+  }
+  const resolvedPath = path.resolve(DIST, rel);
+  const distPrefix = path.resolve(DIST) + path.sep;
+  if (resolvedPath !== path.resolve(DIST) &&
+    !resolvedPath.toLowerCase().startsWith(distPrefix.toLowerCase())) {
+    return portalTidakDitemukan(res, 'Halaman tidak ditemukan',
+      'Alamat yang diminta tidak tersedia.', {
+        base: baseOf(req),
+        tautan: [{ href: baseOf(req) + '/', label: 'Kembali ke Beranda' }]
+      });
+  }
   if (rel.startsWith('assets/') || rel === 'favicon.ico') {
-    const fp = path.join(DIST, rel);
+    const fp = resolvedPath;
     if (rel.startsWith('assets/') && fs.existsSync(fp) && fs.statSync(fp).isFile()) {
       const ext = path.extname(fp).toLowerCase();
       const data = fs.readFileSync(fp);
@@ -3841,13 +3867,28 @@ function serveStatic(req, res, pathname) {
   }
   for (const name of ['logo.svg', 'app-logo.svg', 'robots.txt']) {
     if (rel === name) {
-      const fp = path.join(DIST, name);
+      const fp = resolvedPath;
       if (fs.existsSync(fp)) {
         const data = fs.readFileSync(fp);
         res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream', 'Content-Length': data.length });
         return res.end(data);
       }
     }
+  }
+  const appPath = String(routePath || '/').replace(/\/+$/, '') || '/';
+  const publicPage = /^\/(?:presensi|jadwal-publik|aduan|asesmen)\/([A-Za-z0-9._%-]+)$/i.exec(appPath);
+  let validPublicPage = false;
+  if (publicPage) {
+    try { decodeURIComponent(publicPage[1]); validPublicPage = true; } catch (e) { /* malformed token */ }
+  }
+  const validPortalPage = /^\/[A-Za-z0-9][A-Za-z0-9-]{0,60}\/portal-siswa$/i.test(appPath);
+  if (appPath !== '/' && !['/daftar', '/super-admin'].includes(appPath)
+    && !validPublicPage && !validPortalPage) {
+    return portalTidakDitemukan(res, 'Halaman tidak ditemukan',
+      'Alamat yang diminta tidak tersedia atau sudah dipindahkan.', {
+        base: baseOf(req),
+        tautan: [{ href: baseOf(req) + '/', label: 'Kembali ke Beranda' }]
+      });
   }
   // SPA fallback
   if (!fs.existsSync(path.join(DIST, 'index.html'))) {
@@ -3910,7 +3951,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (pathname.startsWith('/api/')) return fail(res, 404, 'Endpoint tidak ditemukan.');
       if (method !== 'GET' && method !== 'HEAD') return fail(res, 405, 'Metode tidak diizinkan.');
-      return serveStatic(req, res, pathname);
+      return serveStatic(req, res, pathname, relPath);
     } catch (e) {
       console.error('[error]', method, pathname, e);
       if (!res.headersSent) fail(res, 500, 'Terjadi kesalahan pada server: ' + e.message);
