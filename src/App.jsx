@@ -12,6 +12,7 @@ import { applyTheme } from './theme';
 import { setFavicon } from './branding';
 import { Avatar, Modal, Spinner, StatusBadge, ToastProvider, confirmDialog, cx, useToast } from './ui';
 import GuideHighlight from './components/GuideHighlight';
+import PageErrorBoundary from './components/PageErrorBoundary';
 import Portal from './pages/Portal';
 import Login from './pages/Login';
 import Maintenance from './pages/Maintenance';
@@ -140,12 +141,24 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  if (area === 'presensi') return <ToastProvider><PresensiSiswa token={presensiToken()} /></ToastProvider>;
-  if (area === 'jadwalpublik') return <ToastProvider><JadwalPublik token={jadwalPublikToken()} /></ToastProvider>;
-  if (area === 'aduan') return <ToastProvider><AduanPublik token={aduanToken()} /></ToastProvider>;
-  if (area === 'asesmen') return <ToastProvider><AsesmenPublik token={asesmenToken()} /></ToastProvider>;
-  if (area === 'portal') return <ToastProvider><Portal /></ToastProvider>;
-  if (area === 'superlogin') return <ToastProvider><SuperLogin /></ToastProvider>;
+  if (area === 'presensi') return (
+    <ToastProvider><PageErrorBoundary page="Presensi siswa"><PresensiSiswa token={presensiToken()} /></PageErrorBoundary></ToastProvider>
+  );
+  if (area === 'jadwalpublik') return (
+    <ToastProvider><PageErrorBoundary page="Jadwal publik"><JadwalPublik token={jadwalPublikToken()} /></PageErrorBoundary></ToastProvider>
+  );
+  if (area === 'aduan') return (
+    <ToastProvider><PageErrorBoundary page="Aduan publik"><AduanPublik token={aduanToken()} /></PageErrorBoundary></ToastProvider>
+  );
+  if (area === 'asesmen') return (
+    <ToastProvider><PageErrorBoundary page="Asesmen publik"><AsesmenPublik token={asesmenToken()} /></PageErrorBoundary></ToastProvider>
+  );
+  if (area === 'portal') return (
+    <ToastProvider><PageErrorBoundary page="Portal siswa"><Portal /></PageErrorBoundary></ToastProvider>
+  );
+  if (area === 'superlogin') return (
+    <ToastProvider><PageErrorBoundary page="Login"><SuperLogin /></PageErrorBoundary></ToastProvider>
+  );
   if (area === 'daftar') return <ToastProvider><AdminApp daftarAwal /></ToastProvider>;
   if (area === 'saas') return <ToastProvider><SuperArea key="saas" /></ToastProvider>;
   return <ToastProvider><AdminApp /></ToastProvider>;
@@ -757,7 +770,9 @@ function AdminApp({ daftarAwal = false }) {
         {/* ================= CONTENT ================= */}
         <main className="min-w-0 flex-1">
           <div className="page-motion">
-            <PageComp key={page} ctx={ctx} />
+            <PageErrorBoundary key={page} page={page}>
+              <PageComp ctx={ctx} />
+            </PageErrorBoundary>
           </div>
         </main>
       </div>

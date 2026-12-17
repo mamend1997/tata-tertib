@@ -13,6 +13,9 @@ import { Alert, Card, Empty, Field, Modal, PageTitle, Spinner, Stat, confirmDial
 import GeneratorJadwal from './GeneratorJadwal';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const kelasIdsOf = row => Array.isArray(row?.kelas_ids)
+  ? row.kelas_ids.map(Number).filter(id => Number.isInteger(id) && id > 0)
+  : [];
 const ROLE_GURU_PENGAMPU = new Set(['guru', 'guru_umum', 'guru_bk', 'wali_kelas', 'kesiswaan']);
 const isGuruPengampu = user => (Array.isArray(user?.roles) ? user.roles : [user?.role])
   .some(role => ROLE_GURU_PENGAMPU.has(String(role || '')));
@@ -292,20 +295,20 @@ function Matriks({
   const guruFilterId = view === 'guru' ? guruId : view === 'semua' ? guruSemuaId : '';
   const kelasKolomGuru = useMemo(() => {
     const ids = new Set(rows.filter(r => Number(r.guru_id) === Number(guruId))
-      .flatMap(r => (r.kelas_ids || []).map(Number)));
+      .flatMap(r => kelasIdsOf(r).map(Number)));
     return kelas.filter(x => ids.has(Number(x.id)));
   }, [rows, kelas, guruId]);
   const sesiUntuk = (hari) => (sesiHari && sesiHari[Number(hari)]) || sesi || [];
   const rowOf = (hari, sesiIdx, kelasTerpilih) => rows.find(r => Number(r.hari) === Number(hari)
-    && Number(r.sesi) === Number(sesiIdx) && kelasTerpilih && r.kelas_ids.includes(Number(kelasTerpilih.id))
+    && Number(r.sesi) === Number(sesiIdx) && kelasTerpilih && kelasIdsOf(r).includes(Number(kelasTerpilih.id))
     && (!guruFilterId || Number(r.guru_id) === Number(guruFilterId)));
   const slotTerlihatIds = useMemo(() => [...new Set(rows.filter(r => {
     if (!hariAktif.includes(Number(r.hari))) return false;
     const sesiHariIni = sesiUntuk(r.hari).find(s => Number(s.idx) === Number(r.sesi));
     if (!sesiHariIni || sesiHariIni.istirahat) return false;
-    if (view === 'kelas' && (!k || !r.kelas_ids.includes(Number(k.id)))) return false;
+    if (view === 'kelas' && (!k || !kelasIdsOf(r).includes(Number(k.id)))) return false;
     if (view === 'guru' && kelasGuruId !== '__all__'
-      && (!kelasGuruAktif || !r.kelas_ids.includes(Number(kelasGuruAktif.id)))) return false;
+      && (!kelasGuruAktif || !kelasIdsOf(r).includes(Number(kelasGuruAktif.id)))) return false;
     if (guruFilterId && Number(r.guru_id) !== Number(guruFilterId)) return false;
     return true;
   }).map(r => Number(r.id)))], [rows, view, k?.id, kelasGuruId, kelasGuruAktif?.id, guruFilterId, hariAktif.join(','), JSON.stringify(sesiHari || {}), JSON.stringify(sesi || [])]);
@@ -380,6 +383,7 @@ function Matriks({
      isi = kode/nama mapel, guru, ruang. */
   const kartu = (row, s, aktifDrag = true) => {
     const padat = sesiPadat(s);
+    const kelasSlot = kelasIdsOf(row);
     return (
       <div draggable={aktifDrag && ctx.can('jadwal', 'write')}
         onDragStart={e => { setDragId(row.id); e.dataTransfer.setData('text/plain', String(row.id)); e.dataTransfer.effectAllowed = 'move'; }}
@@ -424,7 +428,7 @@ function Matriks({
               {row.mapel_nama || '-'}
             </p>
             <p className="mt-0.5 truncate text-[10px] text-slate-500">{row.guru_nama || 'Guru belum dipilih'}</p>
-            {row.kelas_ids.length > 1 ? (
+            {kelasSlot.length > 1 ? (
               <p className="mt-0.5 truncate text-[9.5px] font-semibold text-rose-600">Gabungan: {row.kelas_nama}</p>
             ) : row.ruang ? <p className="mt-0.5 text-[9.5px] text-slate-400">{row.ruang}</p> : null}
           </div>
