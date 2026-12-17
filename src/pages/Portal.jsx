@@ -1,23 +1,28 @@
 import DatePicker from '../components/DatePicker';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft, Award, CheckCircle2, ClipboardList, GraduationCap, Info, Loader2, Printer,
-  Search, ShieldCheck, TriangleAlert, UserRound, XCircle
+  Search, ShieldCheck, TriangleAlert
 } from 'lucide-react';
 import { api, tgl, tglPendek } from '../api';
 import { Alert, Empty, StatusBadge, cx } from '../ui';
 import { applyTheme } from '../theme';
 import { applyBrandingHead } from '../branding';
 import { slugFromLocation, setSekolahKode } from '../portalurl';
+import SiswaAutocomplete from '../components/SiswaAutocomplete';
 
 export default function Portal() {
   const [cfg, setCfg] = useState(null);
   const [galat, setGalat] = useState('');            // portal tidak ditemukan / nonaktif
   const [form, setForm] = useState({ nama: '', tanggal_lahir: '' });
+  const [pilih, setPilih] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [result, setResult] = useState(null);
   const slug = slugFromLocation();
+  const endpointSiswa = useCallback(
+    q => '/api/public/portal/' + encodeURIComponent(slug) + '/siswa?q=' + encodeURIComponent(q),
+    [slug]);
 
   /* Portal publik per sekolah: alamat /<slug-sekolah>/portal-siswa.
      Slug di URL menentukan sekolah yang datanya dibaca (header X-Sekolah-Kode). */
@@ -56,6 +61,10 @@ export default function Portal() {
 
   async function submit(e) {
     e.preventDefault();
+    if (!pilih) {
+      setErr('Pilih nama siswa dari daftar setelah mengetik minimal 3 huruf.');
+      return;
+    }
     setBusy(true); setErr('');
     try {
       const r = await api('/api/public/check', { method: 'POST', body: form });
@@ -117,12 +126,13 @@ export default function Portal() {
               </div>
               <form onSubmit={submit} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7">
                 <div className="sm:col-span-2">
-                  <label className="label">Nama Lengkap Siswa</label>
-                  <div className="relative">
-                    <UserRound size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input className="input pl-9" placeholder="Tulis nama lengkap sesuai data sekolah" value={form.nama}
-                      onChange={e => setForm(f => ({ ...f, nama: e.target.value }))} required />
-                  </div>
+                  <SiswaAutocomplete endpoint={endpointSiswa} value={pilih}
+                    onPick={s => {
+                      setPilih(s);
+                      setForm(f => ({ ...f, nama: s?.nama || '', tanggal_lahir: '' }));
+                      setErr('');
+                    }}
+                    label="Nama Lengkap Siswa" placeholder="Ketik minimal 3 huruf nama siswa" />
                 </div>
                 <div className="flex flex-col">
                   <label className="label">Tanggal Lahir</label>

@@ -197,7 +197,14 @@ const ok = (name, cond, extra) => {
     p2.on('pageerror', e => errors.push('PORTAL: ' + e.message));
     await p2.goto(BASE + '/' + PSLUG + '/portal-siswa', { waitUntil: 'networkidle' });
     ok('halaman portal tanpa login', (await p2.locator('text=Cek Poin Kedisiplinan Siswa').count()) > 0);
-    await p2.fill('input[placeholder*="nama lengkap"]', 'Ahmad Fauzan');
+    await p2.fill('[data-input-nama-siswa]', 'Ah');
+    await p2.waitForTimeout(350);
+    ok('autocomplete portal menunggu 3 huruf', await p2.locator('[data-pick]').count() === 0);
+    await p2.fill('[data-input-nama-siswa]', 'Ahm');
+    await p2.waitForSelector('[data-pick]', { timeout: 8000 });
+    ok('autocomplete portal menampilkan nama setelah 3 huruf',
+      await p2.locator('[data-pick]').filter({ hasText: 'Ahmad Fauzan' }).count() > 0);
+    await p2.locator('[data-pick]').filter({ hasText: 'Ahmad Fauzan' }).first().click();
     await p2.fill('input[type="date"]', '2007-01-10');
     await p2.click('button:has-text("Lihat Poin")');
     await p2.waitForTimeout(1200);

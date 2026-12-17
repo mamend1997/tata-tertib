@@ -105,6 +105,13 @@ function client() {
     ok('resolusi slug mengembalikan path portal', r.body.portal.path === '/smk-pgri-cikoneng/portal-siswa', r.body.portal.path);
     r = await pub.req('/api/public/portal/ngawur-xyz');
     ok('slug ngawur pada API → 404', r.status === 404, String(r.status));
+    r = await pub.req(`/api/public/portal/${sek0.portal_slug}/siswa?q=Ah`);
+    ok('pencarian portal menunggu minimal 3 huruf',
+      r.status === 200 && Array.isArray(r.body.rows) && r.body.rows.length === 0, JSON.stringify(r.body));
+    r = await pub.req(`/api/public/portal/${sek0.portal_slug}/siswa?q=Ahm`);
+    ok('pencarian portal menemukan siswa setelah 3 huruf',
+      r.status === 200 && r.body.rows.some(s => s.nama === 'Ahmad Fauzan')
+        && r.body.rows.every(s => s.tanggal_lahir === undefined), JSON.stringify(r.body.rows).slice(0, 160));
 
     /* ============ 3. SLUG KHUSUS PORTAL — SUPER ADMIN ============ */
     console.log('\n== SLUG KHUSUS PORTAL: SUPER ADMIN ==');

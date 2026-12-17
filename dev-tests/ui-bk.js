@@ -73,7 +73,7 @@ const ok = (name, cond, extra) => {
       }));
       await post('/api/absensi-siswa/simpan', { sesi_id: sesi.sesi.id, items });
       return { kelasId, jumlah: rows.length, sesi: sesi.sesi.id, jadwalId: slot.id, guruId: guru.id,
-        siswa: rows.slice(0, 4).map(x => ({ nama: x.nama, nisn: x.nisn || x.nis, kelas_id: x.kelas_id, tanggal_lahir: x.tanggal_lahir })) };
+        siswa: rows.slice(0, 4).map(x => ({ id: x.id, nama: x.nama, nisn: x.nisn || x.nis, kelas_id: x.kelas_id, tanggal_lahir: x.tanggal_lahir })) };
     }, { today: TODAY, hari: HARI, mulai, selesai });
     ok('data absensi uji siap', !!setup.kelasId && !!setup.sesi, JSON.stringify(setup));
 
@@ -340,13 +340,17 @@ const ok = (name, cond, extra) => {
     const aduanPath = new URL(aduanLink).pathname;
     await page.goto(BASE + aduanPath);
     await page.waitForSelector('[data-form-aduan]', { timeout: 12000 });
-    ok('halaman aduan publik: judul & form', (await page.textContent('body'))?.includes('Kanal Aduan Kekerasan') &&
-      await page.locator('[data-aduan-nama]').count() > 0);
+    ok('halaman aduan publik menampilkan form autocomplete',
+      await page.locator('[data-form-aduan] [data-input-nama-siswa]').count() === 1);
+    ok('teks panduan aduan & kolom nama manual dihapus',
+      !/Aduanmu akan dibaca oleh|Identitasmu hanya dapat dibaca|Kamu juga bisa melapor langsung|Isi data dirimu dengan benar|Data yang kamu tulis bersifat rahasia|Minimal 20 karakter|Tulis sedetail mungkin|Bila kamu dalam bahaya|Nama tidak ada di daftar\? Tulis manual/.test(await page.textContent('body') || '')
+        && await page.locator('[data-aduan-nama]').count() === 0);
     ok('halaman aduan publik menampilkan nomor layanan',
       (await page.textContent('body'))?.includes('119 ext 8'));
     const sAduan = setup.siswa[0];
-    await page.fill('[data-aduan-nama]', sAduan.nama);
-    await page.selectOption('[data-aduan-kelas]', String(sAduan.kelas_id));
+    await page.fill('[data-input-nama-siswa]', sAduan.nama.slice(0, 3));
+    await page.waitForSelector(`[data-pick="${sAduan.id}"]`, { timeout: 8000 });
+    await page.locator(`[data-pick="${sAduan.id}"]`).click();
     const dobAduan = String(sAduan.tanggal_lahir).slice(0, 10);
     await page.locator('[data-aduan-dob]').locator('xpath=..').locator('[data-date-picker-trigger]').click();
     ok('kalender tanggal lahir menyediakan pilihan bulan & tahun',
@@ -406,6 +410,19 @@ const ok = (name, cond, extra) => {
     await page.waitForSelector('[data-asesmen-sukses]', { timeout: 15000 }).catch(() => {});
     ok('siswa dapat menyelesaikan asesmen lewat halaman publik', await page.locator('[data-asesmen-sukses]').count() > 0,
       (await page.textContent('body'))?.slice(0, 160));
+
+    /* ---------- portal cek poin: autocomplete nama ---------- */
+    const portalSlug = await page.evaluate(async () => (await (await fetch('/api/public/sekolah')).json()).rows?.[0]?.portal_slug);
+    await page.goto(BASE + '/' + portalSlug + '/portal-siswa');
+    await page.waitForSelector('[data-input-nama-siswa]', { timeout: 12000 });
+    const sPortal = setup.siswa[2];
+    await page.fill('[data-input-nama-siswa]', sPortal.nama.slice(0, 2));
+    await page.waitForTimeout(350);
+    ok('autocomplete cek poin menunggu 3 huruf', await page.locator('[data-pick]').count() === 0);
+    await page.fill('[data-input-nama-siswa]', sPortal.nama.slice(0, 3));
+    await page.waitForSelector(`[data-pick="${sPortal.id}"]`, { timeout: 8000 });
+    ok('dropdown cek poin muncul saat mengetik 3 huruf',
+      await page.locator(`[data-pick="${sPortal.id}"]`).count() === 1);
 
     /* ---------- tanggal lahir siswa (tambah & ubah) ---------- */
     await page.goto(BASE + '/#/siswa');

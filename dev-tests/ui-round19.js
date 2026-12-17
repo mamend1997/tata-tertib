@@ -310,7 +310,8 @@ const ok = (name, cond, extra) => {
     /* aduan publik */
     await page.goto(BASE + new URL(setup.aduanUrl).pathname);
     await page.waitForSelector('[data-siswa-autocomplete]', { timeout: 12000 });
-    ok('field kelas manual ada sebelum nama dipilih', await page.locator('[data-aduan-kelas]').count() === 1);
+    ok('input nama manual dan pilihan kelas manual dihapus',
+      await page.locator('[data-aduan-nama], [data-aduan-kelas]').count() === 0);
     await page.fill('[data-input-nama-siswa]', setup.siswa[0].nama.slice(0, 3));
     await page.waitForSelector('[data-pick]', { timeout: 8000 }).catch(() => {});
     ok('autocomplete nama pada form aduan bekerja', await page.locator('[data-pick]').count() > 0);
@@ -318,8 +319,8 @@ const ok = (name, cond, extra) => {
     if (await pickAduan.count()) await pickAduan.click();
     else await page.locator('[data-pick]').first().click();
     await page.waitForTimeout(400);
-    ok('field Kelas hilang & kelas terisi otomatis', await page.locator('[data-aduan-kelas]').count() === 0 &&
-      await page.locator('[data-aduan-kelas-auto]').count() === 1);
+    ok('kelas siswa tampil otomatis pada pilihan nama',
+      (await page.locator('[data-siswa-terpilih]').innerText()).includes(setup.kelasNama));
     ok('tanggal lahir tetap wajib diisi', await page.locator('[data-aduan-dob]').count() === 1);
 
     /* ---------------- 7. JADWAL: HEADER PUBLIK & MATRIKS ---------------- */

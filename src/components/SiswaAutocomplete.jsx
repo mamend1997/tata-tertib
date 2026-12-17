@@ -18,19 +18,34 @@ export default function SiswaAutocomplete({
   const [rows, setRows] = useState([]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [aktif, setAktif] = useState(-1);
   const boxRef = useRef(null);
   const seq = useRef(0);
 
   useEffect(() => {
     const kw = q.trim();
-    if (kw.length < 3) { setRows([]); setBusy(false); return; }
     const my = ++seq.current;
+    if (kw.length < 3) {
+      setRows([]);
+      setOpen(false);
+      setBusy(false);
+      setError('');
+      setAktif(-1);
+      return;
+    }
     setBusy(true);
+    setError('');
     const t = setTimeout(() => {
       api(endpoint(kw))
         .then(r => { if (my === seq.current) { setRows(r.rows || []); setOpen(true); setAktif(-1); } })
-        .catch(() => { if (my === seq.current) setRows([]); })
+        .catch(e => {
+          if (my === seq.current) {
+            setRows([]);
+            setOpen(true);
+            setError(e.message || 'Pencarian siswa gagal. Coba lagi.');
+          }
+        })
         .finally(() => { if (my === seq.current) setBusy(false); });
     }, 250);
     return () => clearTimeout(t);
@@ -84,7 +99,14 @@ export default function SiswaAutocomplete({
           autoComplete="off"
           placeholder={placeholder}
           onFocus={() => { if (hasil.length) setOpen(true); }}
-          onChange={e => { setQ(e.target.value); setOpen(true); }}
+          onChange={e => {
+            const next = e.target.value;
+            setQ(next);
+            setOpen(next.trim().length >= 3);
+            setRows([]);
+            setError('');
+            setBusy(next.trim().length >= 3);
+          }}
           onKeyDown={e => {
             if (!open || !hasil.length) return;
             if (e.key === 'ArrowDown') { e.preventDefault(); setAktif(i => Math.min(hasil.length - 1, i + 1)); }
@@ -104,7 +126,7 @@ export default function SiswaAutocomplete({
         <div className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
           {!hasil.length ? (
             <p className="px-3 py-2.5 text-[12px] text-slate-500">
-              {busy ? 'Mencari…' : 'Nama tidak ditemukan. Periksa ejaan atau hubungi Guru BK.'}
+              {busy ? 'Mencari…' : error || 'Nama tidak ditemukan. Periksa ejaan atau hubungi Guru BK.'}
             </p>
           ) : (
             hasil.map((s, i) => (

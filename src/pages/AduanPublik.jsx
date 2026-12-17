@@ -14,7 +14,7 @@ export default function AduanPublik({ token }) {
   const [busy, setBusy] = useState(false);
   const [sukses, setSukses] = useState(null);
   const [f, setF] = useState({
-    nama: '', kelas_id: '', tanggal_lahir: '', jenis: 'Kekerasan verbal / perundungan',
+    tanggal_lahir: '', jenis: 'Kekerasan verbal / perundungan',
     lokasi: '', kronologi: '', pelaku: '', kontak: ''
   });
   const [pilih, setPilih] = useState(null);   // siswa hasil autocomplete (kelas otomatis)
@@ -29,12 +29,16 @@ export default function AduanPublik({ token }) {
 
   async function kirim(ev) {
     ev.preventDefault();
+    if (!pilih) {
+      setErr('Pilih nama siswa dari daftar setelah mengetik minimal 3 huruf.');
+      return;
+    }
     setBusy(true); setErr('');
     try {
-      const body = pilih
-        ? { siswa_id: pilih.id, tanggal_lahir: f.tanggal_lahir, jenis: f.jenis, lokasi: f.lokasi,
-            kronologi: f.kronologi, pelaku: f.pelaku, kontak: f.kontak }
-        : f;
+      const body = {
+        siswa_id: pilih.id, tanggal_lahir: f.tanggal_lahir, jenis: f.jenis, lokasi: f.lokasi,
+        kronologi: f.kronologi, pelaku: f.pelaku, kontak: f.kontak
+      };
       const r = await api('/api/public/aduan/' + encodeURIComponent(token), { method: 'POST', body });
       setSukses(r);
     } catch (e) { setErr(e.message); }
@@ -74,10 +78,6 @@ export default function AduanPublik({ token }) {
               <p className="text-[12.5px] text-white/85">{sekolah.nama || ''}</p>
             </div>
           </div>
-          <p className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-[12.5px] leading-relaxed ring-1 ring-white/20">
-            Aduanmu akan dibaca oleh <b>{data.guru?.nama || 'Guru BK'}</b> ({data.guru?.jabatan || 'Guru BK'}).
-            Identitasmu hanya dapat dibaca oleh Guru BK yang bersangkutan. Kamu juga bisa melapor langsung di ruang BK.
-          </p>
         </div>
       </header>
 
@@ -110,35 +110,16 @@ export default function AduanPublik({ token }) {
         ) : (
           <form className="card space-y-3 p-4 sm:p-5" onSubmit={kirim} data-form-aduan>
             <h2 className="text-[15px] font-extrabold text-slate-800">Formulir Aduan</h2>
-            <p className="text-[12px] text-slate-500">
-              Isi data dirimu dengan benar agar aduan dapat ditindaklanjuti. Data yang kamu tulis bersifat rahasia.
-            </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <SiswaAutocomplete endpoint={endpointSiswa} value={pilih} onPick={setPilih}
-                  label="Nama Lengkap" hint="Ketik minimal 3 huruf nama Anda, lalu pilih dari daftar. Kelas terisi otomatis." />
-                {!pilih ? (
-                  <label className="mt-2 block">
-                    <span className="label">Nama tidak ada di daftar? Tulis manual</span>
-                    <input className="input" value={f.nama} onChange={e => setF(s => ({ ...s, nama: e.target.value }))}
-                      placeholder="Nama lengkap sesuai data sekolah" data-aduan-nama />
-                  </label>
-                ) : null}
+                <SiswaAutocomplete endpoint={endpointSiswa} value={pilih}
+                  onPick={s => {
+                    setPilih(s);
+                    setF(v => ({ ...v, tanggal_lahir: '' }));
+                    setErr('');
+                  }}
+                  label="Nama Lengkap" placeholder="Ketik minimal 3 huruf nama siswa" />
               </div>
-              {!pilih ? (
-                <label className="block">
-                  <span className="label">Kelas <span className="text-rose-500">*</span></span>
-                  <Dropdown className="input" required value={f.kelas_id} onChange={e => setF(s => ({ ...s, kelas_id: e.target.value }))} data-aduan-kelas>
-                    <option value="">— pilih kelas —</option>
-                    {(data.kelas || []).map(k => <option key={k.id} value={k.id}>{k.nama}</option>)}
-                  </Dropdown>
-                </label>
-              ) : (
-                <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2">
-                  <p className="text-[10.5px] font-bold uppercase tracking-wide text-sky-700">Kelas (otomatis)</p>
-                  <p className="text-[12.5px] font-semibold text-sky-900" data-aduan-kelas-auto>{pilih?.kelas_nama || '-'}</p>
-                </div>
-              )}
               <label className="block">
                 <span className="label">Tanggal Lahir <span className="text-rose-500">*</span></span>
                 <DatePicker type="date" className="input" required value={f.tanggal_lahir} onChange={e => setF(s => ({ ...s, tanggal_lahir: e.target.value }))} data-aduan-dob />
@@ -162,9 +143,8 @@ export default function AduanPublik({ token }) {
             </div>
             <label className="block">
               <span className="label">Ceritakan Kejadian <span className="text-rose-500">*</span></span>
-              <textarea className="input" rows={5} required value={f.kronologi} onChange={e => setF(s => ({ ...s, kronologi: e.target.value }))}
+              <textarea className="input" rows={5} required minLength={20} value={f.kronologi} onChange={e => setF(s => ({ ...s, kronologi: e.target.value }))}
                 placeholder="Apa yang terjadi, kapan, siapa yang terlibat, dan bagaimana perasaanmu…" data-aduan-kronologi />
-              <span className="mt-1 block text-[11px] text-slate-400">Minimal 20 karakter. Tulis sedetail mungkin agar mudah ditindaklanjuti.</span>
             </label>
             <label className="block">
               <span className="label">Nomor HP / Kontak (opsional)</span>
@@ -174,9 +154,6 @@ export default function AduanPublik({ token }) {
             <button className="btn-primary w-full justify-center py-2.5" disabled={busy} data-kirim-aduan>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Kirim Aduan
             </button>
-            <p className="text-center text-[11px] text-slate-400">
-              Bila kamu dalam bahaya, segera hubungi Guru BK, orang tua, atau layanan darurat setempat.
-            </p>
           </form>
         )}
 

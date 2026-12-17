@@ -898,6 +898,26 @@ get('/api/public/portal/:slug', (req, res, q, params) => {
   });
 });
 
+get('/api/public/portal/:slug/siswa', (req, res, q, params) => {
+  const slug = String(params.slug || '').toLowerCase();
+  const t = saas.tenantByPortalSlug(slug) || saas.tenantByKode(slug);
+  if (!t || t.status === 'nonaktif') return fail(res, 404, 'Portal sekolah tidak ditemukan.');
+  if (Number(t.portal_aktif) === 0 || dbm.getSetting('portal_aktif', '1') !== '1') {
+    return fail(res, 403, 'Portal cek poin sedang dinonaktifkan oleh sekolah.');
+  }
+  if (String(req.__tenant?.kode || '') !== String(t.kode)) {
+    return fail(res, 404, 'Portal sekolah tidak ditemukan.');
+  }
+
+  const kw = String(q.q || '').trim();
+  if (kw.length < 3) return json(res, 200, { ok: true, rows: [] });
+  const rows = db.prepare(`SELECT s.id, s.nama, s.kelas_id, k.nama AS kelas_nama
+    FROM siswa s LEFT JOIN kelas k ON k.id=s.kelas_id
+    WHERE COALESCE(s.status,'aktif')='aktif' AND lower(s.nama) LIKE ?
+    ORDER BY s.nama LIMIT 12`).all(`%${kw.toLowerCase()}%`);
+  json(res, 200, { ok: true, rows });
+});
+
 /* daftar sekolah untuk pemilih pada halaman login (hanya nama + kode, tanpa data sensitif) */
 get('/api/public/sekolah', (req, res, q) => {
   const kw = String(q.q || '').trim().toLowerCase();
@@ -4017,6 +4037,12 @@ const server = http.createServer(async (req, res) => {
         || kodeToken;
       const tPublik = kodePublik ? saas.tenantByKode(kodePublik) : null;
       if (tPublik) tenant = tPublik;
+      const portalSearch = /^\/api\/public\/portal\/([^/]+)\/siswa$/.exec(pathname);
+      if (portalSearch) {
+        const slug = String(portalSearch[1] || '').toLowerCase();
+        const tPortal = saas.tenantByPortalSlug(slug) || saas.tenantByKode(slug);
+        if (tPortal) tenant = tPortal;
+      }
     }
     if (portalTenant) tenant = portalTenant;   // portal publik menang atas sesi lain
     if (tenant) {
